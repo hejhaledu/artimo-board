@@ -1,65 +1,70 @@
-# Artimo Board v0.1 (beta)
+# Artimo Board v1.0
 
-Aplikace pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky.
-Bez nastavení Firebase funguje jen ukázka: `…/artimo-board/?demo=1`.
+Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Nově má vlastní server na Cloudflare a napojení na Alana.
 
-## Soubory
-| Soubor | Kam |
-|---|---|
-| `index.html`, `sw.js`, `config.js` | do repozitáře `artimo-board` na GitHubu (GitHub Pages) |
-| `firestore.rules` | obsah vložit do Firebase → Firestore → Pravidla |
-| `alan/` | **nenahrávat na GitHub**, zkopírovat na Mac mini |
+| Část | Kde běží | Soubor |
+|---|---|---|
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` |
+| Server (API) | Cloudflare Worker `artimo-board-api` + databáze D1 `artimo-board` | `worker.js` |
+| Alan | Mac mini | `alan/board_sync.py`, `alan/secrets.example.json` |
 
-## 1. Firebase (jednou)
-1. https://console.firebase.google.com → **Přidat projekt** → název `artimo-board` (Google Analytics není potřeba). Tarif zůstává Spark (zdarma).
-2. **Build → Firestore Database → Vytvořit databázi** → umístění `europe-west3 (Frankfurt)` → produkční režim.
-3. Firestore → záložka **Pravidla** → nahradit celý obsah souborem `firestore.rules` → **Publikovat**.
-4. **Build → Authentication → Začínáme → Email/heslo** → zapnout (jen první přepínač) → Uložit.
-5. Ozubené kolo → **Nastavení projektu → Obecné → Vaše aplikace → ikona </>** → přezdívka `artimo-board-web` (Hosting nezaškrtávat) → zaregistrovat. Hodnoty z `firebaseConfig` přepsat do `config.js` (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId).
+Ukázka bez přihlášení: `https://hejhaledu.github.io/artimo-board/?demo=1`
 
-## 2. První správce (jednou)
-1. Authentication → **Users → Add user**: e-mail `martin@board.artimo.cz`, heslo podle sebe. Přihlašovací jméno v Boardu je pak jen `martin`.
-2. Zkopírovat **User UID** nového uživatele.
-3. Firestore → **Spustit kolekci** → ID kolekce `members` → ID dokumentu = zkopírované UID → pole:
-   - `name` (string) `Martin`
-   - `username` (string) `martin`
-   - `role` (string) `admin`
-   - `color` (string) `#F5D3A8`
+## 1. Worker (Cloudflare)
+1. dash.cloudflare.com → **Compute → Workers & Pages → artimo-board-api → Edit code** (ikona `</>` vpravo nahoře).
+2. Smazat celý obsah souboru `worker.js` v editoru a vložit obsah souboru `worker.js` z tohoto balíčku.
+3. **Deploy**.
+4. Kontrola: adresa https://artimo-board-api.martinhejhal-ai.workers.dev/ má ukázat `{"app":"Artimo Board API","version":"1.0"}`.
 
-Další uživatele (máma, Lucie, Alan…) už zakládáte přímo v Boardu: **Nastavení → Přidat uživatele**.
-Odebrání přístupu v Boardu smaže jen členství; účet v Authentication můžete smazat ručně.
+Worker potřebuje (už nastaveno): binding **DB** → D1 `artimo-board`, proměnnou **ALLOWED_ORIGIN** = `https://hejhaledu.github.io`, secrety **SETUP_KEY** a **ALAN_TOKEN**. Tabulky si v D1 založí sám.
 
-## 3. GitHub Pages
-1. Nový veřejný repozitář `artimo-board` → **Add file → Upload files** → `index.html`, `sw.js`, `config.js`.
-2. **Settings → Pages** → Deploy from a branch → `main` / `(root)` → Save.
-3. Adresa: https://hejhaledu.github.io/artimo-board/
-4. Aktualizace: nahrát nový `index.html` (a `sw.js`, pokud se změnil). `config.js` se při aktualizacích nemění.
+## 2. Aplikace (GitHub)
+1. Repozitář `artimo-board` → **Add file → Upload files** → `index.html` a `sw.js` → Commit.
+2. Pokud tam z verze 0.1 zůstal `config.js`, smazat ho (už se nepoužívá, Firebase odpadá).
 
-API klíč v `config.js` není tajný; data chrání přihlášení a pravidla Firestore (číst a zapisovat smí jen uživatel v kolekci `members`).
+## 3. První spuštění
+1. Otevřít https://hejhaledu.github.io/artimo-board/
+2. Board pozná prázdnou databázi a nabídne **založení správce**: instalační klíč = hodnota `SETUP_KEY`, jméno, přihlašovací jméno, heslo.
+3. Další lidi: **Nastavení → Přidat uživatele** (jméno, přihlašovací jméno, heslo, role v týmu, oprávnění, **Telegram ID** pro Alana).
+4. Odchod člověka: **Upravit → Deaktivovat** (nepřihlásí se, Alan mu přestane odpovídat, historie zůstane).
+
+Přihlášení platí 90 dní na zařízení. Bez signálu Board ukazuje poslední stažená data a změny odešle po připojení (barevná tečka v hlavičce: zelená = uloženo, oranžová = odesílám, červená = offline; klepnutím se data obnoví).
 
 ## 4. Alan (Mac mini)
-1. Složku `alan/` zkopírovat na Mac mini.
-2. V Boardu založit uživatele `alan` (role Člen).
-3. `config.example.json` zkopírovat jako `config.json` a vyplnit apiKey, projectId a heslo uživatele `alan`.
-4. Zkouška: `python3 artimo_board.py due --days 7`
+1. Složku `alan/` zkopírovat k Alanovi.
+2. `secrets.example.json` přejmenovat na `secrets.json`, vložit hodnotu `ALAN_TOKEN` (stejnou jako ve Workeru) a nastavit práva: `chmod 600 secrets.json`. Do Gitu ani do záloh na cizích místech nepatří.
+3. Zkouška: `python3 board_sync.py once` → vypíše `{"ok": true, ...}`. Stav: `python3 board_sync.py status`.
+4. V Boardu → Nastavení → karta **Alan** ukáže „připojen“.
 
-Příkazy (výstup je JSON):
-```
-python3 artimo_board.py export ./board-data           # všechna data do JSON souborů
-python3 artimo_board.py tasks --open
-python3 artimo_board.py due --days 3
-python3 artimo_board.py events --from 2026-12-01 --to 2026-12-31
-python3 artimo_board.py lessons-today
-python3 artimo_board.py add-event "Vánoční ples" 2026-12-12 --start 19:00 --end 23:59 --place Jirny --owner lucie
-python3 artimo_board.py add-task "Objednat medaile" --due 2026-12-05 --priority 3 --topic Soutěže --assign lucie
-python3 artimo_board.py done <id úkolu>
-```
-Akce vložené Alanem mají v Boardu štítek „vložil Alan“. Skript potřebuje jen Python 3 (žádné balíčky).
+### Napojení do Alanova kódu
+```python
+from board_sync import BoardSync
+bs = BoardSync()                                   # secrets.json + lokální kopie v board_data/
+threading.Thread(target=bs.run_forever, kwargs={'on_alert': posli_spravci}, daemon=True).start()
 
-## Ovládání v kostce
-- **Rychlý úkol**: `Objednat medaile @Lucie !vysoká #Soutěže 5.12.` (osoba, priorita, téma nebo štítek, termín: dnes, zítra, ve čtvrtek, 5.12.)
-- Klávesa **N** = nový úkol (mimo textová pole).
-- **Kurzy → Vygenerovat termíny**: dny v týdnu, čas, rozsah; svátky a školní prázdniny se vynechají.
-- **Týdenní rozvrh**: lekci přesunete přetažením, dvojklik do prázdna přidá lekci.
-- Přesunutá lekce si pamatuje původní termín (štítek Přesunuto, tlačítko Vrátit na původní termín).
-- Smazání a hromadné úpravy jdou několik sekund vrátit tlačítkem **Vrátit**.
+kdo = bs.staff_by_telegram(update.message.from_user.id)   # None = neznámý člověk → neodpovídat
+t = bs.create_task(kdo['id'], 'Objednat medaile', owner_id=kdo['id'], due_at='2026-12-04T16:00:00Z', project='Open Cup 2026')
+bs.complete_task(kdo['id'], t['id'])
+bs.cancel_task(kdo['id'], t['id'])                 # mazat Alan nesmí, jen zrušit
+bs.tasks_for(kdo['id'])                            # otevřené úkoly člověka
+bs.overdue()                                       # po termínu
+bs.events_between('2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z')   # akce a lekce (jen čtení)
+bs.import_tasks(stare_ukoly, kdo['id'])            # jednorázový převod úkolů z Alana (bez duplicit)
+```
+Synchronizace: každých 60 s odešle lokální změny a stáhne změny úkolů, každých 15 min akce na 30 dní a zaměstnance. Lokální kopie (`board_data/`) funguje i bez internetu. Výpadek delší než 10 minut → `on_alert`.
+
+## Oprávnění Alana (vynucuje Worker)
+| Adresa | Smí |
+|---|---|
+| `GET /api/alan/staff` | zaměstnanci: id, jméno, role, telegram_id, aktivní |
+| `GET /api/alan/tasks?since=<ISO>` | úkoly změněné od času (smazané jako `deleted: true`) |
+| `POST /api/alan/tasks` | nový úkol (`Idempotency-Key` = id úkolu → nikdy dvakrát) |
+| `PATCH /api/alan/tasks/{id}` | jen pole title, notes, owner_id, due_at, priority, status (open/done/cancelled), project, event_id |
+| `GET /api/alan/events?from=&to=` | akce a lekce kurzů (lekce jako `kind: trenink`, id `lesson-…`), bez účastníků |
+
+Vše ostatní (mazání, zápis akcí, poznámky, kurzy, uživatelé, nastavení) vrací 403. Každá změna nese hlavičku `X-Acting-User` (kdo ji zadal) a v Boardu se zobrazí jako „Lucie přes Alana“, včetně historie změn úkolu.
+Konflikty: `X-Changed-At` – platí novější změna, při shodě vyhrává Board. Hotový nebo zrušený úkol se znovu otevře jen s `X-Reopen: 1` (v `board_sync.py` parametr `reopen=True`).
+Časy pro Alana jsou v UTC (ISO 8601); Board je ukládá v pražském čase. Úkol bez času má `due_at` 23:59 pražského času a `due_has_time: false`.
+
+## GDPR
+Do poznámek u akcí nepsat jména dětí ani zdravotní údaje (vidí je i Alan). Telegram ukládá zprávy na svých serverech – do Alana nepsat citlivé osobní údaje.

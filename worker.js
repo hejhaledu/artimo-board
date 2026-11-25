@@ -1,0 +1,507 @@
+// ArtimoBoard API v1.0 · sestaveno 25. 11. 2026 14:35 · created by Martin Hejhal
+// Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
+// Tabulky se založí samy při prvním požadavku.
+
+const VERSION = '1.0';
+const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
+const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
+const SESSION_DAYS = 90;
+const MAX_OPS = 200;
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const TASK_STATUS = ['new', 'wip', 'wait', 'done', 'cancelled'];
+const JOB_ROLES = ['vedeni', 'manazer', 'trener', 'jine'];
+
+// Alan: co smí (vše ostatní = 403)
+const ALAN_SMI = new Set(['GET staff', 'GET tasks', 'GET events', 'POST tasks', 'PATCH tasks/:id']);
+const ALAN_POLE = ['title', 'notes', 'owner_id', 'due_at', 'priority', 'status', 'project', 'event_id'];
+const ALAN_STAV = ['open', 'done', 'cancelled'];
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS staff (id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, name TEXT NOT NULL, email TEXT,
+    role TEXT NOT NULL DEFAULT 'manazer', access TEXT NOT NULL DEFAULT 'member', color TEXT NOT NULL DEFAULT '#C0C4E8',
+    telegram_id INTEGER UNIQUE, active INTEGER NOT NULL DEFAULT 1, pw TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS staff_upd ON staff(updated_at)`,
+  `CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (col, id))`,
+  `CREATE INDEX IF NOT EXISTS docs_upd ON docs(updated_at)`,
+  `CREATE TABLE IF NOT EXISTS audit (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, col TEXT, doc_id TEXT,
+    op TEXT, user_id TEXT, via TEXT, info TEXT)`,
+  `CREATE INDEX IF NOT EXISTS audit_doc ON audit(col, doc_id)`,
+  `CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`,
+  `CREATE TABLE IF NOT EXISTS login_fail (username TEXT PRIMARY KEY, n INTEGER NOT NULL, first_at INTEGER NOT NULL)`
+];
+let schemaReady = false;
+
+export default {
+  async fetch(req, env, ctx) {
+    const c = cors(req, env);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: c });
+    try {
+      return await route(req, env, ctx, c);
+    } catch (e) {
+      if (e instanceof HttpError) return json({ error: e.code, message: e.message, detail: e.detail }, e.status, c);
+      console.error(e);
+      return json({ error: 'server', message: String((e && e.message) || e) }, 500, c);
+    }
+  }
+};
+
+class HttpError extends Error {
+  constructor(status, code, message, detail) { super(message || code); this.status = status; this.code = code; this.detail = detail; }
+}
+const fail = (s, code, msg, detail) => { throw new HttpError(s, code, msg, detail); };
+
+function cors(req, env) {
+  const origin = req.headers.get('Origin');
+  const allowed = String(env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
+  const h = { 'Vary': 'Origin' };
+  if (origin && allowed.includes(origin)) {
+    h['Access-Control-Allow-Origin'] = origin;
+    h['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
+    h['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, OPTIONS';
+    h['Access-Control-Max-Age'] = '86400';
+  }
+  return h;
+}
+function json(o, status, headers) {
+  return new Response(typeof o === 'string' ? o : JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}) });
+}
+async function body(req) {
+  const t = await req.text();
+  if (t.length > 2000000) fail(413, 'too_large', 'Požadavek je příliš velký');
+  try { return t ? JSON.parse(t) : {}; } catch (e) { fail(400, 'bad_json', 'Neplatný JSON'); }
+}
+
+async function ensureSchema(env) {
+  if (schemaReady) return;
+  if (!env.DB) fail(500, 'no_db', 'Worker nemá propojenou databázi (binding DB)');
+  await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
+  schemaReady = true;
+}
+
+/* ---------------- směrování ---------------- */
+async function route(req, env, ctx, c) {
+  const url = new URL(req.url), p = url.pathname.replace(/\/+$/, '') || '/', m = req.method;
+  if (p === '/' || p === '/api') return json({ app: 'Artimo Board API', version: VERSION }, 200, c);
+  await ensureSchema(env);
+  if (p.startsWith('/api/alan')) return alan(req, env, ctx, url);
+
+  if (p === '/api/status' && m === 'GET') {
+    const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM staff').first();
+    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN }, 200, c);
+  }
+  if (p === '/api/setup' && m === 'POST') return setup(req, env, c);
+  if (p === '/api/login' && m === 'POST') return login(req, env, c);
+
+  const me = await session(req, env);
+  if (p === '/api/logout' && m === 'POST') {
+    await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(me._th).run();
+    return json({ ok: true }, 200, c);
+  }
+  if (p === '/api/me' && m === 'GET') return json({ user: pub(me) }, 200, c);
+  if (p === '/api/me/password' && m === 'POST') {
+    const b = await body(req);
+    if (!(await checkPw(b.old || '', me.pw))) fail(400, 'wrong_password', 'Současné heslo není správně');
+    validPw(b.new);
+    await env.DB.prepare('UPDATE staff SET pw = ?, updated_at = ? WHERE id = ?').bind(await hashPw(b.new), Date.now(), me.id).run();
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').bind(me.id, me._th).run();
+    return json({ ok: true }, 200, c);
+  }
+  if (p === '/api/sync' && m === 'GET') return sync(env, url, c);
+  if (p === '/api/write' && m === 'POST') return write(req, env, me, c);
+  if (p === '/api/audit' && m === 'GET') {
+    const col = url.searchParams.get('col'), id = url.searchParams.get('id');
+    const r = await env.DB.prepare('SELECT at, op, user_id, via, info FROM audit WHERE col = ? AND doc_id = ? ORDER BY seq DESC LIMIT 50').bind(col, id).all();
+    return json({ items: r.results }, 200, c);
+  }
+  if (p === '/api/staff' && m === 'POST') return staffCreate(req, env, me, c);
+  const sm = /^\/api\/staff\/([A-Za-z0-9_-]+)$/.exec(p);
+  if (sm && m === 'PATCH') return staffUpdate(req, env, me, sm[1], c);
+  fail(404, 'not_found', 'Neznámá adresa');
+}
+
+/* ---------------- hesla a relace ---------------- */
+const enc = new TextEncoder();
+const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+const unhex = s => new Uint8Array(s.match(/../g).map(x => parseInt(x, 16)));
+async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
+async function pbkdf2(pw, salt, iter) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+async function hashPw(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return 'pbkdf2$' + PBKDF2_ITER + '$' + hex(salt) + '$' + (await pbkdf2(pw, salt, PBKDF2_ITER));
+}
+async function checkPw(pw, stored) {
+  const p = String(stored || '').split('$');
+  if (p.length !== 4) return false;
+  return safeEq(await pbkdf2(pw, unhex(p[2]), +p[1]), p[3]);
+}
+function safeEq(a, b) {
+  a = String(a); b = String(b);
+  let r = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) r |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return r === 0;
+}
+function validPw(pw) { if (typeof pw !== 'string' || pw.length < 6) fail(400, 'weak_password', 'Heslo musí mít alespoň 6 znaků'); }
+function validUsername(u) {
+  u = String(u || '').trim().toLowerCase();
+  if (!/^[a-z0-9._-]{2,32}$/.test(u)) fail(400, 'bad_username', 'Přihlašovací jméno: 2–32 znaků, malá písmena bez diakritiky, číslice, . _ -');
+  return u;
+}
+function newId() { return hex(crypto.getRandomValues(new Uint8Array(8))); }
+async function newSession(env, userId) {
+  const token = hex(crypto.getRandomValues(new Uint8Array(32))), now = Date.now();
+  await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(await sha256(token), userId, now, now + SESSION_DAYS * 86400000).run();
+  return token;
+}
+async function session(req, env) {
+  const a = req.headers.get('Authorization') || '';
+  const t = a.startsWith('Bearer ') ? a.slice(7).trim() : '';
+  if (!t) fail(401, 'unauthorized', 'Přihlaste se');
+  const th = await sha256(t), now = Date.now();
+  const u = await env.DB.prepare('SELECT s.expires_at, st.* FROM sessions s JOIN staff st ON st.id = s.user_id WHERE s.token_hash = ?').bind(th).first();
+  if (!u || u.expires_at < now || !u.active) fail(401, 'unauthorized', 'Přihlášení vypršelo, přihlaste se znovu');
+  if (u.expires_at - now < (SESSION_DAYS - 30) * 86400000)
+    await env.DB.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').bind(now + SESSION_DAYS * 86400000, th).run();
+  u._th = th;
+  return u;
+}
+function pub(s) {
+  return { id: s.id, username: s.username, name: s.name, role: s.role, access: s.access, color: s.color, telegram_id: s.telegram_id, active: !!s.active, updated_at: s.updated_at };
+}
+
+async function setup(req, env, c) {
+  const b = await body(req);
+  if (!env.SETUP_KEY) fail(500, 'no_setup_key', 'Ve Workeru chybí SETUP_KEY');
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM staff').first();
+  if (n.n > 0) fail(409, 'already_setup', 'Board už má uživatele');
+  if (!safeEq(b.key || '', env.SETUP_KEY)) fail(403, 'bad_setup_key', 'Instalační klíč (SETUP_KEY) nesouhlasí');
+  const username = validUsername(b.username); validPw(b.password);
+  const name = String(b.name || '').trim(); if (!name) fail(400, 'no_name', 'Chybí jméno');
+  const id = newId(), now = Date.now();
+  await env.DB.prepare('INSERT INTO staff (id, username, name, role, access, color, active, pw, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?)')
+    .bind(id, username, name, 'vedeni', 'admin', '#F5D3A8', await hashPw(b.password), now, now).run();
+  await audit(env, [{ col: 'staff', id, op: 'create', user: id, via: 'board', info: 'první správce' }]);
+  const u = await env.DB.prepare('SELECT * FROM staff WHERE id = ?').bind(id).first();
+  return json({ token: await newSession(env, id), user: pub(u) }, 200, c);
+}
+async function login(req, env, c) {
+  const b = await body(req), now = Date.now();
+  const username = String(b.username || '').trim().toLowerCase();
+  const f = await env.DB.prepare('SELECT n, first_at FROM login_fail WHERE username = ?').bind(username).first();
+  if (f && f.n >= 10 && now - f.first_at < 15 * 60000) fail(429, 'too_many', 'Příliš mnoho pokusů, zkuste to za 15 minut');
+  const u = await env.DB.prepare('SELECT * FROM staff WHERE username = ?').bind(username).first();
+  if (!u || !u.active || !(await checkPw(String(b.password || ''), u.pw))) {
+    if (!f || now - f.first_at >= 15 * 60000) await env.DB.prepare('INSERT OR REPLACE INTO login_fail (username, n, first_at) VALUES (?, 1, ?)').bind(username, now).run();
+    else await env.DB.prepare('UPDATE login_fail SET n = n + 1 WHERE username = ?').bind(username).run();
+    fail(401, 'bad_login', 'Špatné jméno nebo heslo');
+  }
+  if (f) await env.DB.prepare('DELETE FROM login_fail WHERE username = ?').bind(username).run();
+  await env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now).run();
+  return json({ token: await newSession(env, u.id), user: pub(u) }, 200, c);
+}
+
+/* ---------------- uživatelé ---------------- */
+function adminOnly(me) { if (me.access !== 'admin') fail(403, 'forbidden', 'Jen pro správce'); }
+function telegramId(v) {
+  if (v === null || v === '' || v === undefined) return null;
+  const n = Number(String(v).trim());
+  if (!Number.isInteger(n) || n <= 0) fail(400, 'bad_telegram', 'Telegram ID musí být kladné celé číslo');
+  return n;
+}
+function color(v) { return /^#[0-9A-Fa-f]{6}$/.test(v || '') ? v : '#C0C4E8'; }
+async function staffCreate(req, env, me, c) {
+  adminOnly(me);
+  const b = await body(req), username = validUsername(b.username); validPw(b.password);
+  const name = String(b.name || '').trim(); if (!name) fail(400, 'no_name', 'Chybí jméno');
+  const id = newId(), now = Date.now();
+  try {
+    await env.DB.prepare('INSERT INTO staff (id, username, name, role, access, color, telegram_id, active, pw, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)')
+      .bind(id, username, name, JOB_ROLES.includes(b.role) ? b.role : 'manazer', b.access === 'admin' ? 'admin' : 'member', color(b.color), telegramId(b.telegram_id), await hashPw(b.password), now, now).run();
+  } catch (e) {
+    if (/UNIQUE/.test(String(e.message))) fail(409, 'exists', /telegram/.test(String(e.message)) ? 'Toto Telegram ID už má jiný uživatel' : 'Toto přihlašovací jméno už existuje');
+    throw e;
+  }
+  await audit(env, [{ col: 'staff', id, op: 'create', user: me.id, via: 'board', info: username }]);
+  return json({ user: pub(await env.DB.prepare('SELECT * FROM staff WHERE id = ?').bind(id).first()) }, 200, c);
+}
+async function staffUpdate(req, env, me, id, c) {
+  adminOnly(me);
+  const b = await body(req), u = await env.DB.prepare('SELECT * FROM staff WHERE id = ?').bind(id).first();
+  if (!u) fail(404, 'not_found', 'Uživatel neexistuje');
+  const f = {};
+  if ('name' in b) { f.name = String(b.name || '').trim(); if (!f.name) fail(400, 'no_name', 'Chybí jméno'); }
+  if ('role' in b) f.role = JOB_ROLES.includes(b.role) ? b.role : 'jine';
+  if ('access' in b) f.access = b.access === 'admin' ? 'admin' : 'member';
+  if ('color' in b) f.color = color(b.color);
+  if ('telegram_id' in b) f.telegram_id = telegramId(b.telegram_id);
+  if ('active' in b) f.active = b.active ? 1 : 0;
+  if ('password' in b && b.password) { validPw(b.password); f.pw = await hashPw(b.password); }
+  if (id === me.id && (f.access === 'member' || f.active === 0)) fail(400, 'self', 'Sami sobě správce ani přístup odebrat nemůžete');
+  const keys = Object.keys(f); if (!keys.length) return json({ user: pub(u) }, 200, c);
+  f.updated_at = Date.now();
+  try {
+    await env.DB.prepare('UPDATE staff SET ' + Object.keys(f).map(k => k + ' = ?').join(', ') + ' WHERE id = ?').bind(...Object.values(f), id).run();
+  } catch (e) {
+    if (/UNIQUE/.test(String(e.message))) fail(409, 'exists', 'Toto Telegram ID už má jiný uživatel');
+    throw e;
+  }
+  if (f.active === 0 || f.pw) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
+  await audit(env, [{ col: 'staff', id, op: 'update', user: me.id, via: 'board', info: keys.map(k => k === 'pw' ? 'heslo' : k).join(',') }]);
+  return json({ user: pub(await env.DB.prepare('SELECT * FROM staff WHERE id = ?').bind(id).first()) }, 200, c);
+}
+
+/* ---------------- data Boardu ---------------- */
+async function sync(env, url, c) {
+  const now = Date.now(), since = Number(url.searchParams.get('since') || 0), full = !since;
+  const after = full ? 0 : since - 5000;
+  const docs = full
+    ? await env.DB.prepare('SELECT col, id, data, updated_at, deleted FROM docs WHERE deleted = 0').all()
+    : await env.DB.prepare('SELECT col, id, data, updated_at, deleted FROM docs WHERE updated_at > ?').bind(after).all();
+  const staff = await env.DB.prepare('SELECT * FROM staff WHERE updated_at > ?').bind(after).all();
+  const alanSeen = await env.DB.prepare("SELECT v FROM kv WHERE k = 'alan_last_seen'").first();
+  // data se vkládají jako uložený JSON bez parsování (šetří čas procesoru)
+  const parts = docs.results.map(r => '{"col":' + JSON.stringify(r.col) + ',"id":' + JSON.stringify(r.id) + ',"u":' + r.updated_at + ',"d":' + r.deleted + ',"data":' + r.data + '}');
+  const out = '{"now":' + now + ',"full":' + full + ',"docs":[' + parts.join(',') + '],"staff":' + JSON.stringify(staff.results.map(pub)) +
+    ',"alan":' + JSON.stringify({ lastSeen: alanSeen ? Number(alanSeen.v) : null }) + '}';
+  return json(out, 200, c);
+}
+
+function checkDoc(col, d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) fail(400, 'bad_data', 'Neplatná data záznamu');
+  if (col === 'tasks') {
+    if ('priority' in d && ![1, 2, 3].includes(d.priority)) fail(400, 'bad_priority', 'Priorita musí být 1–3');
+    if ('status' in d && !TASK_STATUS.includes(d.status)) fail(400, 'bad_status', 'Neznámý stav úkolu');
+  }
+}
+async function loadDocs(env, keys) {
+  if (!keys.length) return {};
+  const r = await env.DB.prepare("SELECT col, id, data, updated_at, deleted FROM docs WHERE (col || '/' || id) IN (SELECT value FROM json_each(?))").bind(JSON.stringify(keys)).all();
+  const m = {}; r.results.forEach(x => { m[x.col + '/' + x.id] = x; }); return m;
+}
+async function saveDocs(env, rows) {
+  if (!rows.length) return;
+  await env.DB.prepare(`INSERT INTO docs (col, id, data, updated_at, deleted)
+    SELECT json_extract(value, '$.col'), json_extract(value, '$.id'), json_extract(value, '$.data'), json_extract(value, '$.u'), json_extract(value, '$.d')
+    FROM json_each(?) WHERE true
+    ON CONFLICT (col, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at, deleted = excluded.deleted`)
+    .bind(JSON.stringify(rows.map(r => ({ col: r.col, id: r.id, data: r.data, u: r.u, d: r.d })))).run();
+}
+async function audit(env, items) {
+  if (!items.length) return;
+  const now = Date.now();
+  await env.DB.prepare(`INSERT INTO audit (at, col, doc_id, op, user_id, via, info)
+    SELECT json_extract(value, '$.at'), json_extract(value, '$.col'), json_extract(value, '$.id'), json_extract(value, '$.op'),
+      json_extract(value, '$.user'), json_extract(value, '$.via'), json_extract(value, '$.info') FROM json_each(?)`)
+    .bind(JSON.stringify(items.map(i => Object.assign({ at: now }, i)))).run();
+}
+
+async function write(req, env, me, c) {
+  const b = await body(req), ops = b.ops;
+  if (!Array.isArray(ops) || !ops.length) fail(400, 'no_ops', 'Chybí změny');
+  if (ops.length > MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + MAX_OPS + ' změn');
+  ops.forEach(o => {
+    if (!['put', 'patch', 'del'].includes(o.op)) fail(400, 'bad_op', 'Neznámá operace');
+    if (!COLS.includes(o.col)) fail(403, 'forbidden_col', 'Do ' + o.col + ' zapisovat nelze');
+    if (!ID_RE.test(o.id || '')) fail(400, 'bad_id', 'Neplatné ID');
+    if (o.col === 'settings' && o.id !== 'main') fail(400, 'bad_id', 'Nastavení má jen záznam main');
+    if (o.op !== 'del') { checkDoc(o.col, o.data); if (JSON.stringify(o.data).length > 200000) fail(413, 'too_large', 'Záznam je příliš velký'); }
+  });
+  const cur = await loadDocs(env, Array.from(new Set(ops.map(o => o.col + '/' + o.id))));
+  const now = Date.now(), changed = {}, log = [], skipped = [];
+  ops.forEach(o => {
+    const k = o.col + '/' + o.id, ex = changed[k] || cur[k];
+    const exData = ex && !ex.d && !ex.deleted ? (typeof ex.data === 'string' ? JSON.parse(ex.data) : ex.data) : null;
+    let d;
+    if (o.op === 'del') {
+      if (!exData) return;
+      changed[k] = { col: o.col, id: o.id, data: {}, u: now, d: 1 };
+      log.push({ col: o.col, id: o.id, op: 'delete', user: me.id, via: 'board', info: o.col === 'tasks' ? exData.title : null });
+      return;
+    }
+    if (o.op === 'patch') {
+      if (!exData && o.col !== 'settings') { skipped.push(o.id); return; }
+      d = Object.assign({}, exData || {}, o.data);
+      log.push({ col: o.col, id: o.id, op: 'update', user: me.id, via: 'board', info: Object.keys(o.data).filter(x => !/^updated/.test(x)).join(',') });
+    } else {
+      d = Object.assign({}, o.data);
+      if (exData) { d.createdAt = exData.createdAt; d.createdBy = exData.createdBy; if (exData.createdVia) d.createdVia = exData.createdVia; if (exData.source) d.source = exData.source; }
+      log.push({ col: o.col, id: o.id, op: exData ? 'replace' : 'create', user: me.id, via: 'board', info: o.col === 'tasks' ? d.title : null });
+    }
+    delete d.id;
+    if (!exData) { d.createdAt = d.createdAt || now; d.createdBy = d.createdBy || me.id; }
+    d.updatedAt = now; d.updatedBy = me.id; d.updatedVia = 'board';
+    changed[k] = { col: o.col, id: o.id, data: d, u: now, d: 0 };
+  });
+  const rows = Object.keys(changed).map(k => { const r = changed[k]; return { col: r.col, id: r.id, data: JSON.stringify(r.data), u: r.u, d: r.d }; });
+  await saveDocs(env, rows);
+  await audit(env, log.filter(l => l.col !== 'lessons' || l.op === 'delete' || ops.length < 5));
+  return json({ now, skipped, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
+}
+
+/* ---------------- čas: Board ukládá datum a čas v Praze, Alan dostává UTC ---------------- */
+const TZF = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function tzOffsetMin(ms) {
+  const p = {}; TZF.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000) / 60000;
+}
+function pragueToUtc(date, time) {
+  const [y, mo, d] = String(date).split('-').map(Number), [hh, mm] = String(time || '00:00').split(':').map(Number);
+  const guess = Date.UTC(y, mo - 1, d, hh, mm);
+  let off = tzOffsetMin(guess - 3600000), t = guess - off * 60000;
+  const off2 = tzOffsetMin(t); if (off2 !== off) t = guess - off2 * 60000;
+  return new Date(t).toISOString().replace('.000Z', 'Z');
+}
+function utcToPrague(iso) {
+  const ms = Date.parse(iso); if (isNaN(ms)) return null;
+  const d = new Date(ms + tzOffsetMin(ms) * 60000).toISOString();
+  return { date: d.slice(0, 10), time: d.slice(11, 16) };
+}
+const isoMs = ms => (ms ? new Date(ms).toISOString().replace('.000Z', 'Z') : null);
+const NO_TIME = '23:59'; // úkol bez času = konec dne
+
+/* ---------------- Alan ---------------- */
+function alanTask(id, t, deleted, u) {
+  if (deleted) return { id, deleted: true, updated_at: isoMs(u) };
+  return {
+    id, title: t.title || '', notes: t.desc || '', owner_id: (t.assignees || [])[0] || null, assignees: t.assignees || [],
+    due_at: t.due ? pragueToUtc(t.due, t.dueTime || NO_TIME) : null, due_has_time: !!(t.due && t.dueTime),
+    priority: t.priority || 2, status: t.status === 'done' ? 'done' : t.status === 'cancelled' ? 'cancelled' : 'open', board_status: t.status || 'new',
+    done_at: isoMs(t.doneAt), project: t.project || '', topic: t.topic || '', event_id: t.eventId || null, source: t.source || 'board',
+    created_by: t.createdBy || null, created_at: isoMs(t.createdAt), updated_at: isoMs(u), updated_by: t.updatedBy || null,
+    updated_via: t.updatedVia || 'board', deleted: false
+  };
+}
+async function alan(req, env, ctx, url) {
+  const a = req.headers.get('Authorization') || '';
+  const tok = a.startsWith('Bearer ') ? a.slice(7).trim() : '';
+  if (!env.ALAN_TOKEN || !tok || !safeEq(tok, env.ALAN_TOKEN)) return json({ error: 'unauthorized', message: 'Neplatný token' }, 401);
+  const parts = url.pathname.replace(/\/+$/, '').split('/'); // ['', 'api', 'alan', zdroj, id]
+  const zdroj = parts[3] || '', id = parts[4];
+  const klic = req.method + ' ' + zdroj + (id ? '/:id' : '');
+  if (!ALAN_SMI.has(klic) || parts.length > 5) return json({ error: 'forbidden', message: 'zakázáno' }, 403);
+  const now = Date.now();
+  const seen = env.DB.prepare("INSERT OR REPLACE INTO kv (k, v) VALUES ('alan_last_seen', ?)").bind(String(now)).run();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(seen); else await seen;
+
+  let b = null, acting = null;
+  if (req.method !== 'GET') {
+    b = await body(req);
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return json({ error: 'bad_data', message: 'neplatná data' }, 400);
+    if (Object.keys(b).some(k => !ALAN_POLE.includes(k))) return json({ error: 'bad_field', message: 'nepovolené pole' }, 400);
+    if (b.status !== undefined && !ALAN_STAV.includes(b.status)) return json({ error: 'bad_status', message: 'špatný stav' }, 400);
+    if (b.priority !== undefined && ![1, 2, 3].includes(b.priority)) return json({ error: 'bad_priority', message: 'priorita 1–3' }, 400);
+    if (b.title !== undefined && (typeof b.title !== 'string' || !b.title.trim())) return json({ error: 'bad_title', message: 'prázdný název' }, 400);
+    const au = req.headers.get('X-Acting-User');
+    if (!au) return json({ error: 'no_actor', message: 'chybí autor změny' }, 400);
+    acting = await env.DB.prepare('SELECT id, name, active FROM staff WHERE id = ?').bind(au).first();
+    if (!acting || !acting.active) return json({ error: 'bad_actor', message: 'autor změny neexistuje nebo nemá přístup' }, 403);
+    if (b.owner_id) {
+      const o = await env.DB.prepare('SELECT active FROM staff WHERE id = ?').bind(b.owner_id).first();
+      if (!o || !o.active) return json({ error: 'bad_owner', message: 'vlastník neexistuje' }, 400);
+    }
+    if (b.event_id) {
+      const ok = b.event_id.startsWith('lesson-')
+        ? await env.DB.prepare("SELECT 1 AS x FROM docs WHERE col = 'lessons' AND id = ? AND deleted = 0").bind(b.event_id.slice(7)).first()
+        : await env.DB.prepare("SELECT 1 AS x FROM docs WHERE col = 'events' AND id = ? AND deleted = 0").bind(b.event_id).first();
+      if (!ok) return json({ error: 'bad_event', message: 'akce neexistuje' }, 400);
+    }
+    if (b.due_at !== undefined && b.due_at !== null && !utcToPrague(b.due_at)) return json({ error: 'bad_due', message: 'due_at musí být ISO 8601' }, 400);
+  }
+
+  if (klic === 'GET staff') {
+    const r = await env.DB.prepare('SELECT id, name, role, telegram_id, active, updated_at FROM staff ORDER BY name').all();
+    return json({ now: isoMs(now), staff: r.results.map(s => ({ id: s.id, name: s.name, role: s.role, telegram_id: s.telegram_id, active: !!s.active, updated_at: isoMs(s.updated_at) })) });
+  }
+  if (klic === 'GET tasks') {
+    const sp = url.searchParams.get('since');
+    const since = sp ? (/^\d+$/.test(sp) ? Number(sp) : Date.parse(sp)) : 0;
+    if (isNaN(since)) return json({ error: 'bad_since', message: 'since musí být čas ISO 8601' }, 400);
+    const r = since
+      ? await env.DB.prepare("SELECT id, data, updated_at, deleted FROM docs WHERE col = 'tasks' AND updated_at > ? ORDER BY updated_at").bind(since).all()
+      : await env.DB.prepare("SELECT id, data, updated_at, deleted FROM docs WHERE col = 'tasks' AND deleted = 0 ORDER BY updated_at").all();
+    return json({ now: isoMs(now), tasks: r.results.map(x => alanTask(x.id, JSON.parse(x.data), x.deleted, x.updated_at)) });
+  }
+  if (klic === 'GET events') {
+    const from = url.searchParams.get('from') || new Date(now).toISOString().slice(0, 10);
+    const to = url.searchParams.get('to') || new Date(now + 30 * 86400000).toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return json({ error: 'bad_range', message: 'from a to ve tvaru RRRR-MM-DD' }, 400);
+    const ev = await env.DB.prepare("SELECT id, data, updated_at FROM docs WHERE col = 'events' AND deleted = 0 AND json_extract(data, '$.from') <= ? AND COALESCE(json_extract(data, '$.to'), json_extract(data, '$.from')) >= ?").bind(to, from).all();
+    const ls = await env.DB.prepare("SELECT id, data, updated_at FROM docs WHERE col = 'lessons' AND deleted = 0 AND json_extract(data, '$.date') BETWEEN ? AND ?").bind(from, to).all();
+    const cs = await env.DB.prepare("SELECT id, data FROM docs WHERE col = 'courses' AND deleted = 0").all();
+    const courses = {}; cs.results.forEach(x => { courses[x.id] = JSON.parse(x.data); });
+    const out = [];
+    ev.results.forEach(x => {
+      const e = JSON.parse(x.data), to2 = e.to || e.from;
+      out.push({ id: x.id, title: e.title || '', kind: e.kind || 'termin', starts_at: pragueToUtc(e.from, e.start || '00:00'),
+        ends_at: e.end ? pragueToUtc(e.end < (e.start || '') && to2 === e.from ? addDay(to2) : to2, e.end) : (e.start ? null : pragueToUtc(to2, '23:59')),
+        all_day: !e.start, place: e.place || '', note: e.note || '', cancelled: !!e.cancelled, updated_at: isoMs(x.updated_at) });
+    });
+    ls.results.forEach(x => {
+      const l = JSON.parse(x.data), c = courses[l.courseId];
+      if (!c || c.archived) return;
+      out.push({ id: 'lesson-' + x.id, title: c.name || 'Lekce', kind: 'trenink', starts_at: pragueToUtc(l.date, l.start), ends_at: l.end ? pragueToUtc(l.date, l.end) : null,
+        all_day: false, place: l.place || '', note: l.note || '', cancelled: l.status === 'cancelled', updated_at: isoMs(x.updated_at) });
+    });
+    out.sort((p, q) => (p.starts_at < q.starts_at ? -1 : p.starts_at > q.starts_at ? 1 : 0));
+    return json({ now: isoMs(now), from, to, events: out });
+  }
+  if (klic === 'POST tasks') {
+    const key = req.headers.get('Idempotency-Key');
+    const tid = key && ID_RE.test(key) ? key : newId();
+    const ex = await env.DB.prepare("SELECT data, updated_at, deleted FROM docs WHERE col = 'tasks' AND id = ?").bind(tid).first();
+    if (ex) return json({ duplicate: true, task: alanTask(tid, JSON.parse(ex.data), ex.deleted, ex.updated_at) }, 200);
+    if (!b.title) return json({ error: 'bad_title', message: 'chybí název' }, 400);
+    const due = b.due_at ? utcToPrague(b.due_at) : null;
+    const st = b.status === 'done' ? 'done' : b.status === 'cancelled' ? 'cancelled' : 'new';
+    const t = {
+      title: b.title.trim(), desc: b.notes || '', topic: '', tags: [], assignees: b.owner_id ? [b.owner_id] : [], priority: b.priority || 2,
+      due: due ? due.date : '', dueTime: due && due.time !== NO_TIME ? due.time : '', status: st, doneAt: st === 'done' ? now : null,
+      project: b.project || '', eventId: b.event_id || '', checklist: [], comments: [], source: 'alan',
+      createdAt: now, createdBy: acting.id, createdVia: 'alan', updatedAt: now, updatedBy: acting.id, updatedVia: 'alan'
+    };
+    await saveDocs(env, [{ col: 'tasks', id: tid, data: JSON.stringify(t), u: now, d: 0 }]);
+    await audit(env, [{ col: 'tasks', id: tid, op: 'create', user: acting.id, via: 'alan', info: t.title }]);
+    return json({ duplicate: false, task: alanTask(tid, t, 0, now) }, 201);
+  }
+  if (klic === 'PATCH tasks/:id') {
+    const ex = await env.DB.prepare("SELECT data, updated_at, deleted FROM docs WHERE col = 'tasks' AND id = ?").bind(id).first();
+    if (!ex || ex.deleted) return json({ error: 'not_found', message: 'úkol neexistuje' }, 404);
+    const t = JSON.parse(ex.data);
+    // konflikt: změna v Alanovi je starší než poslední změna v Boardu (při shodě vyhrává Board)
+    const ca = req.headers.get('X-Changed-At');
+    if (ca) {
+      const cms = Date.parse(ca);
+      if (isNaN(cms)) return json({ error: 'bad_changed_at', message: 'X-Changed-At musí být ISO 8601' }, 400);
+      if (ex.updated_at >= cms) {
+        await audit(env, [{ col: 'tasks', id, op: 'conflict', user: acting.id, via: 'alan', info: 'vyhrál Board: ' + Object.keys(b).join(',') }]);
+        return json({ error: 'conflict', message: 'úkol byl v Boardu změněn později', task: alanTask(id, t, 0, ex.updated_at) }, 409);
+      }
+    }
+    const closed = t.status === 'done' || t.status === 'cancelled';
+    if (b.status === 'open' && closed && req.headers.get('X-Reopen') !== '1')
+      return json({ error: 'reopen_blocked', message: 'uzavřený úkol lze znovu otevřít jen výslovně (X-Reopen: 1)', task: alanTask(id, t, 0, ex.updated_at) }, 409);
+    if ('title' in b) t.title = b.title.trim();
+    if ('notes' in b) t.desc = String(b.notes || '');
+    if ('owner_id' in b) t.assignees = b.owner_id ? [b.owner_id].concat((t.assignees || []).filter(x => x !== b.owner_id)) : [];
+    if ('due_at' in b) { const d = b.due_at ? utcToPrague(b.due_at) : null; t.due = d ? d.date : ''; t.dueTime = d && d.time !== NO_TIME ? d.time : ''; }
+    if ('priority' in b) t.priority = b.priority;
+    if ('project' in b) t.project = String(b.project || '');
+    if ('event_id' in b) t.eventId = b.event_id || '';
+    if ('status' in b) {
+      if (b.status === 'done' && t.status !== 'done') { t.status = 'done'; t.doneAt = now; }
+      else if (b.status === 'cancelled') { t.status = 'cancelled'; t.doneAt = null; }
+      else if (b.status === 'open' && closed) { t.status = 'new'; t.doneAt = null; }
+    }
+    t.updatedAt = now; t.updatedBy = acting.id; t.updatedVia = 'alan';
+    await saveDocs(env, [{ col: 'tasks', id, data: JSON.stringify(t), u: now, d: 0 }]);
+    await audit(env, [{ col: 'tasks', id, op: 'update', user: acting.id, via: 'alan', info: Object.keys(b).join(',') }]);
+    return json({ task: alanTask(id, t, 0, now) });
+  }
+  return json({ error: 'forbidden', message: 'zakázáno' }, 403);
+}
+function addDay(d) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
