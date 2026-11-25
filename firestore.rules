@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMember() {
+      return request.auth != null && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return isMember() && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role == 'admin';
+    }
+    // uživatelé: číst smí každý člen, měnit jen správce
+    match /members/{uid} {
+      allow read: if isMember() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+    // data Boardu: jen členové
+    match /{col}/{id} {
+      allow read, write: if isMember() && col in ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
+    }
+  }
+}
