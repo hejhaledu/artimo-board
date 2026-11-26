@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard v1.1 · sestaveno 26. 11. 2026 11:23 · created by Martin Hejhal -->
+<!-- ArtimoBoard v1.2 · sestaveno 26. 11. 2026 11:55 · created by Martin Hejhal -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -309,7 +309,7 @@ table.lt input.ln:focus{background:var(--field);border-color:var(--acc)}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '1.1';
+var APP_VERSION = '1.2';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -714,6 +714,17 @@ var Store = (function () {
       if (mode === 'demo') return Promise.resolve();
       return req('POST', '/api/me/password', { old: oldPw, new: newPw });
     },
+    alanConfig: function () {
+      if (mode === 'demo') return Promise.resolve(U.ls('ab_demo_alan') || { desired: null, current: { at: Date.now() - 60000, applied_version: null, settings: { morning_briefing: '07:00', weekly_summary: 'MON 07:05', quiet_hours: ['22:00', '06:30'], escalation_minutes: [0, 60, 240, 1440], escalate_to_admins_from_level: 2, pre_due_minutes: 60, task_default_time: '17:00' }, master: '# Pokyny pro Alana\n\nOdpovídej česky a stručně.' }, lastSeen: Date.now() - 50000 });
+      return req('GET', '/api/admin/alan');
+    },
+    saveAlanConfig: function (o) {
+      if (mode === 'demo') {
+        var cur = U.ls('ab_demo_alan') || {}; var d = { version: Date.now(), at: Date.now(), by: me.uid, byName: me.name, settings: o.settings, master: o.master };
+        return this.alanConfig().then(function (c) { c.desired = d; U.ls('ab_demo_alan', c); return { desired: d }; });
+      }
+      return req('POST', '/api/admin/alan', o);
+    },
     audit: function (col, id) {
       if (mode === 'demo') return Promise.resolve([]);
       return req('GET', '/api/audit?col=' + encodeURIComponent(col) + '&id=' + encodeURIComponent(id)).then(function (r) { return r.items; });
@@ -853,7 +864,7 @@ var UI = (function () {
     document.body.appendChild(ov);
     stack.push({ ov: ov, onClose: opt.onClose });
     var box = ov.firstChild;
-    var f = box.querySelector('[autofocus]'); if (f) setTimeout(function () { f.focus(); if (f.select) f.select(); }, 30);
+    var f = box.querySelector('[autofocus]'); if (f) { f.focus(); if (f.select) f.select(); }
     return box;
   }
   function close() {
@@ -2057,11 +2068,7 @@ var Settings = (function () {
         '<div class="small mute">' + U.esc(m.username || '') + ' · ' + jobLabel(m.role) + (m.access === 'admin' ? ' · správce' : '') + (m.telegram_id ? ' · Telegram ✓' : ' · bez Telegramu') + '</div></div>' +
         (admin ? '<button class="btn xs" data-um="' + m.id + '">Upravit</button>' : '') + '</div>';
     }).join('') + '</div><div class="row" style="margin-top:12px">' + (admin ? '<button class="btn acc sm" data-act="nu">Přidat uživatele</button>' : '') + '<button class="btn sm" data-act="pw">Změnit moje heslo</button></div></div>';
-    var ls = S.alan && S.alan.lastSeen, fromAlan = U.vals(S.tasks).filter(function (t) { return t.source === 'alan'; }).length;
-    var mins = ls ? Math.round((Date.now() - ls) / 60000) : null;
-    html += '<div class="card"><h3>Alan <span class="sp"></span>' + (ls ? '<span class="st ' + (mins < 20 ? 'alan' : 'cancel') + '">' + (mins < 20 ? 'připojen' : 'nepřipojen') + '</span>' : '<span class="st cancel">zatím nepřipojen</span>') + '</h3>' +
-      '<div class="small" style="line-height:1.7">' + (ls ? 'Naposledy se připojil ' + (mins < 1 ? 'právě teď' : mins < 120 ? 'před ' + mins + ' min' : U.fmtTs(ls)) + '.' : 'Alan se k Boardu ještě nepřipojil.') +
-      '<br>Úkolů zadaných přes Alana: ' + fromAlan + '.<br><span class="mute">Alan smí číst a zapisovat úkoly, akce, lekce a seznam zaměstnanců jen číst. K ostatním datům přístup nemá. Lidé se s Alanem spárují podle Telegram ID u uživatele.</span></div></div>';
+    html += '<div class="card span2" id="alanCard"><h3>Alan</h3><div class="mute small">Načítám nastavení Alana</div></div>';
     html += listEditor('Témata úkolů', 'topics', Q.topics(), DEFAULT_TOPICS, 'Pevný seznam pro filtrování. Kromě témat jde u úkolu psát i volné štítky.');
     html += listEditor('Složky poznámek', 'folders', Q.folders(), DEFAULT_FOLDERS);
     // svátky
@@ -2086,6 +2093,91 @@ var Settings = (function () {
     html += '</div>';
     root.innerHTML = html;
     bind(root, admin);
+    alanCard(root.querySelector('#alanCard'));
+  }
+
+  /* ---------- Alan: stav, nastavení a pokyny (jen správce) ---------- */
+  var DNY = [{ v: 'MON', l: 'pondělí' }, { v: 'TUE', l: 'úterý' }, { v: 'WED', l: 'středa' }, { v: 'THU', l: 'čtvrtek' }, { v: 'FRI', l: 'pátek' }, { v: 'SAT', l: 'sobota' }, { v: 'SUN', l: 'neděle' }];
+  var PRIKAZY = [
+    ['připomeň mi zítra v 8 zavolat mámě', 'připomínka (i „připomeň nám každé pondělí v 18 …“)'],
+    ['úkol: objednat šaty pro Lucku do pátku', 'úkol, ! = důležitý; propíše se do Boardu'],
+    ['hotovo šaty / šaty hotovo', 'splnění úkolu'],
+    ['vyřiď Lucce: zítra zvoní ve 14:35', 'vzkaz hned'],
+    ['poznámka: …', 'poznámka (zůstává v Alanovi)'],
+    ['/ukoly  /vsechno  /pripominky  /poznamky  /nova', 'přehledy a nová konverzace'],
+    ['/oprava …  /dobre', 'učení z odpovědí'],
+    ['/stav  /restart  /log  /zaloha  /test', 'správa (jen správce)']
+  ];
+  function minTxt(m) { return m === 0 ? 'v termín' : m < 60 ? 'po ' + m + ' min' : m < 1440 ? 'po ' + (m / 60) + ' h' : 'po ' + (m / 1440) + ' dnech'; }
+  function alanCard(box) {
+    if (!box) return;
+    Store.alanConfig().then(function (c) { drawAlan(box, c); }, function (e) {
+      box.innerHTML = '<h3>Alan</h3><div class="err">' + U.esc(e.network ? 'Bez připojení k serveru.' : e.message) + '</div>';
+    });
+  }
+  function drawAlan(box, c) {
+    var cur = c.current || {}, des = c.desired, base = (des && (!cur.applied_version || des.version !== cur.applied_version) ? des : cur) || {};
+    var st = base.settings || cur.settings || { morning_briefing: '07:00', weekly_summary: 'MON 07:05', quiet_hours: ['22:00', '06:30'], escalation_minutes: [0, 60, 240, 1440], escalate_to_admins_from_level: 2, pre_due_minutes: 60, task_default_time: '17:00' }, master = base.master != null ? base.master : (cur.master || '');
+    var ls = c.lastSeen || (S.alan && S.alan.lastSeen), mins = ls ? Math.round((Date.now() - ls) / 60000) : null;
+    var pending = des && des.version !== cur.applied_version;
+    var fromAlan = U.vals(S.tasks).filter(function (t) { return t.source === 'alan'; }).length;
+    var w = String(st.weekly_summary || '').split(' '), q = st.quiet_hours || [];
+    var esc = (st.escalation_minutes || [0, 60, 240, 1440]).join(', ');
+    box.innerHTML = '<h3>Alan <span class="sp"></span>' + (ls ? '<span class="st ' + (mins < 20 ? 'alan' : 'cancel') + '">' + (mins < 20 ? 'připojen' : 'nepřipojen') + '</span>' : '<span class="st cancel">zatím nepřipojen</span>') + '</h3>' +
+      '<div class="small" style="line-height:1.7;margin-bottom:6px">' + (ls ? 'Naposledy se připojil ' + (mins < 1 ? 'právě teď' : mins < 120 ? 'před ' + mins + ' min' : U.fmtTs(ls)) + '. ' : '') +
+      'Úkolů zadaných přes Alana: ' + fromAlan + '. ' +
+      (pending ? '<span class="st moved">Změny čekají, až si je Alan převezme (do minuty)</span>' : cur.at ? '<span class="mute">Alan používá nastavení zobrazené níže (' + U.fmtTs(cur.at) + ').</span>' : '<span class="mute">Alan zatím nastavení nenahlásil – zobrazují se výchozí hodnoty.</span>') +
+      (cur.error ? '<div class="err">Alan poslední změnu odmítl: ' + U.esc(cur.error) + '</div>' : '') + '</div>' +
+      '<div class="fgrid">' +
+      '<div><label class="fl">Ranní přehled (prázdné = vypnuto)</label><input type="time" id="al-mb" value="' + U.esc(st.morning_briefing || '') + '"></div>' +
+      '<div><label class="fl">Týdenní přehled pro správce</label><div class="row"><select id="al-wd">' + UI.opts(DNY, st.weekly_summary == null ? 'MON' : w[0], 'vypnuto') + '</select><input type="time" id="al-wt" value="' + U.esc(w[1] || '07:05') + '"></div></div>' +
+      '<div><label class="fl">Klidové hodiny (bez urgencí, připomínky chodí)</label><div class="row"><input type="time" id="al-q1" value="' + U.esc(q[0] || '') + '"> – <input type="time" id="al-q2" value="' + U.esc(q[1] || '') + '"></div></div>' +
+      '<div><label class="fl">Výchozí čas úkolu bez času</label><input type="time" id="al-dt" value="' + U.esc(st.task_default_time || '17:00') + '"></div>' +
+      '<div><label class="fl">Upozornit před termínem (minut, 0 = ne)</label><input type="number" min="0" max="1440" id="al-pre" value="' + (st.pre_due_minutes != null ? st.pre_due_minutes : 60) + '"></div>' +
+      '<div><label class="fl">Urgence po termínu (minuty, oddělené čárkou)</label><input id="al-esc" value="' + U.esc(esc) + '"><div class="small mute" id="al-esc-t"></div></div>' +
+      '<div><label class="fl">Urgovat i správce od kroku</label><select id="al-adm"></select></div>' +
+      '</div>' +
+      '<label class="fl">Pokyny pro jazykový model (alan.md)</label><textarea id="al-master" class="note-ta" style="min-height:260px">' + U.esc(master) + '</textarea>' +
+      '<div class="small mute" style="margin-top:4px">Pokyny čte Alan u každé zprávy. Data mění jen přes své nástroje – to pokyny nezmění.</div>' +
+      '<div class="err" id="al-err"></div>' +
+      '<div class="row"><span class="sp"></span>' + (des && cur.settings ? '<button class="btn sm" data-x="al-cur">Načíst hodnoty, se kterými Alan běží</button>' : '') + '<button class="btn acc" data-x="al-save">Uložit a poslat Alanovi</button></div>' +
+      '<details style="margin-top:14px"><summary class="small" style="cursor:pointer">Příkazy, kterým Alan rozumí bez jazykového modelu</summary><div style="margin-top:8px">' +
+      PRIKAZY.map(function (p) { return '<div class="hl"><code style="flex:0 0 46%">' + U.esc(p[0]) + '</code><span class="mute small">' + U.esc(p[1]) + '</span></div>'; }).join('') +
+      '<div class="small mute" style="margin-top:6px">Tato pravidla jsou v Alanově kódu (intents.py); mění se novou verzí Alana.</div></div></details>' +
+      '<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Co Alan v Boardu smí</summary><div class="small" style="margin-top:8px;line-height:1.7">' +
+      '✓ číst a zakládat úkoly, měnit název, popis, vlastníka, termín, prioritu, stav, projekt a akci<br>✓ číst akce, lekce a seznam zaměstnanců (jméno, role, Telegram ID)<br>✓ číst nastavení, které tady uložíš<br>' +
+      '✗ mazat cokoli, měnit akce, kurzy, poznámky, uživatele a nastavení Boardu<br><span class="mute">Hlídá to server (Worker), ne Alan.</span></div></details>';
+    function admOpts() {
+      var e = parseEsc(box.querySelector('#al-esc').value) || [];
+      var sel = box.querySelector('#al-adm'), v = sel.value !== '' ? +sel.value : (st.escalate_to_admins_from_level != null ? st.escalate_to_admins_from_level : 2);
+      var o = e.map(function (m, i) { return { v: String(i), l: (i + 1) + '. – ' + minTxt(m) }; });
+      o.push({ v: '99', l: 'nikdy' });
+      sel.innerHTML = UI.opts(o, String(v > e.length - 1 && v !== 99 ? Math.max(0, e.length - 1) : v));
+      box.querySelector('#al-esc-t').textContent = e.length ? e.map(minTxt).join(' · ') + ', pak denně' : 'Neplatná řada';
+    }
+    box.querySelector('#al-esc').addEventListener('input', admOpts); admOpts();
+    var cb = box.querySelector('[data-x=al-cur]');
+    if (cb) cb.onclick = function () { drawAlan(box, { current: cur, desired: null, lastSeen: c.lastSeen }); };
+    box.querySelector('[data-x=al-save]').onclick = function () {
+      var err = box.querySelector('#al-err'), g = function (id) { return box.querySelector(id).value; };
+      var e = parseEsc(g('#al-esc'));
+      if (!e) { err.textContent = 'Urgence: vzestupná řada minut, např. 0, 60, 240, 1440.'; return; }
+      if ((g('#al-q1') && !g('#al-q2')) || (!g('#al-q1') && g('#al-q2'))) { err.textContent = 'Klidové hodiny: vyplňte oba časy, nebo žádný.'; return; }
+      if (!g('#al-dt')) { err.textContent = 'Vyplňte výchozí čas úkolu.'; return; }
+      var o = { master: g('#al-master'), settings: {
+        morning_briefing: g('#al-mb'), weekly_summary: g('#al-wd') ? g('#al-wd') + ' ' + (g('#al-wt') || '07:05') : '',
+        quiet_hours: g('#al-q1') ? [g('#al-q1'), g('#al-q2')] : [], escalation_minutes: e,
+        escalate_to_admins_from_level: +g('#al-adm'), pre_due_minutes: Math.max(0, Math.min(1440, parseInt(g('#al-pre'), 10) || 0)), task_default_time: g('#al-dt') } };
+      err.textContent = 'Ukládám';
+      Store.saveAlanConfig(o).then(function () { UI.toast('Uloženo – Alan si nastavení převezme do minuty'); alanCard(box); },
+        function (x) { err.textContent = x.network ? 'Bez připojení k serveru.' : x.message; });
+    };
+  }
+  function parseEsc(v) {
+    var a = String(v).split(/[,;\s]+/).filter(Boolean).map(Number);
+    if (!a.length || a.length > 8) return null;
+    for (var i = 0; i < a.length; i++) if (!(a[i] >= 0 && a[i] <= 20160 && Math.floor(a[i]) === a[i]) || (i && a[i] <= a[i - 1])) return null;
+    return a;
   }
   function bind(root, admin) {
     function lst(key) { return key === 'topics' ? Q.topics().slice() : Q.folders().slice(); }
@@ -2195,7 +2287,7 @@ var Settings = (function () {
         function (e) { err.textContent = e.network ? 'Bez připojení k serveru.' : (e.message || String(e)); });
     };
   }
-  return { render: render };
+  return { render: render, changePw: changePw };
 })();
 
 /* Artimo Board – hlavní řízení */
@@ -2209,7 +2301,8 @@ var App = (function () {
     { id: 'nastaveni', label: 'Nastavení', view: function (r) { Settings.render(r); } }
   ];
   var started = false, pendingRender = false;
-  function route() { var h = location.hash.replace('#', ''); return ROUTES.filter(function (r) { return r.id === h; })[0] || ROUTES[0]; }
+  function routes() { return ROUTES.filter(function (r) { return r.id !== 'nastaveni' || (Store.me && Store.me.access === 'admin'); }); }
+  function route() { var h = location.hash.replace('#', ''); return routes().filter(function (r) { return r.id === h; })[0] || ROUTES[0]; }
   function logo() { return window.BOARD_LOGO ? '<img src="' + BOARD_LOGO + '" alt="Artimo">' : '<span class="wm">ARTIMO</span>'; }
 
   function shell() {
@@ -2217,17 +2310,18 @@ var App = (function () {
       '<header class="top"><div class="top-in"><div class="brand" data-home>' + logo() + '<span class="sub">BOARD</span></div>' +
       '<nav class="tabs" id="tabs"></nav><span class="sp"></span><div class="who"><span id="syncdot" class="sync" title="Uloženo" style="cursor:pointer"></span>' +
       (Store.mode === 'demo' ? '<span class="demo-flag">UKÁZKA</span>' : '') +
-      '<span class="uname">' + U.esc(Store.me.name) + '</span><button class="btn sm" id="logout">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</button></div></div></header>' +
+      '<span class="uname" id="uname" title="Změnit moje heslo" style="cursor:pointer">' + U.esc(Store.me.name) + '</span><button class="btn sm" id="logout">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</button></div></div></header>' +
       '<main id="main"></main><footer>ArtimoBoard, created by Martin Hejhal, 2026, v' + APP_VERSION + '</footer><nav class="bnav" id="bnav"></nav>';
     document.querySelector('[data-home]').onclick = function () { location.hash = '#prehled'; };
     document.getElementById('logout').onclick = function () { Store.logout(); };
+    document.getElementById('uname').onclick = function () { if (Store.mode === 'live') Settings.changePw(); else UI.toast('V ukázce se heslo nemění'); };
     document.getElementById('syncdot').onclick = function () { if (Store.mode === 'live') Store.refresh(); };
   }
   function nav() {
     var r = route(), over = Q.overdue().length, mineOver = Q.overdue().filter(function (t) { return (t.assignees || []).indexOf(Store.me.uid) >= 0; }).length;
     var b = function (x) { return x.id === 'ukoly' && over ? '<span class="badge" title="Po termínu">' + over + '</span>' : ''; };
-    document.getElementById('tabs').innerHTML = ROUTES.map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + '>' + x.label + b(x) + '</a>'; }).join('');
-    document.getElementById('bnav').innerHTML = ROUTES.map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + '>' + x.label + b(x) + '</a>'; }).join('');
+    document.getElementById('tabs').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + '>' + x.label + b(x) + '</a>'; }).join('');
+    document.getElementById('bnav').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + '>' + x.label + b(x) + '</a>'; }).join('');
     document.title = (mineOver ? '(' + mineOver + ') ' : '') + 'Artimo Board';
     sync();
   }
