@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard v1.0 · sestaveno 25. 11. 2026 14:35 · created by Martin Hejhal -->
+<!-- ArtimoBoard v1.1 · sestaveno 26. 11. 2026 11:23 · created by Martin Hejhal -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -309,7 +309,7 @@ table.lt input.ln:focus{background:var(--field);border-color:var(--acc)}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '1.0';
+var APP_VERSION = '1.1';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -926,15 +926,28 @@ var Tasks = (function () {
 
   /* ---------- rychlé zadání ---------- */
   var WD = { po: 1, pondeli: 1, ut: 2, utery: 2, st: 3, streda: 3, ct: 4, ctvrtek: 4, pa: 5, patek: 5, so: 6, sobota: 6, ne: 0, nedele: 0 };
+  // jméno i v pádech: lucku, lucce, lucii -> Lucka/Lucie; martinovi -> Martin (zkracuje se, dokud je shoda jednoznačná)
+  function findMember(k, members) {
+    if (!k) return null;
+    for (var len = k.length; len >= Math.min(3, k.length); len--) {
+      var p = k.slice(0, len);
+      var c = members.filter(function (x) { return U.norm(x.name).indexOf(p) === 0 || U.norm(x.username || '').indexOf(p) === 0; });
+      if (c.length === 1) return c[0];
+      if (c.length > 1) return null;
+    }
+    return null;
+  }
   function parseQuick(text) {
-    var out = { title: '', assignees: [], priority: 2, due: '', topic: '', tags: [] }, rest = [];
+    var out = { title: '', assignees: [], priority: 2, due: '', topic: '', tags: [], unknown: [] }, rest = [];
     var members = Q.members(), topics = Q.topics();
     text.split(/\s+/).forEach(function (w) {
       if (!w) return;
       var n = U.norm(w), m;
       if (w[0] === '@' && w.length > 1) {
-        var k = n.slice(1), hit = members.filter(function (x) { return U.norm(x.name).indexOf(k) === 0 || U.norm(x.username || '').indexOf(k) === 0; })[0];
-        if (hit) { if (out.assignees.indexOf(hit.id) < 0) out.assignees.push(hit.id); return; }
+        var hit = findMember(n.slice(1).replace(/[^a-z0-9._-]/g, ''), members);
+        if (hit) { if (out.assignees.indexOf(hit.id) < 0) out.assignees.push(hit.id); }
+        else out.unknown.push(w);
+        return;
       }
       if (w[0] === '!') {
         var p = n.slice(1);
@@ -970,6 +983,7 @@ var Tasks = (function () {
     var t = { title: p.title, desc: '', topic: p.topic, tags: p.tags, assignees: p.assignees, priority: p.priority, due: p.due, status: 'new', checklist: [], comments: [] };
     if (extra) Object.keys(extra).forEach(function (k) { t[k] = extra[k]; });
     Store.put('tasks', t);
+    if (p.unknown.length) UI.toast('Nepoznala jsem ' + p.unknown.join(', ') + ' – úkol je ' + (t.assignees.length ? 'přiřazen jen známým lidem' : 'bez přiřazení'));
     return t;
   }
 
@@ -2007,7 +2021,10 @@ var Overview = (function () {
     html += '</div>';
     root.innerHTML = html;
     var q = root.querySelector('#oq');
-    var add = function () { if (Tasks.quickAdd(q.value, { assignees: Tasks.parseQuick(q.value).assignees.length ? Tasks.parseQuick(q.value).assignees : [me] })) { q.value = ''; UI.toast('Úkol přidán'); } };
+    var add = function () {
+      var pq = Tasks.parseQuick(q.value), extra = pq.assignees.length || pq.unknown.length ? null : { assignees: [me] };
+      if (Tasks.quickAdd(q.value, extra)) { q.value = ''; if (!pq.unknown.length) UI.toast('Úkol přidán'); }
+    };
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
     root.querySelector('[data-act=oqa]').onclick = add;
     root.onclick = function (e) {
