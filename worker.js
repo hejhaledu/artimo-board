@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.0 · sestaveno 25. 11. 2026 14:35 · created by Martin Hejhal
+// ArtimoBoard API v1.1 · sestaveno 26. 11. 2026 11:55 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.0';
+const VERSION = '1.1';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -12,7 +12,8 @@ const TASK_STATUS = ['new', 'wip', 'wait', 'done', 'cancelled'];
 const JOB_ROLES = ['vedeni', 'manazer', 'trener', 'jine'];
 
 // Alan: co smí (vše ostatní = 403)
-const ALAN_SMI = new Set(['GET staff', 'GET tasks', 'GET events', 'POST tasks', 'PATCH tasks/:id']);
+const ALAN_SMI = new Set(['GET staff', 'GET tasks', 'GET events', 'POST tasks', 'PATCH tasks/:id', 'GET config', 'POST config/current']);
+const DNY = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const ALAN_POLE = ['title', 'notes', 'owner_id', 'due_at', 'priority', 'status', 'project', 'event_id'];
 const ALAN_STAV = ['open', 'done', 'cancelled'];
 
@@ -29,7 +30,9 @@ const SCHEMA = [
     op TEXT, user_id TEXT, via TEXT, info TEXT)`,
   `CREATE INDEX IF NOT EXISTS audit_doc ON audit(col, doc_id)`,
   `CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`,
-  `CREATE TABLE IF NOT EXISTS login_fail (username TEXT PRIMARY KEY, n INTEGER NOT NULL, first_at INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS login_fail (username TEXT PRIMARY KEY, n INTEGER NOT NULL, first_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS docs_col_upd ON docs(col, updated_at)`,
+  `CREATE INDEX IF NOT EXISTS docs_lesson_date ON docs(json_extract(data, '$.date')) WHERE col = 'lessons'`
 ];
 let schemaReady = false;
 
@@ -116,6 +119,18 @@ async function route(req, env, ctx, c) {
     return json({ items: r.results }, 200, c);
   }
   if (p === '/api/staff' && m === 'POST') return staffCreate(req, env, me, c);
+  if (p === '/api/admin/alan' && m === 'GET') {
+    adminOnly(me);
+    return json({ desired: await kvGet(env, 'alan_desired'), current: await kvGet(env, 'alan_current'), lastSeen: Number((await kvGet(env, 'alan_last_seen', true)) || 0) || null }, 200, c);
+  }
+  if (p === '/api/admin/alan' && m === 'POST') {
+    adminOnly(me);
+    const b = await body(req);
+    const d = { version: Date.now(), at: Date.now(), by: me.id, byName: me.name, settings: alanSettings(b.settings || {}), master: alanMaster(b.master) };
+    await kvSet(env, 'alan_desired', d);
+    await audit(env, [{ col: 'alan', id: 'config', op: 'update', user: me.id, via: 'board', info: Object.keys(d.settings).join(',') + (d.master != null ? ',pokyny' : '') }]);
+    return json({ desired: d }, 200, c);
+  }
   const sm = /^\/api\/staff\/([A-Za-z0-9_-]+)$/.exec(p);
   if (sm && m === 'PATCH') return staffUpdate(req, env, me, sm[1], c);
   fail(404, 'not_found', 'Neznámá adresa');
@@ -309,6 +324,7 @@ async function write(req, env, me, c) {
     if (!COLS.includes(o.col)) fail(403, 'forbidden_col', 'Do ' + o.col + ' zapisovat nelze');
     if (!ID_RE.test(o.id || '')) fail(400, 'bad_id', 'Neplatné ID');
     if (o.col === 'settings' && o.id !== 'main') fail(400, 'bad_id', 'Nastavení má jen záznam main');
+    if (o.col === 'settings' && me.access !== 'admin') fail(403, 'forbidden', 'Nastavení může měnit jen správce');
     if (o.op !== 'del') { checkDoc(o.col, o.data); if (JSON.stringify(o.data).length > 200000) fail(413, 'too_large', 'Záznam je příliš velký'); }
   });
   const cur = await loadDocs(env, Array.from(new Set(ops.map(o => o.col + '/' + o.id))));
@@ -341,6 +357,55 @@ async function write(req, env, me, c) {
   await saveDocs(env, rows);
   await audit(env, log.filter(l => l.col !== 'lessons' || l.op === 'delete' || ops.length < 5));
   return json({ now, skipped, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
+}
+
+/* ---------------- nastavení Alana (jen správce; Alan si ho stahuje) ---------------- */
+async function kvGet(env, k, raw) {
+  const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first();
+  if (!r) return null;
+  if (raw) return r.v;
+  try { return JSON.parse(r.v); } catch (e) { return null; }
+}
+async function kvSet(env, k, v) {
+  await env.DB.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind(k, JSON.stringify(v)).run();
+}
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function alanSettings(s) {
+  const o = {};
+  const bad = (m) => fail(400, 'bad_setting', m);
+  if ('morning_briefing' in s) { if (s.morning_briefing && !HHMM.test(s.morning_briefing)) bad('Ranní přehled: čas HH:MM nebo prázdné'); o.morning_briefing = s.morning_briefing || ''; }
+  if ('weekly_summary' in s) {
+    const w = String(s.weekly_summary || '').trim().toUpperCase();
+    if (w && !(w.split(' ').length === 2 && DNY.includes(w.split(' ')[0]) && HHMM.test(w.split(' ')[1]))) bad('Týdenní přehled: den a čas, např. MON 07:05');
+    o.weekly_summary = w;
+  }
+  if ('quiet_hours' in s) {
+    const q = s.quiet_hours || [];
+    if (q.length && !(q.length === 2 && HHMM.test(q[0]) && HHMM.test(q[1]))) bad('Klidové hodiny: dva časy HH:MM');
+    o.quiet_hours = q.length ? [q[0], q[1]] : [];
+  }
+  if ('escalation_minutes' in s) {
+    const e = s.escalation_minutes;
+    if (!Array.isArray(e) || !e.length || e.length > 8 || e.some((x, i) => !Number.isInteger(x) || x < 0 || x > 20160 || (i && x <= e[i - 1]))) bad('Urgence: vzestupná řada minut (0–20160), nejvýš 8 kroků');
+    o.escalation_minutes = e;
+  }
+  if ('escalate_to_admins_from_level' in s) {
+    const v = s.escalate_to_admins_from_level;
+    if (!Number.isInteger(v) || v < 0 || v > 99) bad('Úroveň pro správce: celé číslo 0–99');
+    o.escalate_to_admins_from_level = v;
+  }
+  if ('pre_due_minutes' in s) {
+    const v = s.pre_due_minutes;
+    if (!Number.isInteger(v) || v < 0 || v > 1440) bad('Upozornění před termínem: 0–1440 minut');
+    o.pre_due_minutes = v;
+  }
+  if ('task_default_time' in s) { if (!HHMM.test(s.task_default_time || '')) bad('Výchozí čas úkolů: HH:MM'); o.task_default_time = s.task_default_time; }
+  return o;
+}
+function alanMaster(t) {
+  if (t === undefined || t === null) return null;
+  if (typeof t !== 'string' || t.length > 30000) fail(400, 'bad_master', 'Pokyny: text do 30 000 znaků');
+  return t;
 }
 
 /* ---------------- čas: Board ukládá datum a čas v Praze, Alan dostává UTC ---------------- */
@@ -382,12 +447,25 @@ async function alan(req, env, ctx, url) {
   if (!env.ALAN_TOKEN || !tok || !safeEq(tok, env.ALAN_TOKEN)) return json({ error: 'unauthorized', message: 'Neplatný token' }, 401);
   const parts = url.pathname.replace(/\/+$/, '').split('/'); // ['', 'api', 'alan', zdroj, id]
   const zdroj = parts[3] || '', id = parts[4];
-  const klic = req.method + ' ' + zdroj + (id ? '/:id' : '');
+  const klic = req.method + ' ' + zdroj + (id ? (zdroj === 'config' ? '/' + id : '/:id') : '');
   if (!ALAN_SMI.has(klic) || parts.length > 5) return json({ error: 'forbidden', message: 'zakázáno' }, 403);
   const now = Date.now();
   const seen = env.DB.prepare("INSERT OR REPLACE INTO kv (k, v) VALUES ('alan_last_seen', ?)").bind(String(now)).run();
   if (ctx && ctx.waitUntil) ctx.waitUntil(seen); else await seen;
 
+  if (klic === 'GET config') {
+    const d = await kvGet(env, 'alan_desired');
+    return json({ now: isoMs(now), version: d ? d.version : null, desired: d });
+  }
+  if (klic === 'POST config/current') {
+    const cb = await body(req);
+    if (!cb || typeof cb !== 'object') return json({ error: 'bad_data', message: 'neplatná data' }, 400);
+    let snap;
+    try { snap = { at: now, applied_version: cb.applied_version || null, settings: alanSettings(cb.settings || {}), master: alanMaster(cb.master), error: cb.error ? String(cb.error).slice(0, 500) : null }; }
+    catch (e) { if (e instanceof HttpError) return json({ error: e.code, message: e.message }, 400); throw e; }
+    await kvSet(env, 'alan_current', snap);
+    return json({ ok: true });
+  }
   let b = null, acting = null;
   if (req.method !== 'GET') {
     b = await body(req);
@@ -422,7 +500,7 @@ async function alan(req, env, ctx, url) {
     const since = sp ? (/^\d+$/.test(sp) ? Number(sp) : Date.parse(sp)) : 0;
     if (isNaN(since)) return json({ error: 'bad_since', message: 'since musí být čas ISO 8601' }, 400);
     const r = since
-      ? await env.DB.prepare("SELECT id, data, updated_at, deleted FROM docs WHERE col = 'tasks' AND updated_at > ? ORDER BY updated_at").bind(since).all()
+      ? await env.DB.prepare("SELECT id, data, updated_at, deleted FROM docs INDEXED BY docs_col_upd WHERE col = 'tasks' AND updated_at > ? ORDER BY updated_at").bind(since).all()
       : await env.DB.prepare("SELECT id, data, updated_at, deleted FROM docs WHERE col = 'tasks' AND deleted = 0 ORDER BY updated_at").all();
     return json({ now: isoMs(now), tasks: r.results.map(x => alanTask(x.id, JSON.parse(x.data), x.deleted, x.updated_at)) });
   }
