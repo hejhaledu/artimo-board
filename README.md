@@ -1,70 +1,29 @@
-# Artimo Board v1.0
+# Artimo Board v2.0
 
-Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Nově má vlastní server na Cloudflare a napojení na Alana.
+Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
-| Část | Kde běží | Soubor |
-|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` |
-| Server (API) | Cloudflare Worker `artimo-board-api` + databáze D1 `artimo-board` | `worker.js` |
-| Alan | Mac mini | `alan/board_sync.py`, `alan/secrets.example.json` |
+| Část | Kde běží | Soubor | Verze |
+|---|---|---|---|
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.0 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.1 (beze změny) |
 
-Ukázka bez přihlášení: `https://hejhaledu.github.io/artimo-board/?demo=1`
+## Nasazení 2.0
+1. Worker se **nemění** – v Cloudflare musí běžet 1.1. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.1"`. (Board 2.0 sám upozorní, kdyby server byl starší.)
+2. GitHub → repozitář `artimo-board` → **Add file → Upload files** → `index.html` a `sw.js` → Commit.
+3. Za 1–2 minuty otevřít Board a v patičce zkontrolovat `v2.0`. Na telefonu z plochy aplikaci jednou zavřít a znovu otevřít.
 
-## 1. Worker (Cloudflare)
-1. dash.cloudflare.com → **Compute → Workers & Pages → artimo-board-api → Edit code** (ikona `</>` vpravo nahoře).
-2. Smazat celý obsah souboru `worker.js` v editoru a vložit obsah souboru `worker.js` z tohoto balíčku.
-3. **Deploy**.
-4. Kontrola: adresa https://artimo-board-api.martinhejhal-ai.workers.dev/ má ukázat `{"app":"Artimo Board API","version":"1.0"}`.
+Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se zobrazí s nadpisem jako prvním řádkem.
 
-Worker potřebuje (už nastaveno): binding **DB** → D1 `artimo-board`, proměnnou **ALLOWED_ORIGIN** = `https://hejhaledu.github.io`, secrety **SETUP_KEY** a **ALAN_TOKEN**. Tabulky si v D1 založí sám.
+## Co je nového v 2.0
+- **Vzhled:** modré sklo, hlavička ARTIMO BOARD stejně velkým písmem, na Přehledu jen datum. Zamčený zoom na telefonu.
+- **Zadání úkolu** (Přehled i Úkoly): text úkolu, pod ním Kdo, Termín, Priorita, Téma. Povinný je jen text; zkratky `@jméno !vysoká #téma zítra` dál fungují.
+- **Řádek úkolu:** priorita a osoba v kolečku, vedle téma; vpravo skleněný čtvereček – po klepnutí úkol zezelená a odjede (Vrátit v hlášce).
+- **Hledání a filtry:** nad úkoly pole Hledat a tlačítko filtrů (na počítači se rozbalí najetím myší). Výchozí: počítač = všechny otevřené podle priority, telefon = moje podle priority. Každé zařízení si pamatuje vlastní volbu, „Výchozí filtry“ ji vrátí.
+- **Přehled:** rubrika Po termínu jen když tam něco je.
+- **Poznámky:** jen text v okně, složka (ikona) a OK. U každé poznámky tlačítko 📎 – přepne do zadání úkolu s připnutou poznámkou; v detailu úkolu je poznámka vidět.
+- **Nastavení → Stáhnout zálohu:** dva soubory – `.json` (obnova přes Import z JSON) a `.txt` (čitelný přehled všeho: úkoly se všemi údaji, kurzy s lekcemi, akce, poznámky, uživatelé, nastavení). Před stažením se načtou nejnovější data ze serveru.
+- **Spolehlivost:** při chybě serveru (přetížení, denní limit, 5xx) se změny nezahodí, zůstanou ve frontě a odešlou se později. Odmítnutá vadná změna neshodí ostatní. Plné úložiště prohlížeče se hlásí. Upozornění na starší server.
+- **Log** (Nastavení → Log, i na přihlašovací obrazovce): start, přihlášení (bez hesla), synchronizace, chyby. Pomůže při potížích s přihlášením.
+- **Přihlášení:** tlačítko pro zobrazení hesla; v úpravě uživatele pole hesla bez automatických velkých písmen; přihlašovací jméno je v seznamu uživatelů výrazně.
 
-## 2. Aplikace (GitHub)
-1. Repozitář `artimo-board` → **Add file → Upload files** → `index.html` a `sw.js` → Commit.
-2. Pokud tam z verze 0.1 zůstal `config.js`, smazat ho (už se nepoužívá, Firebase odpadá).
-
-## 3. První spuštění
-1. Otevřít https://hejhaledu.github.io/artimo-board/
-2. Board pozná prázdnou databázi a nabídne **založení správce**: instalační klíč = hodnota `SETUP_KEY`, jméno, přihlašovací jméno, heslo.
-3. Další lidi: **Nastavení → Přidat uživatele** (jméno, přihlašovací jméno, heslo, role v týmu, oprávnění, **Telegram ID** pro Alana).
-4. Odchod člověka: **Upravit → Deaktivovat** (nepřihlásí se, Alan mu přestane odpovídat, historie zůstane).
-
-Přihlášení platí 90 dní na zařízení. Bez signálu Board ukazuje poslední stažená data a změny odešle po připojení (barevná tečka v hlavičce: zelená = uloženo, oranžová = odesílám, červená = offline; klepnutím se data obnoví).
-
-## 4. Alan (Mac mini)
-1. Složku `alan/` zkopírovat k Alanovi.
-2. `secrets.example.json` přejmenovat na `secrets.json`, vložit hodnotu `ALAN_TOKEN` (stejnou jako ve Workeru) a nastavit práva: `chmod 600 secrets.json`. Do Gitu ani do záloh na cizích místech nepatří.
-3. Zkouška: `python3 board_sync.py once` → vypíše `{"ok": true, ...}`. Stav: `python3 board_sync.py status`.
-4. V Boardu → Nastavení → karta **Alan** ukáže „připojen“.
-
-### Napojení do Alanova kódu
-```python
-from board_sync import BoardSync
-bs = BoardSync()                                   # secrets.json + lokální kopie v board_data/
-threading.Thread(target=bs.run_forever, kwargs={'on_alert': posli_spravci}, daemon=True).start()
-
-kdo = bs.staff_by_telegram(update.message.from_user.id)   # None = neznámý člověk → neodpovídat
-t = bs.create_task(kdo['id'], 'Objednat medaile', owner_id=kdo['id'], due_at='2026-12-04T16:00:00Z', project='Open Cup 2026')
-bs.complete_task(kdo['id'], t['id'])
-bs.cancel_task(kdo['id'], t['id'])                 # mazat Alan nesmí, jen zrušit
-bs.tasks_for(kdo['id'])                            # otevřené úkoly člověka
-bs.overdue()                                       # po termínu
-bs.events_between('2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z')   # akce a lekce (jen čtení)
-bs.import_tasks(stare_ukoly, kdo['id'])            # jednorázový převod úkolů z Alana (bez duplicit)
-```
-Synchronizace: každých 60 s odešle lokální změny a stáhne změny úkolů, každých 15 min akce na 30 dní a zaměstnance. Lokální kopie (`board_data/`) funguje i bez internetu. Výpadek delší než 10 minut → `on_alert`.
-
-## Oprávnění Alana (vynucuje Worker)
-| Adresa | Smí |
-|---|---|
-| `GET /api/alan/staff` | zaměstnanci: id, jméno, role, telegram_id, aktivní |
-| `GET /api/alan/tasks?since=<ISO>` | úkoly změněné od času (smazané jako `deleted: true`) |
-| `POST /api/alan/tasks` | nový úkol (`Idempotency-Key` = id úkolu → nikdy dvakrát) |
-| `PATCH /api/alan/tasks/{id}` | jen pole title, notes, owner_id, due_at, priority, status (open/done/cancelled), project, event_id |
-| `GET /api/alan/events?from=&to=` | akce a lekce kurzů (lekce jako `kind: trenink`, id `lesson-…`), bez účastníků |
-
-Vše ostatní (mazání, zápis akcí, poznámky, kurzy, uživatelé, nastavení) vrací 403. Každá změna nese hlavičku `X-Acting-User` (kdo ji zadal) a v Boardu se zobrazí jako „Lucie přes Alana“, včetně historie změn úkolu.
-Konflikty: `X-Changed-At` – platí novější změna, při shodě vyhrává Board. Hotový nebo zrušený úkol se znovu otevře jen s `X-Reopen: 1` (v `board_sync.py` parametr `reopen=True`).
-Časy pro Alana jsou v UTC (ISO 8601); Board je ukládá v pražském čase. Úkol bez času má `due_at` 23:59 pražského času a `due_has_time: false`.
-
-## GDPR
-Do poznámek u akcí nepsat jména dětí ani zdravotní údaje (vidí je i Alan). Telegram ukládá zprávy na svých serverech – do Alana nepsat citlivé osobní údaje.
+ArtimoBoard, created by Martin Hejhal, 2026, v2.0
