@@ -1,4 +1,4 @@
-// ArtimoBoard API v1.1 · sestaveno 30. 11. 2026 22:20 · created by Martin Hejhal
+// ArtimoBoard API v1.1 · sestaveno 01. 12. 2026 09:51 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 

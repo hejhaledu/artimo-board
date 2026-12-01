@@ -1,20 +1,27 @@
-# Artimo Board v2.1
+# Artimo Board v2.5
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.0 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.5 |
 | Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.1 (beze změny) |
 
-## Nasazení 2.0
-1. Worker se **nemění** – v Cloudflare musí běžet 1.1. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.1"`. (Board 2.0 sám upozorní, kdyby server byl starší.)
+## Nasazení 2.5
+1. Worker se **nemění** – v Cloudflare musí běžet 1.1. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.1"`. (Board sám upozorní, kdyby server byl starší.)
 2. GitHub → repozitář `artimo-board` → **Add file → Upload files** → `index.html` a `sw.js` → Commit.
-3. Za 1–2 minuty otevřít Board a v patičce zkontrolovat `v2.1`. Na telefonu z plochy aplikaci jednou zavřít a znovu otevřít.
+3. Za 1–2 minuty otevřít Board a v patičce zkontrolovat `v2.5`. Na telefonu z plochy aplikaci jednou zavřít a znovu otevřít.
 
 Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se zobrazí s nadpisem jako prvním řádkem.
 
-## Co je nového v 2.0
+## 2.5 (1. 12.)
+- Menší a jednotný vzhled: písmo 13 px, všechna tlačítka, přepínače, pole a výběry stejně vysoké (32 px, telefon 34 px), nižší řádky úkolů.
+- **Přehled:** zadání úkolu, Po termínu (jen když něco je), Moje úkoly, Prioritní úkoly (vysoká priorita nebo termín do 7 dní, bez ohledu na osobu), **Alerty** jen pro správce – databáze, server, Alan, limity, chyby za 24 h, úložiště prohlížeče.
+- **Úkoly:** formulář je zavřený, otevře ho tlačítko Nový úkol. Tlačítko **Hotové úkoly** – seznam hotových, každý jde otevřít a vrátit do aktivních. Detail úkolu: stav jen Aktivní / Hotovo, bez podúkolů, komentářů a projektu (staré údaje v databázi zůstávají a jsou v záloze).
+- **Kalendář** (dřív Kurzy + Kalendář): přepínač Lekce / Týden / Měsíc, vedle Nový kurz a Nová akce. Menu má 5 položek.
+- **Nastavení → Hotové úkoly** (jen správce): Zálohovat hotové (.json + .txt), Smazat hotové navždy (dvojí potvrzení).
+
+## 2.0
 - **Vzhled:** modré sklo, hlavička ARTIMO BOARD stejně velkým písmem, na Přehledu jen datum. Zamčený zoom na telefonu.
 - **Zadání úkolu** (Přehled i Úkoly): text úkolu, pod ním Kdo, Termín, Priorita, Téma. Povinný je jen text; zkratky `@jméno !vysoká #téma zítra` dál fungují.
 - **Řádek úkolu:** priorita a osoba v kolečku, vedle téma; vpravo skleněný čtvereček – po klepnutí úkol zezelená a odjede (Vrátit v hlášce).
@@ -26,4 +33,4 @@ Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se 
 - **Log** (Nastavení → Log, i na přihlašovací obrazovce): start, přihlášení (bez hesla), synchronizace, chyby. Pomůže při potížích s přihlášením.
 - **Přihlášení:** tlačítko pro zobrazení hesla; v úpravě uživatele pole hesla bez automatických velkých písmen; přihlašovací jméno je v seznamu uživatelů výrazně.
 
-ArtimoBoard, created by Martin Hejhal, 2026, v2.1
+ArtimoBoard, created by Martin Hejhal, 2026, v2.5

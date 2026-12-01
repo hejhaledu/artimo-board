@@ -1,4 +1,4 @@
-// ArtimoBoard v2.1 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
+// ArtimoBoard v2.5 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
 var CACHE = 'artimo-board-v3';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', './index.html']); }).then(function () { return self.skipWaiting(); }));
