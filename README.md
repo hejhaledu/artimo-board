@@ -1,4 +1,4 @@
-# Artimo Board v2.0
+# Artimo Board v2.1
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
@@ -10,7 +10,7 @@ Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace
 ## Nasazení 2.0
 1. Worker se **nemění** – v Cloudflare musí běžet 1.1. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.1"`. (Board 2.0 sám upozorní, kdyby server byl starší.)
 2. GitHub → repozitář `artimo-board` → **Add file → Upload files** → `index.html` a `sw.js` → Commit.
-3. Za 1–2 minuty otevřít Board a v patičce zkontrolovat `v2.0`. Na telefonu z plochy aplikaci jednou zavřít a znovu otevřít.
+3. Za 1–2 minuty otevřít Board a v patičce zkontrolovat `v2.1`. Na telefonu z plochy aplikaci jednou zavřít a znovu otevřít.
 
 Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se zobrazí s nadpisem jako prvním řádkem.
 
@@ -26,4 +26,4 @@ Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se 
 - **Log** (Nastavení → Log, i na přihlašovací obrazovce): start, přihlášení (bez hesla), synchronizace, chyby. Pomůže při potížích s přihlášením.
 - **Přihlášení:** tlačítko pro zobrazení hesla; v úpravě uživatele pole hesla bez automatických velkých písmen; přihlašovací jméno je v seznamu uživatelů výrazně.
 
-ArtimoBoard, created by Martin Hejhal, 2026, v2.0
+ArtimoBoard, created by Martin Hejhal, 2026, v2.1
