@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v2.5 · sestaveno 01. 12. 2026 09:51 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v2.6 · sestaveno 01. 12. 2026 13:03 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -506,6 +506,151 @@ table.lt td{padding:5px 8px}
   .bnav a{font-size:11px}
 }
 
+/* ===== 2.6: ztmavený tmavý režim ===== */
+:root{--bg:#03041C}
+html,body{background:#03041C}
+body:before{background:radial-gradient(900px 520px at 8% -8%,rgba(60,85,220,.18),transparent 70%),radial-gradient(800px 600px at 100% 10%,rgba(110,70,230,.10),transparent 70%),linear-gradient(180deg,#03041C,#04062A)}
+.top{background:#03051F}
+.bnav{background:#03051F}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.trow{background:rgba(255,255,255,.03)}
+.avs .av{border-color:#070A2E}
+
+/* ===== 2.6: prvky ===== */
+/* priorita – tři čtverečky */
+.pq{display:inline-flex;gap:6px;height:var(--ch);align-items:center}
+.pq button{width:26px;height:26px;border-radius:7px;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 var(--font);color:#fff;cursor:pointer;opacity:.35;transition:opacity .12s,box-shadow .12s}
+.pq .q3{background:#E5484D} .pq .q2{background:#F08C2E} .pq .q1{background:#7E88B0}
+.pq button.on{opacity:1;box-shadow:0 0 0 2px #03041C,0 0 0 4px #fff}
+/* rozbalovací výběr (najetím myší na PC) */
+.dd{position:relative;width:100%}
+.ddb{width:100%;height:var(--ch);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:var(--field);border:1px solid var(--line);border-radius:var(--rb);color:var(--text);cursor:pointer;font-size:13px;text-align:left}
+.ddb .ddl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb svg{width:14px;height:14px;stroke:var(--mute);flex:none}
+.ddm{display:none;position:absolute;left:0;right:0;top:100%;z-index:25;padding-top:4px}
+.ddm{max-height:280px;overflow:auto}
+.ddm button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:7px 10px;font-size:13px;cursor:pointer}
+.dd .ddm{background-clip:content-box}
+.dd .ddm:before{content:"";display:block}
+.dd.open .ddm{display:block}
+.ddm{filter:drop-shadow(0 14px 30px rgba(0,0,10,.5))}
+.ddm button:first-child{border-radius:9px 9px 0 0} .ddm button:last-child{border-radius:0 0 9px 9px}
+.ddm button{background:#151A5C}
+.ddm button.on{background:#2B3A9E;color:#fff}
+.dd.shut .ddm{display:none!important}
+/* datum a čas na dotyku */
+.dfield{position:relative;display:inline-flex;align-items:center;min-width:0;height:var(--ch);background:var(--field);border:1px solid var(--line);border-radius:var(--rb);padding:0 10px;color:var(--text);font-size:14px;vertical-align:middle}
+.dfield.full,.cgrid .dfield,.fgrid .dfield,.alan-grid .dfield{display:flex;width:100%}
+.dfield input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;z-index:1;-webkit-appearance:none;appearance:none}
+.dfield .dv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1}
+.dfield .dph{color:var(--mute)}
+.dfield .dclr{position:relative;z-index:2;flex:none;width:26px;height:26px;margin-right:-6px;border:0;border-radius:7px;background:rgba(255,255,255,.08);color:var(--mute);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* bloky */
+.kanban{gap:12px;align-items:start}
+.kcol{padding:10px;min-height:120px}
+.kcol h4{font-size:12px;margin:2px 4px 8px}
+.kcard{padding:8px 4px 8px 10px;border-left-width:3px;margin-bottom:6px;background:rgba(255,255,255,.04);transition:transform .45s cubic-bezier(.5,0,.75,0) .12s,opacity .4s .15s,background .15s}
+.kcard .kt{display:flex;align-items:flex-start;gap:6px}
+.kcard .kt .tt{flex:1;min-width:0;padding-top:6px;font-size:13px;overflow-wrap:anywhere}
+.kcard .kmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:6px;margin-top:2px}
+.kcard .topic{font-size:11.5px;color:var(--mute)}
+.kcard .donebtn{margin-top:-2px}
+.kcard.leaving{background:rgba(70,200,140,.22);transform:translateX(110%);opacity:0}
+/* poznámky */
+.pchips{margin-top:-8px}
+.pchips .chip{font-size:12px}
+.nfoot .nlock svg{width:13px;height:13px;stroke:var(--gold);vertical-align:-2px}
+.nfoot .nown{color:var(--text)}
+.ibtn.on{background:rgba(245,211,168,.15);border-color:rgba(245,211,168,.5)}
+.ibtn.on svg{stroke:var(--gold)}
+/* volba vzhledu */
+.theme-seg{margin-top:4px}
+
+/* ===== 2.6: světlý režim ===== */
+body.light{--text:#0E1736;--mute:#5B6588;--line:#D3DCF0;--line2:#BFCBE6;--field:#FFFFFF;--glass:#EEF3FF;--card2:#E3EAFB;--acc:#1B2A78;--gold:#A8701E;--red:#D7263D;--orange:#D9730D;--green:#1F9D6B;--violet:#6741D9;--blue:#1C7ED6;--shadow:none}
+html.light,body.light{background:#FFFFFF;color:var(--text)}
+body.light:before{background:#FFFFFF}
+body.light a{color:#2C46C8}
+body.light .top{background:#FFFFFF;border-bottom:1px solid #E1E7F5;box-shadow:none}
+body.light .brand .wm{color:#0B1233}
+body.light .brand .sub{color:#2C46C8}
+body.light .tabs a{color:#4A5478}
+body.light .tabs a.on,body.light .bnav a.on{background:#0E1A5C;color:#fff;box-shadow:none}
+body.light .uname{color:#0E1736}
+body.light .card,body.light .kcol,body.light .wk-wrap,body.light .mon{background:#EEF3FF;border-color:#DCE5FA;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.light .trow,body.light .kcard,body.light .ag-it{background:#FFFFFF;border-color:#D8E1F6}
+body.light .trow.leaving,body.light .kcard.leaving{background:#DDF5EA;border-color:#8FD9B6}
+body.light input,body.light select,body.light textarea,body.light .ddb,body.light .dfield{background-color:#FFFFFF;border-color:#C8D3EE;color:var(--text)}
+body.light input:focus,body.light select:focus,body.light textarea:focus{background-color:#FFFFFF;border-color:#2C46C8}
+body.light select option{background:#fff;color:#0E1736}
+body.light input[type=date],body.light input[type=time]{color-scheme:light}
+body.light .btn{background:#FFFFFF;border-color:#C8D3EE;color:#0E1736;box-shadow:none}
+body.light .btn.acc,body.light .seg button.on,body.light .chip.on,body.light .layers .chip.on{background:#0E1A5C;border-color:#0E1A5C;color:#fff;box-shadow:none}
+body.light .btn.danger{color:#C92A2A;border-color:#F1B8BF}
+body.light .seg{background:#E3EAFB;border-color:#D3DCF0}
+body.light .seg button{color:#3C4770}
+body.light .ibtn,body.light .nattach{background:#FFFFFF;border-color:#C8D3EE}
+body.light .ibtn svg,body.light .tbar .search svg,body.light .nattach svg{stroke:#0E1736}
+body.light .ibtn.on{background:#FFF4E0;border-color:#E9C07A}
+body.light .ibtn.on svg{stroke:#A8701E}
+body.light .ibtn .dotf{box-shadow:0 0 0 2px #fff;background:#2C46C8}
+body.light .donebtn i{background:#FFFFFF;border:1.5px solid #2B3E9E;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.light .donebtn svg{stroke:rgba(14,26,92,.22)}
+body.light .donebtn.on i,body.light .trow.leaving .donebtn i,body.light .kcard.leaving .donebtn i{background:#1F9D6B;border-color:#1F9D6B}
+body.light .donebtn.on svg{stroke:#fff}
+body.light .pc.p3{color:#D7263D;border-color:#F0A3AE;background:#FDECEE}
+body.light .pc.p2{color:#D9730D;border-color:#F3C08F;background:#FFF3E6}
+body.light .pc.p1{color:#59638A;border-color:#AEB8D6;background:#F3F6FD}
+body.light .pq button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #0E1A5C}
+body.light .av.none{border-color:#AEB8D6!important}
+body.light .avs .av{border-color:#FFFFFF}
+body.light .due{background:#E6ECFA;color:#3C4770}
+body.light .due.over{background:#FDE3E6;color:#C92A2A}
+body.light .due.today{background:#FFF0D6;color:#A15C00}
+body.light .due.soon{background:#FFF6D6;color:#8A6100}
+body.light .chip{background:#FFFFFF;border-color:#C8D3EE;color:#0E1736}
+body.light .chip.alan{background:#E3F7EE;border-color:#9ED8BD;color:#16784F}
+body.light .stag{background:#E6ECFA;color:#3C4770}
+body.light .datehead h2,body.light .page-h h2,body.light .card h3{color:#0B1233}
+body.light .bnav{background:#FFFFFF;border-top:1px solid #E1E7F5;box-shadow:0 -2px 10px rgba(16,32,90,.06)}
+body.light .bnav a{color:#4A5478}
+body.light footer{color:#7A84A6}
+body.light .alrt{border-color:#DCE5FA}
+body.light .alrt.l2 b{color:#C92A2A}
+body.light .badge{color:#fff}
+body.light .ovl{background:rgba(14,23,54,.35)}
+body.light .fpanel .fin,body.light .modal,body.light .drawer,body.light .fmenu,body.light .toast,body.light .bulk{background:#FFFFFF;border-color:#D3DCF0;box-shadow:0 18px 50px rgba(16,32,90,.18);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--text)}
+body.light .fmenu button{color:var(--text)}
+body.light .fmenu button.on{background:#E3EAFB}
+body.light .ddm{filter:drop-shadow(0 10px 24px rgba(16,32,90,.18))}
+body.light .ddm button{background:#FFFFFF;color:#0E1736}
+body.light .ddm button.on{background:#0E1A5C;color:#fff}
+body.light .dfield .dclr{background:#E3EAFB;color:#3C4770}
+body.light table.lt td,body.light .ulist .u,body.light .hl{border-bottom-color:#DCE5FA}
+body.light table.lt tr.mh td,body.light .ag-day h4,body.light .md h3{color:#2C46C8}
+body.light .wk-hc{background:#E3EAFB;border-left-color:#D3DCF0}
+body.light .wk-hc.today{color:#2C46C8}
+body.light .wk-ad,body.light .wk-col{border-left-color:#D3DCF0}
+body.light .wk-line{border-top-color:#DCE5FA}
+body.light .wk-line.half{border-top-color:#E8EEFB}
+body.light .mon .dc{border-left-color:#D3DCF0;border-top-color:#D3DCF0;background:#FFFFFF}
+body.light .mon .dc.today .dn{background:#0E1A5C;color:#fff}
+body.light .ic.task.over{border-color:#F0A3AE}
+body.light .oldsrv{background:#FFF3E6;border-color:#F3C08F;color:#8A4B00}
+body.light .cnote{background:#E7F1FF;border-color:#A9C8F5;color:#1D4E9E}
+body.light .logbox{background:#F3F6FD}
+body.light .ulist code{background:#E3EAFB;color:#0E1736}
+body.light .nfoot .nown{color:#0E1736}
+body.light .split .clist .ci.on,body.light .ci.on{background:#FFFFFF;border-color:#2C46C8}
+body.light .demo-flag{color:#fff}
+.dfield{min-width:100px}
+.row .dfield{flex:1 1 140px;min-width:140px}
+.composer{position:relative;z-index:6}
+.tbar{z-index:5}
+input.big-in{margin-top:8px;width:100%}
+.dfield input{width:100%!important;min-width:0!important}
+.hl.sch .dfield{flex:1 1 calc(50% - 30px);min-width:130px}
+
 @media (hover:hover){
 .btn:hover{border-color:var(--mute)}
 .btn.acc:hover{filter:brightness(1.05)}
@@ -518,6 +663,10 @@ table.lt input.ln:hover{border-color:var(--line)}
 .mon .dc:hover{background:var(--card2)}
 .nlist .ni:hover{background:var(--field)}
 .fwrap:hover .fpanel{display:block}
+.dd:hover .ddm{display:block}
+.ddm button:hover{background:#2A3290}
+body.light .ddm button:hover{background:#E3EAFB}
+body.light .ddm button.on:hover{background:#0E1A5C}
 }
 
 </style>
@@ -526,7 +675,7 @@ table.lt input.ln:hover{border-color:var(--line)}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '2.5';
+var APP_VERSION = '2.6';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -696,7 +845,7 @@ var JOB_ROLES = [{ v: 'vedeni', l: 'Vedení' }, { v: 'manazer', l: 'Manažer' },
 var Store = (function () {
   var mode = null, me = null, listeners = [], offline = false, failing = false, lastSync = 0, since = 0;
   var queue = [], flushing = false, pollTimer = null, token = null, retryTimer = null, fails = 0, storageWarned = false, serverVersion = null;
-  var MIN_WORKER = '1.1';
+  var MIN_WORKER = '1.2';
   var K = { token: 'ab_token', me: 'ab_me', cache: 'ab_cache_v1', queue: 'ab_queue_v1', demo: 'ab_demo_v1', api: 'ab_api' };
 
   function api() {
@@ -1220,7 +1369,62 @@ var UI = (function () {
       if (n && n !== document.activeElement) { n.focus(); try { if (s != null) n.setSelectionRange(s, e); } catch (x) { } }
     }
   }
-  return { open: open, close: close, isOpen: isOpen, toast: toast, confirm: confirm, colors: colors, bindColors: bindColors, selected: selected, opts: opts, keepFocus: keepFocus, el: el };
+  /* Datum a čas na dotykových zařízeních: vlastní zobrazení (vystředěné jako ostatní pole) + tlačítko vymazat.
+     Nativní pole zůstává pod ním průhledné, takže klepnutí otevře systémový výběr. Na počítači beze změny. */
+  var touch = window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches;
+  function dval(i) {
+    if (!i.value) return '<span class="dph">' + (i.type === 'time' ? '--:--' : 'Vybrat datum') + '</span>';
+    if (i.type === 'time') return U.esc(i.value);
+    var d = U.parse(i.value); return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
+  }
+  function enhanceDates(root) {
+    if (!touch) return;
+    (root || document).querySelectorAll('input[type=date]:not([data-enh]),input[type=time]:not([data-enh])').forEach(function (i) {
+      i.setAttribute('data-enh', '1');
+      var w = document.createElement('span'); w.className = 'dfield' + (i.classList.contains('full') ? ' full' : '');
+      i.parentNode.insertBefore(w, i); w.appendChild(i);
+      var v = document.createElement('span'); v.className = 'dv'; w.appendChild(v);
+      var x = null;
+      if ((i.type === 'date' && !i.required) || i.hasAttribute('data-clear')) {
+        x = document.createElement('button'); x.type = 'button'; x.className = 'dclr'; x.setAttribute('aria-label', 'Vymazat datum'); x.textContent = '✕';
+        x.onclick = function (e) { e.preventDefault(); e.stopPropagation(); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); upd(); };
+        w.appendChild(x);
+      }
+      function upd() { v.innerHTML = dval(i); if (x) x.style.display = i.value ? '' : 'none'; w.classList.toggle('empty', !i.value); }
+      i.addEventListener('input', upd); i.addEventListener('change', upd); upd();
+    });
+  }
+  if (touch && window.MutationObserver) {
+    var mo = new MutationObserver(function () { enhanceDates(document); });
+    document.addEventListener('DOMContentLoaded', function () { mo.observe(document.body, { childList: true, subtree: true }); enhanceDates(document); });
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  }
+  /* Rozbalovací výběr, který se na počítači otevře najetím myší (nativní select to neumí) */
+  function dd(id, items, val, ph) {
+    var cur = items.filter(function (o) { return o.v === val; })[0];
+    return '<div class="dd" id="' + id + '" data-v="' + U.esc(val || '') + '"><button type="button" class="ddb"><span class="ddl' + (cur ? '' : ' mute') + '">' + U.esc(cur ? cur.l : ph) + '</span><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<div class="ddm">' + [{ v: '', l: ph }].concat(items).map(function (o) { return '<button type="button" data-v="' + U.esc(o.v) + '"' + (o.v === (val || '') ? ' class="on"' : '') + '>' + U.esc(o.l) + '</button>'; }).join('') + '</div></div>';
+  }
+  function bindDd(root, onChange) {
+    root.querySelectorAll('.dd').forEach(function (d) {
+      var b = d.querySelector('.ddb');
+      b.onclick = function (e) { e.stopPropagation(); var o = d.classList.contains('open'); document.querySelectorAll('.dd.open').forEach(function (x) { x.classList.remove('open'); }); if (!o) d.classList.add('open'); d.classList.remove('shut'); };
+      if (!touch) d.addEventListener('mouseenter', function () { if (!d.classList.contains('shut')) d.classList.add('open'); });
+      d.addEventListener('mouseleave', function () { d.classList.remove('shut'); d.classList.remove('open'); });
+      d.querySelectorAll('.ddm button').forEach(function (o) {
+        o.onclick = function (e) {
+          e.stopPropagation();
+          var v = o.getAttribute('data-v'); d.setAttribute('data-v', v);
+          var l = d.querySelector('.ddl'); l.textContent = o.textContent; l.classList.toggle('mute', !v);
+          d.querySelectorAll('.ddm button').forEach(function (x) { x.classList.toggle('on', x === o); });
+          d.classList.remove('open'); d.classList.add('shut');
+          if (onChange) onChange(d.id, v);
+        };
+      });
+    });
+  }
+  document.addEventListener('click', function () { document.querySelectorAll('.dd.open').forEach(function (x) { x.classList.remove('open'); }); });
+  return { dd: dd, bindDd: bindDd, enhanceDates: enhanceDates, touch: touch, open: open, close: close, isOpen: isOpen, toast: toast, confirm: confirm, colors: colors, bindColors: bindColors, selected: selected, opts: opts, keepFocus: keepFocus, el: el };
 })();
 
 /* Úkoly */
@@ -1231,7 +1435,7 @@ var Tasks = (function () {
   var phone = window.matchMedia ? matchMedia('(max-width: 760px)').matches : window.innerWidth < 760;
   var DEF = { group: 'none', person: phone ? '_me' : '', topic: '', prio: '', sort: 'prio' };
   var st = U.ls('ab_tasks_ui2') || {};
-  var V = { q: '', fopen: false, done: false, comp: false, view: 'list', status: 'open', project: '' };
+  var V = { q: '', fopen: false, done: false, comp: false, view: U.ls('ab_tasks_view') === 'blocks' ? 'blocks' : 'list', status: 'open', project: '' };
   Object.keys(DEF).forEach(function (k) { V[k] = st.hasOwnProperty(k) ? st[k] : DEF[k]; });
   function save() { var o = {}; Object.keys(DEF).forEach(function (k) { o[k] = V[k]; }); U.ls('ab_tasks_ui2', o); }
   function changed() { return Object.keys(DEF).some(function (k) { return V[k] !== DEF[k]; }); }
@@ -1277,7 +1481,7 @@ var Tasks = (function () {
       }
       if (w[0] === '#' && w.length > 1) {
         var tk = n.slice(1), th = topics.filter(function (x) { return U.norm(x) === tk || U.norm(x).indexOf(tk) === 0; })[0];
-        if (th && !out.topic) out.topic = th; else out.tags.push(w.slice(1));
+        if (th && !out.topic) out.topic = th; else rest.push(w);
         return;
       }
       if (n === 'dnes') { out.due = U.today(); return; }
@@ -1366,29 +1570,29 @@ var Tasks = (function () {
   }
 
   /* ---------- zadání úkolu (Přehled i Úkoly) ---------- */
-  var C = { text: '', who: '', due: '', prio: '', topic: '', noteId: '' };
+  var C = { text: '', who: '', due: '', prio: '2', topic: '', noteId: '' };
   function composerHtml() {
     var n = C.noteId && S.notes[C.noteId];
     if (C.noteId && !n) C.noteId = '';
     return '<div class="card composer"><input id="cq" class="ctext" placeholder="Nový úkol" autocomplete="off" value="' + U.esc(C.text) + '">' +
       (n ? '<div class="cnote" title="Poznámka připnutá k úkolu"><span>📎 ' + U.esc(Notes.title(n)) + '</span><button data-cx="note" title="Odepnout poznámku" aria-label="Odepnout poznámku">✕</button></div>' : '') +
       '<div class="cgrid">' +
-      '<div><label for="cwho">Kdo</label><select id="cwho">' + UI.opts(Q.members().map(function (m) { return { v: m.id, l: m.name }; }), C.who, 'Nikdo') + '</select></div>' +
+      '<div><label>Kdo</label>' + UI.dd('cwho', Q.members().map(function (m) { return { v: m.id, l: m.name }; }), C.who, 'Nikdo') + '</div>' +
       '<div><label for="cdue">Termín</label><input type="date" id="cdue" value="' + C.due + '"></div>' +
-      '<div><label for="cprio">Priorita</label><select id="cprio">' + UI.opts(PR.map(function (p) { return { v: String(p.v), l: p.l }; }), C.prio, '—') + '</select></div>' +
-      '<div><label for="ctopic">Téma</label><select id="ctopic">' + UI.opts(Q.topics(), C.topic, '—') + '</select></div>' +
+      '<div><label>Priorita</label><div class="pq" id="cprio">' + [[3, 'V', 'Vysoká'], [2, 'S', 'Střední'], [1, 'N', 'Nízká']].map(function (x) { return '<button type="button" class="q' + x[0] + (String(x[0]) === C.prio ? ' on' : '') + '" data-pq="' + x[0] + '" title="' + x[2] + ' priorita" aria-label="' + x[2] + ' priorita">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div><label>Téma</label>' + UI.dd('ctopic', Q.topics().map(function (x) { return { v: x, l: x }; }), C.topic, '—') + '</div>' +
       '<div class="cbtn"><button class="btn acc" data-cx="add">Přidat</button></div></div></div>';
   }
   function addFromComposer(root) {
     var p = parseQuick(C.text);
     if (!p.title) { UI.toast('Napište, co je potřeba udělat'); var q = root.querySelector('#cq'); if (q) q.focus(); return null; }
-    var t = { title: p.title, desc: '', topic: C.topic || p.topic, tags: p.tags, assignees: C.who ? [C.who] : p.assignees, priority: C.prio ? +C.prio : p.priority,
+    var t = { title: p.title, desc: '', topic: C.topic || p.topic, assignees: C.who ? [C.who] : p.assignees, priority: p.priority !== 2 ? p.priority : +(C.prio || 2),
       due: C.due || p.due, status: 'new' };
     if (C.noteId && S.notes[C.noteId]) t.noteId = C.noteId;
     Store.put('tasks', t);
     if (p.unknown.length) UI.toast('Nepoznala jsem ' + p.unknown.join(', ') + ' – úkol je ' + (t.assignees.length ? 'přiřazen jen známým lidem' : 'bez přiřazení'));
     else UI.toast('Úkol přidán' + (t.noteId ? ' i s poznámkou' : ''));
-    C.text = ''; C.noteId = ''; C.due = ''; C.prio = ''; C.who = ''; C.topic = '';
+    C.text = ''; C.noteId = ''; C.due = ''; C.prio = '2'; C.who = ''; C.topic = '';
     Log.add('úkol', 'nový: ' + t.title);
     return t;
   }
@@ -1396,7 +1600,9 @@ var Tasks = (function () {
     var q = root.querySelector('#cq'); if (!q) return;
     q.addEventListener('input', function () { C.text = q.value; });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (addFromComposer(root)) { App.render(true); var n = document.getElementById('cq'); if (n) n.focus(); } } });
-    [['cwho', 'who'], ['cdue', 'due'], ['cprio', 'prio'], ['ctopic', 'topic']].forEach(function (x) {
+    UI.bindDd(root.querySelector('.composer'), function (id, v) { C[id === 'cwho' ? 'who' : 'topic'] = v; });
+    root.querySelectorAll('[data-pq]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); C.prio = b.getAttribute('data-pq'); root.querySelectorAll('[data-pq]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    [['cdue', 'due']].forEach(function (x) {
       var el = root.querySelector('#' + x[0]); el.addEventListener('change', function () { C[x[1]] = el.value; });
       el.addEventListener('input', function () { C[x[1]] = el.value; });
     });
@@ -1440,7 +1646,7 @@ var Tasks = (function () {
   function doneClick(btn) {
     var id = btn.getAttribute('data-done'), t = S.tasks[id]; if (!t) return;
     if (Q.closed(t)) { setDone(id, false); return; }
-    var row = btn.closest('.trow');
+    var row = btn.closest('.trow, .kcard');
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!row || reduce) { setDone(id, true); return; }
     window.__dragging = true;
@@ -1448,23 +1654,42 @@ var Tasks = (function () {
     row.classList.add('leaving');
     setTimeout(function () { setDone(id, true); App.dragEnd(); }, 560);
   }
+  // Bloky: sloupce podle „Seskupit“ (bez seskupení podle priority); přetažením se mění priorita, téma nebo osoba
+  function kanbanCols(list) {
+    var g = V.group === 'none' ? 'priority' : V.group, cols = [];
+    function col(key, label, items) { cols.push({ key: key, label: label, items: items.sort(sorter) }); }
+    if (g === 'priority') [3, 2, 1].forEach(function (p) { col('p:' + p, prLabel(p) + ' priorita', list.filter(function (t) { return t.priority === p; })); });
+    else if (g === 'topic') Q.topics().concat(['']).forEach(function (x) { var it = list.filter(function (t) { return (t.topic || '') === x; }); if (x || it.length) col('t:' + x, x || 'Bez tématu', it); });
+    else if (g === 'person') Q.members().map(function (m) { return m.id; }).concat(['']).forEach(function (x) { col('a:' + x, x ? Q.member(x).name : 'Nepřiděleno', list.filter(function (t) { return x ? (t.assignees || []).indexOf(x) >= 0 : !(t.assignees || []).length; })); });
+    else groups(list).forEach(function (gr, i) { col('x:' + i, gr.label, gr.items); });
+    return cols;
+  }
   function kanbanHtml(list) {
-    return '<div class="kanban">' + ST.slice(0, 4).map(function (s) {
-      var items = list.filter(function (t) { return t.status === s.v; }).sort(sorter);
-      if (s.v === 'done') items = U.sortBy(items, function (t) { return -(t.doneAt || t.updatedAt || 0); }).slice(0, 40);
-      return '<div class="kcol" data-col="' + s.v + '"><h4><span>' + s.l + '</span><span>' + items.length + '</span></h4>' +
-        items.map(function (t) {
-          return '<div class="kcard p' + t.priority + '" draggable="true" data-task="' + t.id + '"><div class="tt">' + U.esc(t.title) + '</div>' +
-            '<div class="row">' + (t.topic ? '<span class="chip">' + U.esc(t.topic) + '</span>' : '') + dueHtml(t) + '<span class="sp"></span><span class="avs">' + (t.assignees || []).map(Q.av).join('') + '</span></div></div>';
+    var cols = kanbanCols(list);
+    return '<div class="kanban" style="grid-template-columns:repeat(' + cols.length + ',minmax(250px,1fr))">' + cols.map(function (c) {
+      return '<div class="kcol" data-col="' + U.esc(c.key) + '"><h4><span>' + U.esc(c.label) + '</span><span>' + c.items.length + '</span></h4>' +
+        c.items.map(function (t) {
+          var as = t.assignees || [];
+          return '<div class="kcard p' + t.priority + '" draggable="true" data-task="' + t.id + '"><div class="kt"><span class="tt">' + U.esc(t.title) + '</span>' +
+            '<button class="donebtn" data-done="' + t.id + '" title="Hotovo" aria-label="Označit jako hotové"><i>' + IC.check + '</i></button></div>' +
+            '<div class="kmeta">' + dueHtml(t) + (t.topic ? '<span class="topic">' + U.esc(t.topic) + '</span>' : '') + '<span class="sp"></span>' + prioIc(t.priority) +
+            '<span class="avs">' + (as.length ? as.map(Q.av).join('') : '<span class="av none" title="Nepřiděleno">–</span>') + '</span></div></div>';
         }).join('') + '</div>';
     }).join('') + '</div>';
+  }
+  function dropTo(id, key) {
+    var t = S.tasks[id]; if (!t) return;
+    var k = key.slice(0, 2), v = key.slice(2);
+    if (k === 'p:' && t.priority !== +v) Store.patch('tasks', id, { priority: +v });
+    else if (k === 't:' && (t.topic || '') !== v) Store.patch('tasks', id, { topic: v });
+    else if (k === 'a:') Store.patch('tasks', id, { assignees: v ? [v] : [] });
   }
   function render(root) {
     var list = filtered();
     var mem = Q.members().map(function (m) { return { v: m.id, l: m.name }; });
     if (V.done) list = list.sort(function (a, b) { return (b.doneAt || b.updatedAt || 0) - (a.doneAt || a.updatedAt || 0); });
     var html = '<div class="page-h"><h2>' + (V.done ? 'Hotové úkoly' : 'Úkoly') + '</h2><span class="mute">' + list.length + '</span><span class="sp"></span>' +
-      (V.done ? '<button class="btn" data-act="active">Zpět na aktivní</button>' : '<button class="btn" data-act="showdone">Hotové úkoly</button><button class="btn acc" data-act="newt">' + (V.comp ? 'Skrýt formulář' : 'Nový úkol') + '</button>') + '</div>' +
+      (V.done ? '<button class="btn" data-act="active">Zpět na aktivní</button>' : '<div class="seg" data-seg="tview"><button data-v="list"' + (V.view === 'list' ? ' class="on"' : '') + '>Seznam</button><button data-v="blocks"' + (V.view === 'blocks' ? ' class="on"' : '') + '>Bloky</button></div><button class="btn" data-act="showdone">Hotové úkoly</button><button class="btn acc" data-act="newt">' + (V.comp ? 'Skrýt formulář' : 'Nový úkol') + '</button>') + '</div>' +
       (V.comp && !V.done ? composerHtml() : '') +
       '<div class="tbar"><div class="search">' + IC.search + '<input id="tsearch" type="search" placeholder="' + (V.done ? 'Hledat v hotových' : 'Hledat v úkolech') + '" value="' + U.esc(V.q) + '" autocomplete="off"></div>' +
       '<div class="fwrap' + (V.fopen ? ' open' : '') + '" id="fwrap"><button class="ibtn" id="fbtn" title="Filtry a řazení" aria-label="Filtry a řazení">' + IC.filter + (changed() ? '<span class="dotf"></span>' : '') + '</button>' +
@@ -1473,7 +1698,7 @@ var Tasks = (function () {
       '<div><label>Priorita</label><select id="tprio">' + UI.opts(PR.map(function (p) { return { v: String(p.v), l: p.l }; }), V.prio, 'Všechny') + '</select></div>' +
       '<div><label>Téma</label><select id="ttopic">' + UI.opts(Q.topics(), V.topic, 'Všechna') + '</select></div>' +
       '<div><label>Řadit</label><select id="tsort">' + UI.opts([{ v: 'prio', l: 'Priorita' }, { v: 'due', l: 'Termín' }, { v: 'created', l: 'Nejnovější' }], V.sort) + '</select></div>' +
-      '<div class="full2"><label>Seskupit</label><select id="tgroup">' + UI.opts([{ v: 'none', l: 'Nic' }, { v: 'due', l: 'Termín' }, { v: 'priority', l: 'Priorita' }, { v: 'person', l: 'Osoba' }, { v: 'topic', l: 'Téma' }], V.group) + '</select></div>' +
+      '<div class="full2"><label>' + (V.view === 'blocks' ? 'Sloupce' : 'Seskupit') + '</label><select id="tgroup">' + UI.opts([{ v: 'none', l: 'Nic' }, { v: 'due', l: 'Termín' }, { v: 'priority', l: 'Priorita' }, { v: 'person', l: 'Osoba' }, { v: 'topic', l: 'Téma' }], V.group) + '</select></div>' +
       (changed() ? '<div class="full2"><button class="btn" data-act="freset">Výchozí filtry</button></div>' : '') +
       '</div></div></div></div></div>';
     if (V.done) {
@@ -1481,6 +1706,7 @@ var Tasks = (function () {
       root.innerHTML = html; bind(root); return;
     }
     if (!list.length) html += '<div class="card empty">Žádné úkoly neodpovídají filtru.</div>';
+    else if (V.view === 'blocks') html += kanbanHtml(list);
     else html += groups(list).map(function (g) {
       return '<div class="grp">' + (g.label ? '<div class="grp-h">' + U.esc(g.label) + ' <span class="cnt">' + g.items.length + '</span></div>' : '') + g.items.map(rowHtml).join('') + '</div>';
     }).join('');
@@ -1502,6 +1728,7 @@ var Tasks = (function () {
     root.querySelector('#fbtn').onclick = function (e) { e.stopPropagation(); V.fopen = !V.fopen; fw.classList.toggle('open', V.fopen); };
     var fr = root.querySelector('[data-act=freset]');
     if (fr) fr.onclick = function () { Object.keys(DEF).forEach(function (k) { V[k] = DEF[k]; }); save(); App.render(true); };
+    root.querySelectorAll('[data-seg=tview] button').forEach(function (b) { b.onclick = function () { V.view = b.getAttribute('data-v'); U.ls('ab_tasks_view', V.view); App.render(true); }; });
     [['showdone', function () { V.done = true; V.fopen = false; }], ['active', function () { V.done = false; }], ['newt', function () { V.comp = !V.comp; }]].forEach(function (x) {
       var b = root.querySelector('[data-act=' + x[0] + ']'); if (b) b.onclick = function () { x[1](); App.render(true); window.scrollTo(0, 0); if (x[0] === 'newt' && V.comp) { var q = document.getElementById('cq'); if (q) q.focus(); } };
     });
@@ -1527,8 +1754,7 @@ var Tasks = (function () {
       col.addEventListener('dragleave', function () { col.classList.remove('over'); });
       col.addEventListener('drop', function (e) {
         e.preventDefault(); col.classList.remove('over');
-        var id = dragId || e.dataTransfer.getData('text/plain'), s = col.getAttribute('data-col');
-        if (S.tasks[id] && S.tasks[id].status !== s) Store.patch('tasks', id, s === 'done' ? { status: s, doneAt: Date.now() } : { status: s, doneAt: null });
+        dropTo(dragId || e.dataTransfer.getData('text/plain'), col.getAttribute('data-col'));
       });
     });
   }
@@ -1566,7 +1792,7 @@ var Tasks = (function () {
           return '<span class="chip click' + ((t.assignees || []).indexOf(m.id) >= 0 ? ' on' : '') + '" data-as="' + m.id + '">' + U.esc(m.name) + '</span>';
         }).join('') + '</div>' +
         (t.noteId && S.notes[t.noteId] ? '<label class="fl">Připnutá poznámka</label><div class="card" style="padding:12px;box-shadow:none"><div class="md">' + Notes.md(Notes.text(S.notes[t.noteId])) + '</div><div class="row" style="margin-top:8px"><button class="btn sm" data-x="opennote">Otevřít poznámku</button><button class="btn ghost sm" data-x="unnote">Odepnout</button></div></div>' : '') +
-        '<label class="fl">Štítky (oddělené čárkou)</label><input id="dt-tags" class="full" value="' + U.esc((t.tags || []).join(', ')) + '">' +
+
         '<label class="fl">Popis</label><textarea id="dt-desc" rows="4">' + U.esc(t.desc || '') + '</textarea>' +
         '<div class="row" style="margin-top:18px">' +
         (created ? '<span class="mute small">Vytvořil(a) ' + U.esc(Q.who(t.createdBy, t.createdVia || (t.source === 'alan' ? 'alan' : ''))) + ' ' + U.fmtTs(t.createdAt) + (t.updatedAt && t.updatedAt - (t.createdAt || 0) > 2000 ? ' · upravil(a) ' + U.esc(Q.who(t.updatedBy, t.updatedVia)) + ' ' + U.fmtTs(t.updatedAt) : '') + '</span><span class="sp"></span>' +
@@ -1602,7 +1828,7 @@ var Tasks = (function () {
           if (i >= 0) a.splice(i, 1); else a.push(id); patch({ assignees: a }); draw();
         };
       });
-      b.querySelector('#dt-tags').onchange = function (e) { patch({ tags: e.target.value.split(',').map(function (s) { return s.trim().replace(/^#/, ''); }).filter(Boolean) }); };
+
       b.querySelector('#dt-desc').onchange = function (e) { patch({ desc: e.target.value }); };
       var del = b.querySelector('[data-x=del]');
       if (del) del.onclick = function () {
@@ -2228,7 +2454,13 @@ var Cal = (function () {
 
 /* Poznámky – návody a plány */
 var Notes = (function () {
-  var V = { folder: (U.ls('ab_notes_ui2') || {}).folder || '', q: '' };
+  var st0 = U.ls('ab_notes_ui2') || {};
+  var V = { folder: st0.folder || '', q: '', people: st0.people || null };
+  function saveV() { U.ls('ab_notes_ui2', { folder: V.folder, people: V.people }); }
+  function people() { return V.people && V.people.length ? V.people : [Store.me.uid]; }
+  function owner(n) { return n.createdBy || ''; }
+  // zamčená cizí poznámka: vidí jen autor a správce (server ji ostatním ani nepošle)
+  function canSee(n) { return !n.locked || owner(n) === Store.me.uid || Store.me.access === 'admin'; }
 
   function inline(s) {
     s = U.esc(s);
@@ -2268,6 +2500,8 @@ var Notes = (function () {
   var IC = {
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
     attach: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>'
   };
   // 2.0: poznámka = jen text. Starší poznámky měly zvlášť nadpis – zobrazí se jako první řádek.
@@ -2283,6 +2517,7 @@ var Notes = (function () {
     var q = U.norm(V.q);
     return U.vals(S.notes).filter(function (n) {
       if (V.folder && n.folder !== V.folder) return false;
+      if (!canSee(n) || people().indexOf(owner(n)) < 0) return false;
       if (q && U.norm(text(n)).indexOf(q) < 0) return false;
       return true;
     }).sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
@@ -2293,23 +2528,35 @@ var Notes = (function () {
       '<div class="tbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nq" type="search" placeholder="Hledat v poznámkách" value="' + U.esc(V.q) + '" autocomplete="off"></div></div>' +
       '<div class="fchips">' + [''].concat(Q.folders()).map(function (f) {
         return '<span class="chip click' + (V.folder === f ? ' on' : '') + '" data-folder="' + U.esc(f) + '">' + (f ? U.esc(f) : 'Vše') + '</span>';
+      }).join('') + '</div>' +
+      '<div class="fchips pchips">' + U.sortBy(Q.members(), function (m) { return (m.id === Store.me.uid ? '0' : '1') + U.norm(m.name); }).map(function (m) {
+        var on = people().indexOf(m.id) >= 0;
+        return '<span class="chip click' + (on ? ' on' : '') + '" data-person="' + m.id + '">' + (m.id === Store.me.uid ? 'Moje' : U.esc(m.name)) + '</span>';
       }).join('') + '</div>';
     html += ns.length ? '<div class="ngrid">' + ns.map(function (n) {
       var tx = text(n), short = tx.split('\n').length < 12 && tx.length < 500;
       return '<div class="card ncard" data-n="' + n.id + '"><div class="md' + (short ? ' short' : '') + '">' + (tx.trim() ? md(tx) : '<span class="mute">Prázdná poznámka</span>') + '</div>' +
-        '<div class="nfoot">' + (n.folder ? '<span>' + U.esc(n.folder) + '</span><span>·</span>' : '') + '<span>' + U.esc(Q.member(n.updatedBy || n.createdBy).name) + ' · ' + U.fmtRel(U.ymd(new Date(n.updatedAt || n.createdAt || Date.now()))) + '</span><span class="sp"></span>' +
+        '<div class="nfoot">' + (n.locked ? '<span class="nlock" title="Zamčená – vidí jen autor">' + IC.lock + '</span>' : '') + (owner(n) !== Store.me.uid ? '<span class="nown">' + U.esc(Q.member(owner(n)).name) + '</span><span>·</span>' : '') + (n.folder ? '<span>' + U.esc(n.folder) + '</span><span>·</span>' : '') + '<span>' + U.esc(Q.member(n.updatedBy || n.createdBy).name) + ' · ' + U.fmtRel(U.ymd(new Date(n.updatedAt || n.createdAt || Date.now()))) + '</span><span class="sp"></span>' +
         '<button class="nattach" data-attach="' + n.id + '" title="Připnout k novému úkolu" aria-label="Připnout k novému úkolu">' + IC.attach + '</button></div></div>';
     }).join('') + '</div>' : '<div class="card empty">' + (V.q || V.folder ? 'Žádná poznámka neodpovídá hledání.' : 'Zatím žádné poznámky.') + '</div>';
     root.innerHTML = html;
     root.querySelector('[data-act=newn]').onclick = function () { edit(null); };
     root.querySelector('#nq').addEventListener('input', U.debounce(function (e) { V.q = e.target.value; App.render(); }, 150));
-    root.querySelectorAll('[data-folder]').forEach(function (x) { x.onclick = function () { V.folder = x.getAttribute('data-folder'); U.ls('ab_notes_ui2', { folder: V.folder }); App.render(true); }; });
+    root.querySelectorAll('[data-folder]').forEach(function (x) { x.onclick = function () { V.folder = x.getAttribute('data-folder'); saveV(); App.render(true); }; });
+    root.querySelectorAll('[data-person]').forEach(function (x) {
+      x.onclick = function () {
+        var id = x.getAttribute('data-person'), p = people().slice(), i = p.indexOf(id);
+        if (i >= 0) { if (p.length > 1) p.splice(i, 1); } else p.push(id);
+        V.people = p; saveV(); App.render(true);
+      };
+    });
     root.onclick = function (e) {
       var at = e.target.closest('[data-attach]'); if (at) { e.stopPropagation(); Tasks.attachNote(at.getAttribute('data-attach')); return; }
       var cb = e.target.closest('[data-line]');
       if (cb) {
         e.stopPropagation();
         var n = S.notes[cb.closest('[data-n]').getAttribute('data-n')], i = +cb.getAttribute('data-line'), ls = text(n).split('\n');
+        if (n.locked && owner(n) !== Store.me.uid) { e.preventDefault(); return; }
         ls[i] = ls[i].replace(/\[( |x|X)\]/, cb.checked ? '[x]' : '[ ]');
         save(n.id, ls.join('\n'), n.folder);
         return;
@@ -2318,24 +2565,27 @@ var Notes = (function () {
       var c = e.target.closest('[data-n]'); if (c) edit(c.getAttribute('data-n'));
     };
   }
-  function save(id, body, folder) {
+  function save(id, body, folder, locked) {
     var f = { body: body, title: clean(body.split('\n').filter(function (l) { return l.trim(); })[0]).slice(0, 80), folder: folder || '' };
+    if (locked !== undefined) f.locked = !!locked;
     if (id && S.notes[id]) return Store.patch('notes', id, f);
     f.pinned = false; return Store.put('notes', f);
   }
   // okno poznámky: jen text, složka (ikona) a OK
   function edit(id) {
     var n = id ? S.notes[id] : null, folder = n ? (n.folder || '') : V.folder, orig = n ? text(n) : '';
-    var box = UI.open('<textarea id="nbody" class="nedit" placeholder="Text poznámky&#10;&#10;- odrážka · - [ ] zaškrtávátko · **tučně** · # nadpis" autofocus>' + U.esc(orig) + '</textarea>' +
+    var mine = !n || owner(n) === Store.me.uid, locked = n ? !!n.locked : false;
+    var box = UI.open('<textarea id="nbody" class="nedit"' + (n && locked && !mine ? ' readonly' : '') + ' placeholder="Text poznámky&#10;&#10;- odrážka · - [ ] zaškrtávátko · **tučně** · # nadpis" autofocus>' + U.esc(orig) + '</textarea>' +
       '<div class="nbar"><button class="ibtn" data-x="folder" title="Složka" aria-label="Složka">' + IC.folder + '</button><span class="small mute" id="nfold">' + U.esc(folder || 'Bez složky') + '</span><span class="sp"></span>' +
-      (n ? '<button class="ibtn" data-x="del" title="Smazat poznámku" aria-label="Smazat poznámku" style="color:var(--red)">' + IC.trash + '</button>' : '') +
+      (mine ? '<button class="ibtn' + (locked ? ' on' : '') + '" data-x="lock" title="' + (locked ? 'Zamčená – vidí jen vy. Klepnutím odemknout' : 'Zamknout – uvidíte jen vy') + '" aria-label="Zamknout poznámku">' + (locked ? IC.lock : IC.unlock) + '</button>' : (locked ? '<span class="small mute">🔒 zamčená poznámka – ' + U.esc(Q.member(owner(n)).name) + '</span>' : '')) +
+      (n && (mine || !locked) ? '<button class="ibtn" data-x="del" title="Smazat poznámku" aria-label="Smazat poznámku" style="color:var(--red)">' + IC.trash + '</button>' : '') +
       '<button class="btn acc" data-x="ok" style="min-width:88px;height:44px">OK</button></div>', { wide: true, onClose: function () { flushClose(); } });
     var ta = box.querySelector('#nbody'), saved = false;
     try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (x) { }
     function flushClose() {
       if (saved) return; saved = true;
       var v = ta.value;
-      if (n ? (v !== orig || folder !== (n.folder || '')) : v.trim()) save(n ? n.id : null, v, folder);
+      if (n ? (v !== orig || folder !== (n.folder || '') || locked !== !!n.locked) : v.trim()) save(n ? n.id : null, v, folder, mine ? locked : undefined);
     }
     box.querySelector('[data-x=ok]').onclick = function () { flushClose(); UI.close(); };
     box.querySelector('[data-x=folder]').onclick = function (e) {
@@ -2345,6 +2595,8 @@ var Notes = (function () {
       bar.insertAdjacentHTML('beforeend', '<div class="fmenu">' + [''].concat(Q.folders()).map(function (f) { return '<button data-f="' + U.esc(f) + '"' + (f === folder ? ' class="on"' : '') + '>' + U.esc(f || 'Bez složky') + '</button>'; }).join('') + '</div>');
       bar.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { folder = b.getAttribute('data-f'); box.querySelector('#nfold').textContent = folder || 'Bez složky'; bar.querySelector('.fmenu').remove(); }; });
     };
+    var lk = box.querySelector('[data-x=lock]');
+    if (lk) lk.onclick = function (e) { e.stopPropagation(); locked = !locked; lk.classList.toggle('on', locked); lk.innerHTML = locked ? IC.lock : IC.unlock; lk.title = locked ? 'Zamčená – vidí jen vy. Klepnutím odemknout' : 'Zamknout – uvidíte jen vy'; };
     var del = box.querySelector('[data-x=del]');
     if (del) del.onclick = function () {
       saved = true; var copy = U.clone(n); copy.id = n.id;
@@ -2603,10 +2855,12 @@ var Settings = (function () {
       html += '<div class="card"><h3>Hotové úkoly <span class="cnt">' + nd + '</span></h3><div class="small mute" style="margin-bottom:12px">Hotové úkoly vidí všichni v Úkolech → Hotové úkoly a mohou je vrátit do aktivních. Tady je správce může zazálohovat (.json + .txt) a natrvalo smazat.</div>' +
         '<div class="row"><button class="btn" data-act="donebak"' + (nd ? '' : ' disabled') + '>Zálohovat hotové</button><button class="btn danger" data-act="donedel"' + (nd ? '' : ' disabled') + '>Smazat hotové navždy</button></div></div>';
     }
+    html += '<div class="card"><h3>Vzhled</h3><div class="small mute" style="margin-bottom:12px">Platí pro toto zařízení. Ostatní si vzhled nastaví klepnutím na své jméno v hlavičce.</div>' + App.themeSeg() + '</div>';
     html += '<div class="card"><h3>Log</h3><div class="small mute" style="margin-bottom:12px">Záznam spuštění, přihlášení, synchronizace a chyb v tomto prohlížeči (posledních 200). Verze aplikace ' + APP_VERSION + (Store.serverVersion ? ', serveru ' + U.esc(Store.serverVersion) : '') + '.</div><button class="btn sm" data-act="log">Zobrazit log</button></div>';
     html += '</div>';
     root.innerHTML = html;
     bind(root, admin);
+    App.bindThemeSeg(root);
     alanCard(root.querySelector('#alanCard'));
   }
 
@@ -2643,7 +2897,7 @@ var Settings = (function () {
       (pending ? '<span class="st moved">Změny čekají, až si je Alan převezme (do minuty)</span>' : cur.at ? '<span class="mute">Alan používá nastavení zobrazené níže (' + U.fmtTs(cur.at) + ').</span>' : '<span class="mute">Alan zatím nastavení nenahlásil – zobrazují se výchozí hodnoty.</span>') +
       (cur.error ? '<div class="err">Alan poslední změnu odmítl: ' + U.esc(cur.error) + '</div>' : '') + '</div>' +
       '<div class="fgrid">' +
-      '<div><label class="fl">Ranní přehled (prázdné = vypnuto)</label><input type="time" id="al-mb" value="' + U.esc(st.morning_briefing || '') + '"></div>' +
+      '<div><label class="fl">Ranní přehled (prázdné = vypnuto)</label><input type="time" id="al-mb" data-clear="1" value="' + U.esc(st.morning_briefing || '') + '"></div>' +
       '<div><label class="fl">Týdenní přehled pro správce</label><div class="row"><select id="al-wd">' + UI.opts(DNY, st.weekly_summary == null ? 'MON' : w[0], 'vypnuto') + '</select><input type="time" id="al-wt" value="' + U.esc(w[1] || '07:05') + '"></div></div>' +
       '<div><label class="fl">Klidové hodiny (bez urgencí, připomínky chodí)</label><div class="row"><input type="time" id="al-q1" value="' + U.esc(q[0] || '') + '"> – <input type="time" id="al-q2" value="' + U.esc(q[1] || '') + '"></div></div>' +
       '<div><label class="fl">Výchozí čas úkolu bez času</label><input type="time" id="al-dt" value="' + U.esc(st.task_default_time || '17:00') + '"></div>' +
@@ -2804,12 +3058,14 @@ var Settings = (function () {
     };
   }
   function changePw() {
-    var b = UI.open('<h3>Změnit moje heslo</h3><label class="fl">Současné heslo</label><input type="password" id="p0" class="full" autofocus autocomplete="current-password">' +
+    var b = UI.open('<h3>Můj účet</h3><label class="fl">Vzhled v tomto zařízení</label>' + App.themeSeg() + '<h3 style="margin-top:20px">Změnit heslo</h3><label class="fl">Současné heslo</label><input type="password" id="p0" class="full" autofocus autocomplete="current-password">' +
       '<label class="fl">Nové heslo</label><input type="password" id="p1" class="full" autocomplete="new-password"><label class="fl">Nové heslo znovu</label><input type="password" id="p2" class="full" autocomplete="new-password">' +
-      '<div class="err" id="perr"></div><div class="acts"><button class="btn" data-x="no">Zrušit</button><button class="btn acc" data-x="ok">Změnit</button></div>');
+      '<div class="err" id="perr"></div><div class="acts"><button class="btn" data-x="no">Zavřít</button><button class="btn acc" data-x="ok">Změnit heslo</button></div>');
+    App.bindThemeSeg(b);
     b.querySelector('[data-x=no]').onclick = UI.close;
     b.querySelector('[data-x=ok]').onclick = function () {
       var p0 = b.querySelector('#p0').value, p1 = b.querySelector('#p1').value, p2 = b.querySelector('#p2').value, err = b.querySelector('#perr');
+      if (Store.mode !== 'live') { err.textContent = 'V ukázce se heslo nemění.'; return; }
       if (p1.length < 6) { err.textContent = 'Nové heslo musí mít alespoň 6 znaků.'; return; }
       if (p1 !== p2) { err.textContent = 'Hesla se neshodují.'; return; }
       Store.changePassword(p0, p1).then(function () { UI.close(); UI.toast('Heslo změněno'); },
@@ -2841,11 +3097,11 @@ var App = (function () {
       '<header class="top"><div class="top-in"><div class="brand" data-home>' + logo() + '<span class="sub">BOARD</span></div>' +
       '<nav class="tabs" id="tabs"></nav><span class="sp"></span><div class="who"><span id="syncdot" class="sync" title="Uloženo" style="cursor:pointer"></span>' +
       (Store.mode === 'demo' ? '<span class="demo-flag">UKÁZKA</span>' : '') +
-      '<span class="uname" id="uname" title="Změnit moje heslo" style="cursor:pointer">' + U.esc(Store.me.name) + '</span><button class="btn sm" id="logout">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</button></div></div></header>' +
+      '<span class="uname" id="uname" title="Můj účet: vzhled a heslo" style="cursor:pointer">' + U.esc(Store.me.name) + '</span><button class="btn sm" id="logout">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</button></div></div></header>' +
       '<div id="oldsrv"></div><main id="main"></main><footer>ArtimoBoard, created by Martin Hejhal, 2026, v' + APP_VERSION + '</footer><nav class="bnav" id="bnav"></nav>';
     document.querySelector('[data-home]').onclick = function () { location.hash = '#prehled'; };
     document.getElementById('logout').onclick = function () { Store.logout(); };
-    document.getElementById('uname').onclick = function () { if (Store.mode === 'live') Settings.changePw(); else UI.toast('V ukázce se heslo nemění'); };
+    document.getElementById('uname').onclick = function () { Settings.changePw(); };
     document.getElementById('syncdot').onclick = function () { if (Store.mode === 'live') Store.refresh(); };
   }
   function nav() {
@@ -2964,6 +3220,21 @@ var App = (function () {
   function dragEnd() { window.__dragging = false; if (pendingRender) setTimeout(function () { render(); }, 30); }
 
   var bootTimer = null;
+  /* vzhled: tmavý / světlý / podle systému – ukládá se v zařízení */
+  var mqLight = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+  function theme() { var t = U.ls('ab_theme'); return t === 'light' || t === 'auto' ? t : 'dark'; }
+  function applyTheme() {
+    var t = theme(), light = t === 'light' || (t === 'auto' && mqLight && mqLight.matches);
+    document.body.classList.toggle('light', light); document.documentElement.classList.toggle('light', light);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', light ? '#FFFFFF' : '#03041C');
+  }
+  function setTheme(t) { U.ls('ab_theme', t); applyTheme(); Log.add('vzhled', t); }
+  function themeSeg() {
+    var t = theme();
+    return '<div class="seg theme-seg" data-seg="theme">' + [['dark', 'Tmavý'], ['light', 'Světlý'], ['auto', 'Podle systému']].map(function (x) { return '<button data-v="' + x[0] + '"' + (t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+  function bindThemeSeg(root) { root.querySelectorAll('[data-seg=theme] button').forEach(function (b) { b.onclick = function () { setTheme(b.getAttribute('data-v')); root.querySelectorAll('[data-seg=theme] button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; }); }
+  if (mqLight && mqLight.addEventListener) mqLight.addEventListener('change', applyTheme);
   function showLog() {
     var b = UI.open('<h3>Log</h3><div class="logbox" id="logtxt"></div><div class="acts"><button class="btn" data-x="clr">Vymazat</button><button class="btn" data-x="cp">Kopírovat</button><button class="btn acc" data-x="no">Zavřít</button></div>');
     var fill = function () { b.querySelector('#logtxt').innerHTML = Log.list().length ? Log.list().map(function (x) { return '<div' + (x.e ? ' class="e"' : '') + '>' + U.esc(U.fmtTs(x.t) + ' · ' + x.a + ' · ' + x.m) + '</div>'; }).join('') : '<span class="mute">Prázdný.</span>'; };
@@ -2985,6 +3256,7 @@ var App = (function () {
     document.getElementById('cpl').onclick = function () { copy(Log.text()); };
   }
   function boot() {
+    applyTheme();
     Log.add('start', 'ArtimoBoard ' + APP_VERSION + ' · ' + (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'z plochy' : 'prohlížeč') + ' · ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120));
     if (/[?&]demo=1/.test(location.search)) { Store.startDemo().then(start); return; }
     card('<div class="mute" style="text-align:center" id="loading">Načítám</div>');
@@ -3000,7 +3272,7 @@ var App = (function () {
   function checkSetup() {
     Store.status().then(function (s) { if (s.setup) setupScreen(); else loginScreen(); }, function (e) { loginScreen(errText(e)); });
   }
-  return { boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy };
+  return { boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy, setTheme: setTheme, themeSeg: themeSeg, bindThemeSeg: bindThemeSeg };
 })();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

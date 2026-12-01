@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.1 · sestaveno 01. 12. 2026 09:51 · created by Martin Hejhal
+// ArtimoBoard API v1.2 · sestaveno 01. 12. 2026 13:03 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -111,7 +111,7 @@ async function route(req, env, ctx, c) {
     await env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').bind(me.id, me._th).run();
     return json({ ok: true }, 200, c);
   }
-  if (p === '/api/sync' && m === 'GET') return sync(env, url, c);
+  if (p === '/api/sync' && m === 'GET') return sync(env, url, c, me);
   if (p === '/api/write' && m === 'POST') return write(req, env, me, c);
   if (p === '/api/audit' && m === 'GET') {
     const col = url.searchParams.get('col'), id = url.searchParams.get('id');
@@ -271,7 +271,12 @@ async function staffUpdate(req, env, me, id, c) {
 }
 
 /* ---------------- data Boardu ---------------- */
-async function sync(env, url, c) {
+// zamčená poznámka: vidí ji jen autor a správce
+function hiddenNote(r, me) {
+  if (r.col !== 'notes' || me.access === 'admin' || r.data.indexOf('"locked":true') < 0) return false;
+  try { const d = JSON.parse(r.data); return !!d.locked && d.createdBy !== me.id; } catch (e) { return false; }
+}
+async function sync(env, url, c, me) {
   const now = Date.now(), since = Number(url.searchParams.get('since') || 0), full = !since;
   const after = full ? 0 : since - 5000;
   const docs = full
@@ -280,7 +285,8 @@ async function sync(env, url, c) {
   const staff = await env.DB.prepare('SELECT * FROM staff WHERE updated_at > ?').bind(after).all();
   const alanSeen = await env.DB.prepare("SELECT v FROM kv WHERE k = 'alan_last_seen'").first();
   // data se vkládají jako uložený JSON bez parsování (šetří čas procesoru)
-  const parts = docs.results.map(r => '{"col":' + JSON.stringify(r.col) + ',"id":' + JSON.stringify(r.id) + ',"u":' + r.updated_at + ',"d":' + r.deleted + ',"data":' + r.data + '}');
+  // cizí zamčené poznámky: při plném stažení vynechat, při změně poslat jako smazané (zmizí z mezipaměti)
+  const parts = docs.results.filter(r => !(full && hiddenNote(r, me))).map(r => hiddenNote(r, me) ? '{"col":"notes","id":' + JSON.stringify(r.id) + ',"u":' + r.updated_at + ',"d":1,"data":{}}' : '{"col":' + JSON.stringify(r.col) + ',"id":' + JSON.stringify(r.id) + ',"u":' + r.updated_at + ',"d":' + r.deleted + ',"data":' + r.data + '}');
   const out = '{"now":' + now + ',"full":' + full + ',"docs":[' + parts.join(',') + '],"staff":' + JSON.stringify(staff.results.map(pub)) +
     ',"alan":' + JSON.stringify({ lastSeen: alanSeen ? Number(alanSeen.v) : null }) + '}';
   return json(out, 200, c);
@@ -333,6 +339,8 @@ async function write(req, env, me, c) {
     const k = o.col + '/' + o.id, ex = changed[k] || cur[k];
     const exData = ex && !ex.d && !ex.deleted ? (typeof ex.data === 'string' ? JSON.parse(ex.data) : ex.data) : null;
     let d;
+    if (o.col === 'notes' && exData && exData.locked && exData.createdBy !== me.id && me.access !== 'admin') fail(403, 'locked', 'Zamčenou poznámku může měnit jen autor');
+    if (o.col === 'notes' && exData && o.op !== 'del' && o.data && ('locked' in o.data) && !!o.data.locked !== !!exData.locked && exData.createdBy !== me.id) fail(403, 'locked', 'Zamknout nebo odemknout může jen autor poznámky');
     if (o.op === 'del') {
       if (!exData) return;
       changed[k] = { col: o.col, id: o.id, data: {}, u: now, d: 1 };
@@ -349,7 +357,7 @@ async function write(req, env, me, c) {
       log.push({ col: o.col, id: o.id, op: exData ? 'replace' : 'create', user: me.id, via: 'board', info: o.col === 'tasks' ? d.title : null });
     }
     delete d.id;
-    if (!exData) { d.createdAt = d.createdAt || now; d.createdBy = d.createdBy || me.id; }
+    if (!exData) { d.createdAt = d.createdAt || now; d.createdBy = o.col === 'notes' ? me.id : (d.createdBy || me.id); }
     d.updatedAt = now; d.updatedBy = me.id; d.updatedVia = 'board';
     changed[k] = { col: o.col, id: o.id, data: d, u: now, d: 0 };
   });

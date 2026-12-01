@@ -1,18 +1,24 @@
-# Artimo Board v2.5
+# Artimo Board v2.6
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.5 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.1 (beze změny) |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.6 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | **1.2** |
 
-## Nasazení 2.5
-1. Worker se **nemění** – v Cloudflare musí běžet 1.1. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.1"`. (Board sám upozorní, kdyby server byl starší.)
-2. GitHub → repozitář `artimo-board` → **Add file → Upload files** → `index.html` a `sw.js` → Commit.
-3. Za 1–2 minuty otevřít Board a v patičce zkontrolovat `v2.5`. Na telefonu z plochy aplikaci jednou zavřít a znovu otevřít.
+## Nasazení 2.6 – tentokrát i server
+1. **Nejdřív Worker:** Cloudflare → Workers & Pages → `artimo-board-api` → Edit code → smazat vše, vložit celý `worker.js` → **Deploy**. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.2"`.
+2. **Pak Board:** GitHub → `artimo-board` → Add file → Upload files → `index.html` a `sw.js` → Commit.
+3. Za 1–2 minuty v patičce `v2.6`. Bez nového Workeru ukáže Board v Alertech upozornění „Worker 1.1 je starší“.
 
 Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se zobrazí s nadpisem jako prvním řádkem.
+
+## 2.6 (1. 12.)
+- **Vzhled:** volba Tmavý / Světlý / Podle systému (klepnutí na své jméno v hlavičce, správce i v Nastavení), platí pro dané zařízení. Tmavý režim je tmavší.
+- **Úkoly:** bez štítků (zůstává téma; nerozpoznané `#slovo` zůstane v názvu). Priorita při zadání = tři čtverečky V / S / N. Kdo a Téma se na počítači rozbalí najetím myší. Vedle Hotové úkoly přepínač **Seznam / Bloky** – bloky jsou sloupce podle „Sloupce“ ve filtrech (výchozí priorita); přetažením karty se změní priorita, téma nebo osoba.
+- **Telefon:** datum a čas jsou vystředěné jako ostatní pole a datum jde smazat (✕) – formulář, detail úkolu, Alan v Nastavení (ranní přehled ✕ = vypnuto), prázdniny.
+- **Poznámky:** pod složkami bubliny lidí – výchozí jen moje, další lidi lze přidat. **Zámek** u vlastní poznámky: vidí ji jen autor; správce ji vidí (jen ke čtení, nic se nezapíše, autor se nic nedozví). Hlídá to server (Worker 1.2): ostatním zamčené poznámky vůbec neposílá a jejich změnu odmítne.
 
 ## 2.5 (1. 12.)
 - Menší a jednotný vzhled: písmo 13 px, všechna tlačítka, přepínače, pole a výběry stejně vysoké (32 px, telefon 34 px), nižší řádky úkolů.
@@ -33,4 +39,4 @@ Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se 
 - **Log** (Nastavení → Log, i na přihlašovací obrazovce): start, přihlášení (bez hesla), synchronizace, chyby. Pomůže při potížích s přihlášením.
 - **Přihlášení:** tlačítko pro zobrazení hesla; v úpravě uživatele pole hesla bez automatických velkých písmen; přihlašovací jméno je v seznamu uživatelů výrazně.
 
-ArtimoBoard, created by Martin Hejhal, 2026, v2.5
+ArtimoBoard, created by Martin Hejhal, 2026, v2.6
