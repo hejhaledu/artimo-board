@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.2 · sestaveno 01. 12. 2026 13:03 · created by Martin Hejhal
+// ArtimoBoard API v1.5 · sestaveno 07. 12. 2026 12:57 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.2';
+const VERSION = '1.5';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -10,6 +10,11 @@ const MAX_OPS = 200;
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const TASK_STATUS = ['new', 'wip', 'wait', 'done', 'cancelled'];
 const JOB_ROLES = ['vedeni', 'manazer', 'trener', 'jine'];
+// rozpis kurzů a akcí (od 1.3): mění se jen uložením z režimu úprav (/api/plan/save), s kontrolou souběhu a záznamem změn
+const PLAN_COLS = { kurzy: ['courses', 'lessons'], akce: ['events'] };
+const PLAN_ALL = ['courses', 'lessons', 'events'];
+const PLAN_MAX_OPS = 1500, LOCK_MS = 20 * 60 * 1000;
+const canPlan = me => me.access === 'admin' || me.role === 'vedeni' || me.role === 'manazer';
 
 // Alan: co smí (vše ostatní = 403)
 const ALAN_SMI = new Set(['GET staff', 'GET tasks', 'GET events', 'POST tasks', 'PATCH tasks/:id', 'GET config', 'POST config/current']);
@@ -32,7 +37,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS login_fail (username TEXT PRIMARY KEY, n INTEGER NOT NULL, first_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS docs_col_upd ON docs(col, updated_at)`,
-  `CREATE INDEX IF NOT EXISTS docs_lesson_date ON docs(json_extract(data, '$.date')) WHERE col = 'lessons'`
+  `CREATE INDEX IF NOT EXISTS docs_lesson_date ON docs(json_extract(data, '$.date')) WHERE col = 'lessons'`,
+  `CREATE TABLE IF NOT EXISTS changes (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, user_id TEXT,
+    lines TEXT NOT NULL, before TEXT, keys TEXT, undone_by INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS changes_kind ON changes(kind, seq)`
 ];
 let schemaReady = false;
 
@@ -113,6 +121,10 @@ async function route(req, env, ctx, c) {
   }
   if (p === '/api/sync' && m === 'GET') return sync(env, url, c, me);
   if (p === '/api/write' && m === 'POST') return write(req, env, me, c);
+  if (p === '/api/plan/save' && m === 'POST') return planSave(req, env, me, c);
+  if (p === '/api/plan/lock' && m === 'POST') return planLock(req, env, me, c);
+  if (p === '/api/plan/history' && m === 'GET') return planHistory(env, url, c);
+  if (p === '/api/plan/undo' && m === 'POST') return planUndo(req, env, me, c);
   if (p === '/api/audit' && m === 'GET') {
     const col = url.searchParams.get('col'), id = url.searchParams.get('id');
     const r = await env.DB.prepare('SELECT at, op, user_id, via, info FROM audit WHERE col = ? AND doc_id = ? ORDER BY seq DESC LIMIT 50').bind(col, id).all();
@@ -306,11 +318,15 @@ async function loadDocs(env, keys) {
 }
 async function saveDocs(env, rows) {
   if (!rows.length) return;
-  await env.DB.prepare(`INSERT INTO docs (col, id, data, updated_at, deleted)
+  await saveStmt(env, rows).run();
+}
+// příkaz pro zápis dokumentů (pro atomické dávky DB.batch)
+function saveStmt(env, rows) {
+  return env.DB.prepare(`INSERT INTO docs (col, id, data, updated_at, deleted)
     SELECT json_extract(value, '$.col'), json_extract(value, '$.id'), json_extract(value, '$.data'), json_extract(value, '$.u'), json_extract(value, '$.d')
     FROM json_each(?) WHERE true
     ON CONFLICT (col, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at, deleted = excluded.deleted`)
-    .bind(JSON.stringify(rows.map(r => ({ col: r.col, id: r.id, data: r.data, u: r.u, d: r.d })))).run();
+    .bind(JSON.stringify(rows.map(r => ({ col: r.col, id: r.id, data: r.data, u: r.u, d: r.d }))));
 }
 async function audit(env, items) {
   if (!items.length) return;
@@ -321,20 +337,9 @@ async function audit(env, items) {
     .bind(JSON.stringify(items.map(i => Object.assign({ at: now }, i)))).run();
 }
 
-async function write(req, env, me, c) {
-  const b = await body(req), ops = b.ops;
-  if (!Array.isArray(ops) || !ops.length) fail(400, 'no_ops', 'Chybí změny');
-  if (ops.length > MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + MAX_OPS + ' změn');
-  ops.forEach(o => {
-    if (!['put', 'patch', 'del'].includes(o.op)) fail(400, 'bad_op', 'Neznámá operace');
-    if (!COLS.includes(o.col)) fail(403, 'forbidden_col', 'Do ' + o.col + ' zapisovat nelze');
-    if (!ID_RE.test(o.id || '')) fail(400, 'bad_id', 'Neplatné ID');
-    if (o.col === 'settings' && o.id !== 'main') fail(400, 'bad_id', 'Nastavení má jen záznam main');
-    if (o.col === 'settings' && me.access !== 'admin') fail(403, 'forbidden', 'Nastavení může měnit jen správce');
-    if (o.op !== 'del') { checkDoc(o.col, o.data); if (JSON.stringify(o.data).length > 200000) fail(413, 'too_large', 'Záznam je příliš velký'); }
-  });
-  const cur = await loadDocs(env, Array.from(new Set(ops.map(o => o.col + '/' + o.id))));
-  const now = Date.now(), changed = {}, log = [], skipped = [];
+// provede změny nad načtenými dokumenty (společné pro /api/write a /api/plan/save)
+function applyOps(ops, cur, me, now) {
+  const changed = {}, log = [], skipped = [];
   ops.forEach(o => {
     const k = o.col + '/' + o.id, ex = changed[k] || cur[k];
     const exData = ex && !ex.d && !ex.deleted ? (typeof ex.data === 'string' ? JSON.parse(ex.data) : ex.data) : null;
@@ -361,10 +366,130 @@ async function write(req, env, me, c) {
     d.updatedAt = now; d.updatedBy = me.id; d.updatedVia = 'board';
     changed[k] = { col: o.col, id: o.id, data: d, u: now, d: 0 };
   });
-  const rows = Object.keys(changed).map(k => { const r = changed[k]; return { col: r.col, id: r.id, data: JSON.stringify(r.data), u: r.u, d: r.d }; });
+  return { changed, log, skipped };
+}
+function checkOp(o, me) {
+  if (!['put', 'patch', 'del'].includes(o.op)) fail(400, 'bad_op', 'Neznámá operace');
+  if (!ID_RE.test(o.id || '')) fail(400, 'bad_id', 'Neplatné ID');
+  if (o.col === 'settings' && o.id !== 'main') fail(400, 'bad_id', 'Nastavení má jen záznam main');
+  if (o.col === 'settings' && me.access !== 'admin') fail(403, 'forbidden', 'Nastavení může měnit jen správce');
+  if (o.op !== 'del') { checkDoc(o.col, o.data); if (JSON.stringify(o.data).length > 200000) fail(413, 'too_large', 'Záznam je příliš velký'); }
+}
+function rowsOf(changed) {
+  return Object.keys(changed).map(k => { const r = changed[k]; return { col: r.col, id: r.id, data: JSON.stringify(r.data), u: r.u, d: r.d }; });
+}
+
+async function write(req, env, me, c) {
+  const b = await body(req), ops = b.ops;
+  if (!Array.isArray(ops) || !ops.length) fail(400, 'no_ops', 'Chybí změny');
+  if (ops.length > MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + MAX_OPS + ' změn');
+  ops.forEach(o => {
+    if (!COLS.includes(o.col)) fail(403, 'forbidden_col', 'Do ' + o.col + ' zapisovat nelze');
+    // kurzy, lekce a akce běžným zápisem jen import správce; jinak přes režim úprav rozpisu
+    if (PLAN_ALL.includes(o.col) && !(o.imp && me.access === 'admin')) fail(403, 'plan_locked', 'Kurzy a akce se mění jen v Kalendáři v režimu úprav (aktualizujte Board)');
+    checkOp(o, me);
+  });
+  const cur = await loadDocs(env, Array.from(new Set(ops.map(o => o.col + '/' + o.id))));
+  const now = Date.now(), r = applyOps(ops, cur, me, now);
+  const rows = rowsOf(r.changed);
   await saveDocs(env, rows);
-  await audit(env, log.filter(l => l.col !== 'lessons' || l.op === 'delete' || ops.length < 5));
-  return json({ now, skipped, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
+  await audit(env, r.log.filter(l => l.col !== 'lessons' || l.op === 'delete' || ops.length < 5));
+  return json({ now, skipped: r.skipped, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
+}
+
+/* ---------------- rozpis kurzů a akcí ---------------- */
+function curU(row) {
+  if (!row || row.deleted) return 0;
+  try { const d = JSON.parse(row.data); return d.updatedAt != null ? d.updatedAt : row.updated_at; } catch (e) { return row.updated_at; }
+}
+async function lockOf(env, kind) {
+  const l = await kvGet(env, 'plan_lock_' + kind);
+  return l && Date.now() - l.at < LOCK_MS ? l : null;
+}
+async function planLock(req, env, me, c) {
+  if (!canPlan(me)) fail(403, 'forbidden', 'Rozpis může upravovat jen vedení a manažeři');
+  const b = await body(req), kind = b.kind;
+  if (!PLAN_COLS[kind]) fail(400, 'bad_kind', 'Neznámý rozpis');
+  const l = await lockOf(env, kind), mine = l && l.user === me.id;
+  if (b.action === 'release') {
+    if (mine) await env.DB.prepare('DELETE FROM kv WHERE k = ?').bind('plan_lock_' + kind).run();
+    return json({ ok: true }, 200, c);
+  }
+  if (l && !mine && b.action !== 'force') fail(423, 'locked_by', l.name + ' teď upravuje tento rozpis', { name: l.name, at: l.at });
+  await kvSet(env, 'plan_lock_' + kind, { user: me.id, name: me.name, at: Date.now() });
+  return json({ ok: true }, 200, c);
+}
+async function planSave(req, env, me, c) {
+  if (!canPlan(me)) fail(403, 'forbidden', 'Rozpis může upravovat jen vedení a manažeři');
+  const b = await body(req), kind = b.kind, ops = b.ops, base = b.base || {};
+  if (!PLAN_COLS[kind]) fail(400, 'bad_kind', 'Neznámý rozpis');
+  if (!Array.isArray(ops) || !ops.length) fail(400, 'no_ops', 'Chybí změny');
+  if (ops.length > PLAN_MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + PLAN_MAX_OPS + ' změn');
+  const keys = Array.from(new Set(ops.map(o => o.col + '/' + o.id)));
+  if (keys.length !== ops.length) fail(400, 'dup_ops', 'Každý záznam smí být v uložení jen jednou');
+  ops.forEach(o => {
+    if (!PLAN_COLS[kind].includes(o.col)) fail(400, 'bad_col', 'Tento rozpis nemění ' + o.col);
+    if (o.op === 'patch') fail(400, 'bad_op', 'Rozpis ukládá celé záznamy');
+    checkOp(o, me);
+  });
+  const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 600).map(x => String(x).slice(0, 300));
+  if (!lines.length) fail(400, 'no_lines', 'Chybí popis změn');
+  const cur = await loadDocs(env, keys);
+  // souběh: každý měněný záznam musí být ve stavu, ze kterého úpravy vycházely
+  const clash = keys.filter(k => Number(base[k] || 0) !== Number(curU(cur[k]) || 0));
+  if (clash.length) {
+    const who = new Set();
+    clash.forEach(k => { try { const d = JSON.parse(cur[k].data); if (d.updatedBy) who.add(d.updatedBy); } catch (e) { } });
+    const names = [];
+    for (const id of who) { const s = await env.DB.prepare('SELECT name FROM staff WHERE id = ?').bind(id).first(); if (s) names.push(s.name); }
+    fail(409, 'conflict', 'Rozpis mezitím změnil' + (names.length ? 'a ' + names.join(', ') : ' někdo jiný') + '. Nic se nepřepsalo.', { count: clash.length, names });
+  }
+  const now = Date.now(), r = applyOps(ops, cur, me, now);
+  const rows = rowsOf(r.changed);
+  let before = JSON.stringify(keys.map(k => { const x = cur[k]; return { k, data: x && !x.deleted ? x.data : null }; }).map(x => ({ k: x.k, data: x.data ? JSON.parse(x.data) : null })));
+  if (before.length > 1500000) before = null;
+  // dokumenty i záznam do historie v jedné transakci: buď obojí, nebo nic
+  const res = await env.DB.batch([saveStmt(env, rows), env.DB.prepare('INSERT INTO changes (at, kind, user_id, lines, before, keys) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(now, kind, me.id, JSON.stringify(lines), before, JSON.stringify(keys))]);
+  const ch = res[1];
+  await audit(env, [{ col: 'plan', id: kind, op: 'save', user: me.id, via: 'board', info: ops.length + ' záznamů, změna #' + (ch.meta && ch.meta.last_row_id) }]);
+  const l = await lockOf(env, kind);
+  if (l && l.user === me.id) await env.DB.prepare('DELETE FROM kv WHERE k = ?').bind('plan_lock_' + kind).run();
+  return json({ now, seq: ch.meta && ch.meta.last_row_id, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
+}
+async function planHistory(env, url, c) {
+  const kind = url.searchParams.get('kind') || '';
+  const q = kind ? env.DB.prepare('SELECT seq, at, kind, user_id, lines, undone_by, before IS NOT NULL AS can FROM changes WHERE kind = ? ORDER BY seq DESC LIMIT 150').bind(kind)
+    : env.DB.prepare('SELECT seq, at, kind, user_id, lines, undone_by, before IS NOT NULL AS can FROM changes ORDER BY seq DESC LIMIT 150');
+  const r = await q.all();
+  return json({ items: r.results.map(x => ({ seq: x.seq, at: x.at, kind: x.kind, by: x.user_id, lines: JSON.parse(x.lines), undoneBy: x.undone_by, canUndo: !!x.can && !x.undone_by })) }, 200, c);
+}
+// vrácení uložené změny (jen správce): jen když záznamy od té doby nikdo nezměnil
+async function planUndo(req, env, me, c) {
+  adminOnly(me);
+  const b = await body(req);
+  const ch = await env.DB.prepare('SELECT * FROM changes WHERE seq = ?').bind(Number(b.seq) || 0).first();
+  if (!ch) fail(404, 'not_found', 'Změna neexistuje');
+  if (ch.undone_by) fail(400, 'undone', 'Tato změna už byla vrácena');
+  if (!ch.before) fail(400, 'no_before', 'U této změny se původní stav neuložil');
+  const before = JSON.parse(ch.before), keys = before.map(x => x.k);
+  const cur = await loadDocs(env, keys);
+  const clash = keys.filter(k => { const x = cur[k]; return !x || x.updated_at !== ch.at; });
+  if (clash.length) fail(409, 'conflict', 'Část záznamů se od té doby znovu změnila (' + clash.length + '). Vrácení by je přepsalo, proto se neprovedlo.', { count: clash.length });
+  const now = Date.now();
+  const rows = before.map(x => {
+    const [col, id] = x.k.split('/');
+    if (!x.data) return { col, id, data: '{}', u: now, d: 1 };
+    const d = Object.assign({}, x.data, { updatedAt: now, updatedBy: me.id, updatedVia: 'board' });
+    return { col, id, data: JSON.stringify(d), u: now, d: 0 };
+  });
+  let when; try { when = new Date(ch.at).toLocaleString('cs-CZ', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { when = new Date(ch.at).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
+  const lines = ['Vrácena změna #' + ch.seq + ' (uložená ' + when + ')'].concat(JSON.parse(ch.lines).map(l => '↩ ' + l)).slice(0, 600);
+  const res = await env.DB.batch([saveStmt(env, rows),
+    env.DB.prepare('INSERT INTO changes (at, kind, user_id, lines, before, keys) VALUES (?, ?, ?, ?, NULL, ?)').bind(now, ch.kind, me.id, JSON.stringify(lines), JSON.stringify(keys)),
+    env.DB.prepare('UPDATE changes SET undone_by = (SELECT MAX(seq) FROM changes) WHERE seq = ?').bind(ch.seq)]);
+  await audit(env, [{ col: 'plan', id: ch.kind, op: 'undo', user: me.id, via: 'board', info: 'změna #' + ch.seq }]);
+  return json({ now, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
 }
 
 /* ---------------- nastavení Alana (jen správce; Alan si ho stahuje) ---------------- */
@@ -446,8 +571,20 @@ function alanTask(id, t, deleted, u) {
     priority: t.priority || 2, status: t.status === 'done' ? 'done' : t.status === 'cancelled' ? 'cancelled' : 'open', board_status: t.status || 'new',
     done_at: isoMs(t.doneAt), project: t.project || '', topic: t.topic || '', event_id: t.eventId || null, source: t.source || 'board',
     created_by: t.createdBy || null, created_at: isoMs(t.createdAt), updated_at: isoMs(u), updated_by: t.updatedBy || null,
-    updated_via: t.updatedVia || 'board', deleted: false
+    updated_via: t.updatedVia || 'board', deleted: false,
+    // od 1.3 (Board 2.8): odložení, čekání na někoho, opakování
+    snooze_until: t.snooze || null, waiting_for: t.status === 'wait' ? (t.waitFor || '') : null, wait_until: t.status === 'wait' ? (t.waitUntil || null) : null, repeat: t.repeat || ''
   };
+}
+// opakovaný úkol: další termín (d1 den, w1 týden, w2 dva týdny, m1 měsíc, y1 rok)
+function nextDue(due, r) {
+  const d = new Date((due || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z');
+  if (r === 'd1') d.setUTCDate(d.getUTCDate() + 1);
+  else if (r === 'w1') d.setUTCDate(d.getUTCDate() + 7);
+  else if (r === 'w2') d.setUTCDate(d.getUTCDate() + 14);
+  else if (r === 'm1' || r === 'y1') { const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + (r === 'm1' ? 1 : 12)); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); }
+  else return '';
+  return d.toISOString().slice(0, 10);
 }
 async function alan(req, env, ctx, url) {
   const a = req.headers.get('Authorization') || '';
@@ -579,7 +716,18 @@ async function alan(req, env, ctx, url) {
     if ('project' in b) t.project = String(b.project || '');
     if ('event_id' in b) t.eventId = b.event_id || '';
     if ('status' in b) {
-      if (b.status === 'done' && t.status !== 'done') { t.status = 'done'; t.doneAt = now; }
+      if (b.status === 'done' && t.status !== 'done') {
+        t.status = 'done'; t.doneAt = now;
+        // dokončení opakovaného úkolu přes Alana: další výskyt založí server (stejně jako Board)
+        if (t.repeat) {
+          let due = nextDue(t.due, t.repeat); const today = new Date(now + 3600000).toISOString().slice(0, 10);
+          while (due && due < today) due = nextDue(due, t.repeat);
+          const nid = 'rep_' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+          const n = { title: t.title, desc: t.desc || '', topic: t.topic || '', assignees: (t.assignees || []).slice(), priority: t.priority || 2, due, dueTime: t.dueTime || '', status: 'new', repeat: t.repeat, eventId: t.eventId || '', noteId: t.noteId || '', createdAt: now, createdBy: acting.id, createdVia: 'alan', updatedAt: now, updatedBy: acting.id, updatedVia: 'alan' };
+          t.repeat = '';
+          await saveDocs(env, [{ col: 'tasks', id: nid, data: JSON.stringify(n), u: now, d: 0 }]);
+        }
+      }
       else if (b.status === 'cancelled') { t.status = 'cancelled'; t.doneAt = null; }
       else if (b.status === 'open' && closed) { t.status = 'new'; t.doneAt = null; }
     }

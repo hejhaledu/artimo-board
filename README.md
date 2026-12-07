@@ -1,18 +1,50 @@
-# Artimo Board v2.6
+# Artimo Board v2.9
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.6 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | **1.2** |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.9 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | **1.5** |
 
-## Nasazení 2.6 – tentokrát i server
-1. **Nejdřív Worker:** Cloudflare → Workers & Pages → `artimo-board-api` → Edit code → smazat vše, vložit celý `worker.js` → **Deploy**. Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.2"`.
-2. **Pak Board:** GitHub → `artimo-board` → Add file → Upload files → `index.html` a `sw.js` → Commit.
-3. Za 1–2 minuty v patičce `v2.6`. Bez nového Workeru ukáže Board v Alertech upozornění „Worker 1.1 je starší“.
+## Nasazení 2.9
+1. **Nejdřív Worker:** Cloudflare → Workers & Pages → `artimo-board-api` → Edit code → smazat vše, vložit celý `worker.js` → **Deploy** (nestačí uložit). Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.5"`. Na GitHub `worker.js` nepatří.
+2. **Pak Board:** GitHub → `artimo-board` → Add file → Upload files → `index.html` a `sw.js` → Commit. Otevřený Board obnovit (F5).
 
-Data v databázi zůstávají, nic se nemigruje. Poznámky ze starší verze se zobrazí s nadpisem jako prvním řádkem.
+## 2.9 (7. 12.) – audit spolehlivosti a opravy
+- **Fronta neodeslaných změn po kartách:** každá karta prohlížeče má vlastní frontu; dvě karty offline si už nepřepíšou neodeslané změny. Frontu zavřené karty převezme další spuštěná karta. Obnovení stránky si frontu ponechá.
+- Neodeslané změny se po obnovení stránky offline hned zobrazí (dřív byly ve frontě, ale v seznamu chyběly).
+- **Import zálohy s přehledem:** kolik záznamů je nových, stejných, starších a novějších v Boardu. Výchozí volba nepřepíše nic, co se v Boardu od zálohy změnilo. Čtení souboru funguje i ve starších Safari.
+- **Stažení zálohy:** okno se dvěma tlačítky (.json a .txt) – Safari a některé prohlížeče blokovaly druhé automatické stažení. JSON nově obsahuje i historii změn rozpisu. Když server není dostupný, záloha to řekne (data ze zařízení).
+- **Rozpis:** rozpracované úpravy se průběžně ukládají v zařízení – po obnovení stránky nebo zavření prohlížeče je Board nabídne k pokračování. Velké uložení (víc než 400 záznamů) jde po částech kvůli limitu výpočtu serveru. Úpravy rozpisu se se starým serverem nespustí (jasná hláška).
+- **Server 1.5:** uložení rozpisu i vrácení změny zapisuje data a historii v jedné transakci (buď obojí, nebo nic).
+- **Start při slabém signálu:** když síť do 4 s neodpoví, otevře se uložená verze stránky (dřív hrozilo „Aplikace se nespustila“).
+
+## 2.8 (7. 12.)
+- **Hromadné zadání:** do pole Nový úkol jde vložit víc úkolů, každý na řádek: `Text úkolu [komu] [priorita] [téma] [termín]` (dále `[17:00]`, `[každý týden / každé 2 týdny / každý měsíc / každý rok]`). Jakmile Board uvidí závorku nebo víc řádků, ukáže náhled všech úkolů (chyby červeně) a Enter / Přidat vše je přidá najednou. Kdo, Termín, Priorita a Téma ve formuláři platí pro řádky, kde chybí. Shift+Enter = nový řádek. Jména fungují i v pádech, data jako 5. 12., zítra, pondělí, za týden.
+- **Nastavení → Hromadné zadání – návod pro AI:** vždy aktuální návod se seznamem lidí a témat, tlačítko Zkopírovat návod. Totéž pod „Jak psát“ v náhledu.
+- **Opakované úkoly:** v detailu Opakovat (každý den / týden / 2 týdny / měsíc / rok). Po Hotovo vznikne další úkol se stejnými údaji a dalším termínem (stejný den v měsíci). Funguje i z Alana (Worker 1.4).
+- **Čekám na…:** stav úkolu vedle Aktivní / Hotovo – na koho (člověk nebo text) a kdy připomenout. Úkol zmizí ze seznamů do sekce „Čekám na“ (dole v Úkolech); v den připomenutí je na Přehledu v kartě „Čekám na – připomenout“.
+- **Odložit:** na počítači ikona hodin u úkolu (najetím), v detailu pole Odloženo do. Zítra / pozítří / pondělí / za týden / za 2 týdny / datum. Úkol se do té doby schová (sekce „Odložené“), termín se nemění.
+- **Výběr a hromadné úpravy:** v Úkolech tlačítko Vybrat → klepáním označit úkoly → Přiřadit, Termín, Priorita, Téma, Odložit, Hotovo, Smazat (vše s Vrátit).
+- **Přehled:** decentní pás 7 dní (lekce, akce, úkoly s termínem, odpadající lekce; klepnutím den). Tlačítko **Souhrn týdne** (v pondělí zvýrazněné): minulý týden hotovo, po termínu, úkoly a akce tohoto týdne, lekce a odpadající, změny v rozpisu za 7 dní, nejbližší akce s postupem úkolů; Zkopírovat jako text.
+- **Detail akce (dashboard):** odpočet, navázané úkoly s ukazatelem hotovo (dají se rovnou odškrtnout), připnuté poznámky, Přidat úkol, **Ze šablony**.
+- **Šablony úkolů k akcím** (Nastavení, pro každý druh akce): stejný zápis jako hromadné zadání, termín jako dny před akcí `[-14]`, `[0]`, `[+2]`. Bez osoby dostane úkol ten, kdo za akci odpovídá. Při přesunu akce (uložení rozpisu akcí) se termíny navázaných otevřených úkolů posunou o stejný počet dní.
+- **Kopírovat pro web, EOS a e-mail** (Kalendář → Kurzy / Akce): termíny kurzu, celý rozpis období (i jako tabulka), odpadající lekce na 3 týdny, nadcházející akce.
+- **Hledání:** lupa v hlavičce nebo Ctrl+K / ⌘K – úkoly (i hotové, čekající a odložené), akce, kurzy, poznámky k termínům, poznámky. Šipky + Enter.
+
+## 2.7 (7. 12.) – rozpis kurzů a akcí
+- **Kalendář → Kurzy:** živá tabulka jako „Termíny Artimo kurzy“ – číslo, kurz, lektor, termín, délka, týdny po měsících (v buňce den), počet lekcí. Přepínání období Zima / Jaro. Značky: „–“ červeně = nekoná se, „–“ šedě = svátek nebo prázdniny, modře = přesunuto, podtržení = jiný čas, šrafování = týden bez termínu. Najetím na číslo čas a poznámka.
+- **Kalendář → Akce:** tabulka akcí po měsících (datum, den, čas, název, druh, místo, odpovídá, poznámka).
+- **Jen pro čtení, dokud se neklepne na Upravit.** V režimu úprav: přidat kurz (řádek), upravit číslo / název / lektora přímo v tabulce, čas kurzu (všechny budoucí termíny), klepnutím na číslo upravit nebo smazat termín nebo označit „nekoná se“, klepnutím do prázdného políčka přidat termín, tlačítko Kurz → barva, blok, poznámka, řada termínů, smazání. Akce stejně (klepnutí na řádek, Nová akce).
+- Změny se sbírají v konceptu a **ukládají najednou** tlačítkem Uložit po kontrole seznamu změn. Změněné je v tabulce zvýrazněné. Zrušit = nic se nezmění. Odchod z Kalendáře s neuloženými úpravami se ptá.
+- **Ochrana proti omylům a přepsání:**
+  - Týden a Měsíc jsou jen pro čtení – nic nejde přetáhnout ani upravit; klepnutí ukáže podrobnosti.
+  - Upravovat smí jen správce, vedení a manažeři; trenéři rozpis jen vidí.
+  - Když někdo rozpis právě upravuje, ostatní to uvidí (zámek 20 minut, kurzy a akce zvlášť).
+  - Server uložení odmítne, pokud mezitím někdo změnil stejné termíny nebo akce – nic se nepřepíše, zobrazí se seznam vlastních změn ke zkopírování.
+  - Běžný zápis kurzů, lekcí a akcí server odmítne (např. starší verze Boardu v jiném zařízení). Výjimka: import zálohy správcem.
+- **Historie změn:** kdo, kdy a co přesně uložil (každý termín, čas, lektor, akce). Správce může uloženou změnu vrátit – jen pokud se ty záznamy od té doby znovu nezměnily.
 
 ## 2.6 (1. 12.)
 - **Vzhled:** volba Tmavý / Světlý / Podle systému (klepnutí na své jméno v hlavičce, správce i v Nastavení), platí pro dané zařízení. Tmavý režim je tmavší.
