@@ -1,14 +1,31 @@
-# Artimo Board v3.0
+# Artimo Board v3.1
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 3.0 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.5 (beze změny) |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 3.1 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.6 |
 
-## Nasazení 3.0
-Server se nemění. Pokud už běží Worker 1.5 (`/api/status`), stačí na GitHub nahrát `index.html` a `sw.js` a v Boardu dát F5. Pokud běží starší Worker, nejdřív vložit `worker.js` do Cloudflare (Edit code → Deploy).
+## Nasazení 3.1
+1. **Nejdřív server:** obsah `worker.js` vložit do Cloudflare (Workers → `artimo-board-api` → Edit code → Deploy). Na `/api/status` musí být `1.6`.
+2. Pak na GitHub nahrát `index.html` a `sw.js`, v Boardu F5. Board 3.1 se starším Workerem nepracuje (ohlásí to).
+3. **Nastavení → Uživatelé:** zkontrolovat přístup každého. Kdo má dál upravovat rozpis kurzů a akcí nebo nastavení (např. Lucka), musí mít **Správce** – dosavadní „člen“ už rozpis měnit nemůže.
+
+## 3.1 (8. 12.)
+- **Role** (Nastavení → Uživatelé → Upravit → Přístup):
+
+| Přístup | Co smí |
+|---|---|
+| Administrátor | vše: uživatelé, Alan, import, mazání hotových, nastavení |
+| Správce | vše kromě administrace: kurzy a akce (úpravy, vrácení změn), témata, šablony, mazání čehokoli |
+| Člen | přidává a upravuje úkoly a poznámky; maže jen úkol přidělený **výhradně** jemu a vlastní poznámky; nemění kurzy, akce ani nastavení |
+| Návštěvník | jen čte – nic nezaloží, neupraví ani nesmaže (ani přes Alana); může si změnit heslo |
+
+  Pravidla hlídá server (Worker 1.6), Board navíc skrývá tlačítka, na která uživatel nemá právo. Sám sobě administrátor přístup odebrat nemůže.
+- **Poznámka u úkolu** se v detailu roztáhne na celou délku textu; vpravo dole tlačítko **COPY** zkopíruje její text.
+- Oprava: výběr víc lidí (Kdo) na počítači – položky už nejsou průhledné.
+- Oprava: ikona hodin na Přehledu otevře Odložit, ne detail úkolu.
 
 ## 3.0 (8. 12.)
 - Priorita všude v pořadí **N, S, V**; vybraná je výrazně barevná, bez bílého rámečku.

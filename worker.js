@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.5 · sestaveno 08. 12. 2026 14:33 · created by Martin Hejhal
+// ArtimoBoard API v1.6 · sestaveno 08. 12. 2026 17:41 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.5';
+const VERSION = '1.6';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -14,7 +14,12 @@ const JOB_ROLES = ['vedeni', 'manazer', 'trener', 'jine'];
 const PLAN_COLS = { kurzy: ['courses', 'lessons'], akce: ['events'] };
 const PLAN_ALL = ['courses', 'lessons', 'events'];
 const PLAN_MAX_OPS = 1500, LOCK_MS = 20 * 60 * 1000;
-const canPlan = me => me.access === 'admin' || me.role === 'vedeni' || me.role === 'manazer';
+// přístup (od 1.6): admin = vše vč. administrace (uživatelé, Alan, import); spravce = vše kromě administrace;
+// member = přidává a upravuje úkoly a poznámky, maže jen úkoly přidělené výhradně jemu a vlastní poznámky, nemění kurzy a akce;
+// guest = jen čte
+const ACCESS = ['admin', 'spravce', 'member', 'guest'];
+const isMgr = me => me.access === 'admin' || me.access === 'spravce';
+const canPlan = me => isMgr(me);
 
 // Alan: co smí (vše ostatní = 403)
 const ALAN_SMI = new Set(['GET staff', 'GET tasks', 'GET events', 'POST tasks', 'PATCH tasks/:id', 'GET config', 'POST config/current']);
@@ -233,7 +238,7 @@ async function login(req, env, c) {
 }
 
 /* ---------------- uživatelé ---------------- */
-function adminOnly(me) { if (me.access !== 'admin') fail(403, 'forbidden', 'Jen pro správce'); }
+function adminOnly(me) { if (me.access !== 'admin') fail(403, 'forbidden', 'Jen pro administrátora'); }
 function telegramId(v) {
   if (v === null || v === '' || v === undefined) return null;
   const n = Number(String(v).trim());
@@ -248,7 +253,7 @@ async function staffCreate(req, env, me, c) {
   const id = newId(), now = Date.now();
   try {
     await env.DB.prepare('INSERT INTO staff (id, username, name, role, access, color, telegram_id, active, pw, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)')
-      .bind(id, username, name, JOB_ROLES.includes(b.role) ? b.role : 'manazer', b.access === 'admin' ? 'admin' : 'member', color(b.color), telegramId(b.telegram_id), await hashPw(b.password), now, now).run();
+      .bind(id, username, name, JOB_ROLES.includes(b.role) ? b.role : 'manazer', ACCESS.includes(b.access) ? b.access : 'member', color(b.color), telegramId(b.telegram_id), await hashPw(b.password), now, now).run();
   } catch (e) {
     if (/UNIQUE/.test(String(e.message))) fail(409, 'exists', /telegram/.test(String(e.message)) ? 'Toto Telegram ID už má jiný uživatel' : 'Toto přihlašovací jméno už existuje');
     throw e;
@@ -263,12 +268,12 @@ async function staffUpdate(req, env, me, id, c) {
   const f = {};
   if ('name' in b) { f.name = String(b.name || '').trim(); if (!f.name) fail(400, 'no_name', 'Chybí jméno'); }
   if ('role' in b) f.role = JOB_ROLES.includes(b.role) ? b.role : 'jine';
-  if ('access' in b) f.access = b.access === 'admin' ? 'admin' : 'member';
+  if ('access' in b) f.access = ACCESS.includes(b.access) ? b.access : 'member';
   if ('color' in b) f.color = color(b.color);
   if ('telegram_id' in b) f.telegram_id = telegramId(b.telegram_id);
   if ('active' in b) f.active = b.active ? 1 : 0;
   if ('password' in b && b.password) { validPw(b.password); f.pw = await hashPw(b.password); }
-  if (id === me.id && (f.access === 'member' || f.active === 0)) fail(400, 'self', 'Sami sobě správce ani přístup odebrat nemůžete');
+  if (id === me.id && ((f.access && f.access !== 'admin') || f.active === 0)) fail(400, 'self', 'Sami sobě administrátora ani přístup odebrat nemůžete');
   const keys = Object.keys(f); if (!keys.length) return json({ user: pub(u) }, 200, c);
   f.updated_at = Date.now();
   try {
@@ -348,6 +353,11 @@ function applyOps(ops, cur, me, now) {
     if (o.col === 'notes' && exData && o.op !== 'del' && o.data && ('locked' in o.data) && !!o.data.locked !== !!exData.locked && exData.createdBy !== me.id) fail(403, 'locked', 'Zamknout nebo odemknout může jen autor poznámky');
     if (o.op === 'del') {
       if (!exData) return;
+      if (me.access === 'member') {
+        if (o.col === 'tasks') { const a = exData.assignees || []; if (!(a.length === 1 && a[0] === me.id)) fail(403, 'no_delete', 'Smazat můžete jen úkol přidělený výhradně vám'); }
+        else if (o.col === 'notes') { if (exData.createdBy !== me.id) fail(403, 'no_delete', 'Smazat můžete jen vlastní poznámku'); }
+        else fail(403, 'no_delete', 'Na smazání nemáte oprávnění');
+      }
       changed[k] = { col: o.col, id: o.id, data: {}, u: now, d: 1 };
       log.push({ col: o.col, id: o.id, op: 'delete', user: me.id, via: 'board', info: o.col === 'tasks' ? exData.title : null });
       return;
@@ -372,7 +382,8 @@ function checkOp(o, me) {
   if (!['put', 'patch', 'del'].includes(o.op)) fail(400, 'bad_op', 'Neznámá operace');
   if (!ID_RE.test(o.id || '')) fail(400, 'bad_id', 'Neplatné ID');
   if (o.col === 'settings' && o.id !== 'main') fail(400, 'bad_id', 'Nastavení má jen záznam main');
-  if (o.col === 'settings' && me.access !== 'admin') fail(403, 'forbidden', 'Nastavení může měnit jen správce');
+  if (o.col === 'settings' && !isMgr(me)) fail(403, 'forbidden', 'Nastavení může měnit jen správce');
+  if (me.access === 'guest') fail(403, 'read_only', 'Návštěvník může Board jen prohlížet');
   if (o.op !== 'del') { checkDoc(o.col, o.data); if (JSON.stringify(o.data).length > 200000) fail(413, 'too_large', 'Záznam je příliš velký'); }
 }
 function rowsOf(changed) {
@@ -407,7 +418,7 @@ async function lockOf(env, kind) {
   return l && Date.now() - l.at < LOCK_MS ? l : null;
 }
 async function planLock(req, env, me, c) {
-  if (!canPlan(me)) fail(403, 'forbidden', 'Rozpis může upravovat jen vedení a manažeři');
+  if (!canPlan(me)) fail(403, 'forbidden', 'Kurzy a akce může upravovat jen správce');
   const b = await body(req), kind = b.kind;
   if (!PLAN_COLS[kind]) fail(400, 'bad_kind', 'Neznámý rozpis');
   const l = await lockOf(env, kind), mine = l && l.user === me.id;
@@ -420,7 +431,7 @@ async function planLock(req, env, me, c) {
   return json({ ok: true }, 200, c);
 }
 async function planSave(req, env, me, c) {
-  if (!canPlan(me)) fail(403, 'forbidden', 'Rozpis může upravovat jen vedení a manažeři');
+  if (!canPlan(me)) fail(403, 'forbidden', 'Kurzy a akce může upravovat jen správce');
   const b = await body(req), kind = b.kind, ops = b.ops, base = b.base || {};
   if (!PLAN_COLS[kind]) fail(400, 'bad_kind', 'Neznámý rozpis');
   if (!Array.isArray(ops) || !ops.length) fail(400, 'no_ops', 'Chybí změny');
@@ -466,7 +477,7 @@ async function planHistory(env, url, c) {
 }
 // vrácení uložené změny (jen správce): jen když záznamy od té doby nikdo nezměnil
 async function planUndo(req, env, me, c) {
-  adminOnly(me);
+  if (!isMgr(me)) fail(403, 'forbidden', 'Vrátit změnu může jen správce');
   const b = await body(req);
   const ch = await env.DB.prepare('SELECT * FROM changes WHERE seq = ?').bind(Number(b.seq) || 0).first();
   if (!ch) fail(404, 'not_found', 'Změna neexistuje');
@@ -621,8 +632,9 @@ async function alan(req, env, ctx, url) {
     if (b.title !== undefined && (typeof b.title !== 'string' || !b.title.trim())) return json({ error: 'bad_title', message: 'prázdný název' }, 400);
     const au = req.headers.get('X-Acting-User');
     if (!au) return json({ error: 'no_actor', message: 'chybí autor změny' }, 400);
-    acting = await env.DB.prepare('SELECT id, name, active FROM staff WHERE id = ?').bind(au).first();
+    acting = await env.DB.prepare('SELECT id, name, active, access FROM staff WHERE id = ?').bind(au).first();
     if (!acting || !acting.active) return json({ error: 'bad_actor', message: 'autor změny neexistuje nebo nemá přístup' }, 403);
+    if (acting.access === 'guest') return json({ error: 'read_only', message: 'návštěvník může Board jen prohlížet' }, 403);
     if (b.owner_id) {
       const o = await env.DB.prepare('SELECT active FROM staff WHERE id = ?').bind(b.owner_id).first();
       if (!o || !o.active) return json({ error: 'bad_owner', message: 'vlastník neexistuje' }, 400);
