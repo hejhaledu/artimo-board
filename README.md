@@ -1,15 +1,24 @@
-# Artimo Board v2.9
+# Artimo Board v3.0
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 2.9 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | **1.5** |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 3.0 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.5 (beze změny) |
 
-## Nasazení 2.9
-1. **Nejdřív Worker:** Cloudflare → Workers & Pages → `artimo-board-api` → Edit code → smazat vše, vložit celý `worker.js` → **Deploy** (nestačí uložit). Kontrola: https://artimo-board-api.martinhejhal-ai.workers.dev/api/status ukazuje `"version":"1.5"`. Na GitHub `worker.js` nepatří.
-2. **Pak Board:** GitHub → `artimo-board` → Add file → Upload files → `index.html` a `sw.js` → Commit. Otevřený Board obnovit (F5).
+## Nasazení 3.0
+Server se nemění. Pokud už běží Worker 1.5 (`/api/status`), stačí na GitHub nahrát `index.html` a `sw.js` a v Boardu dát F5. Pokud běží starší Worker, nejdřív vložit `worker.js` do Cloudflare (Edit code → Deploy).
+
+## 3.0 (8. 12.)
+- Priorita všude v pořadí **N, S, V**; vybraná je výrazně barevná, bez bílého rámečku.
+- **Kdo** při zadání úkolu: zaškrtnout lze víc lidí najednou (platí i jako výchozí pro hromadné zadání).
+- Pole Nový úkol má vždy jeden řádek; při delším textu nebo víc řádcích (Shift+Enter, vložení) se roztáhne.
+- **Detail úkolu**: změny se ukládají tlačítkem **Uložit** dole (Zavřít, Smazat, Historie vedle). Zavření s neuloženými změnami se zeptá (Uložit / Zahodit). Termín se při výběru data už nepřekresluje – opravuje chybné ukládání data hlavně na iPhonu.
+- Úkoly: tlačítko **All** vedle filtrů – úplně všechny úkoly všech lidí bez filtrů (znovu klepnutím zpět).
+- Pohledy **Bloky, Seznam, Mapa**; výchozí na počítači Bloky, na telefonu Seznam. **Mapa** = myšlenková mapa: uprostřed úkoly, kolem lidé, u nich jejich úkoly (barva = priorita, termín, téma); úkol s víc lidmi má čárkované spojnice k dalším. Klepnutí na člověka zvýrazní jeho úkoly, na úkol otevře detail; přibližování +/−/Celé, kolečkem s Ctrl, posun tažením.
+- Kalendář: pořadí **Týden, Kurzy, Akce, Měsíc**, výchozí Týden.
+- **Tisk** (Kalendář → Kurzy / Akce, mezi Historií změn a Upravit): měsíc (A4 na šířku, kalendář po týdnech) nebo pololetí (A3 na výšku / na šířku: rozpis kurzů jako tabulka, akce, svátky a prázdniny, úkoly). Zahrnout: kurzy, akce, svátky a prázdniny, úkoly s termínem. Otevře se náhled s tlačítkem Tisknout.
 
 ## 2.9 (7. 12.) – audit spolehlivosti a opravy
 - **Fronta neodeslaných změn po kartách:** každá karta prohlížeče má vlastní frontu; dvě karty offline si už nepřepíšou neodeslané změny. Frontu zavřené karty převezme další spuštěná karta. Obnovení stránky si frontu ponechá.
