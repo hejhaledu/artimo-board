@@ -1,16 +1,23 @@
-# Artimo Board v3.1
+# Artimo Board v3.2
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js` | 3.1 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.6 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 3.2 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.7 |
 
-## Nasazení 3.1
-1. **Nejdřív server:** obsah `worker.js` vložit do Cloudflare (Workers → `artimo-board-api` → Edit code → Deploy). Na `/api/status` musí být `1.6`.
-2. Pak na GitHub nahrát `index.html` a `sw.js`, v Boardu F5. Board 3.1 se starším Workerem nepracuje (ohlásí to).
-3. **Nastavení → Uživatelé:** zkontrolovat přístup každého. Kdo má dál upravovat rozpis kurzů a akcí nebo nastavení (např. Lucka), musí mít **Správce** – dosavadní „člen“ už rozpis měnit nemůže.
+## Nasazení 3.2
+Nasazuje Claude: Worker 1.7 přes Cloudflare API (zachová DB a secrets), klienta push na GitHub. Ručně: Worker vložit do Cloudflare (Edit code → Deploy), pak na GitHub nahrát `index.html`, `sw.js`, `favicon.svg`, `favicon-32.png`, `icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `manifest.webmanifest`. V Boardu F5. Board 3.2 funguje i s Workerem 1.6.
+
+## 3.2 (9. 12.)
+- **Odložit** a **Čekám na** úplně odstraněny (tlačítko s hodinami, nabídka, sekce Odložené a Čekám na, pole v detailu, Přehled, souhrn týdne, Alan API).
+- **Podúkoly** v detailu úkolu: tlačítko **+ Podúkol**, zaškrtávátko, × odebere (navždy, bez historie). Enter přidá další řádek, Backspace v prázdném ho smaže. Ukládá se tlačítkem Uložit. V seznamu a blocích odznak ☑ hotovo/celkem. Alan je dostane jen pro čtení.
+- **Tisk a export úkolů** (Úkoly → Tisk): zobrazené / vybrané / všechny aktivní / všechny vč. hotových; seskupit podle termínu, priority, osoby, tématu; zahrnout podúkoly, popis. Tisk A4 na výšku (priorita, termín, kdo, téma, akce, stav, opakování; poznámky se netisknou), **Export CSV** pro Excel / Google Tabulky.
+- **Tisk kalendáře**: měsíc na A4 na šířku, A3 na šířku nebo A3 na výšku; pololetí jako **Výpis a tabulka** nebo **Kalendář** (každý měsíc na vlastní straně A3).
+- **Ikona** v záložce prohlížeče a jako ikona aplikace na ploše (tmavě modrá s bílým A).
+- **Datum a čas** v záhlaví vlevo od lupy (na úzkém displeji jen čas).
+- **Přepínač světlý / tmavý režim** v záhlaví (slunce / měsíc); „Podle systému“ dál v Můj účet. Opraveno: ikona lupy v okně Hledat byla přes celé okno. Záhlaví se nezalamuje na tabletu, na telefonu odhlášení ikonou.
 
 ## 3.1 (8. 12.)
 - **Role** (Nastavení → Uživatelé → Upravit → Přístup):

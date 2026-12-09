@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.6 · sestaveno 08. 12. 2026 17:41 · created by Martin Hejhal
+// ArtimoBoard API v1.7 · sestaveno 09. 12. 2026 10:57 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.6';
+const VERSION = '1.7';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -579,12 +579,12 @@ function alanTask(id, t, deleted, u) {
   return {
     id, title: t.title || '', notes: t.desc || '', owner_id: (t.assignees || [])[0] || null, assignees: t.assignees || [],
     due_at: t.due ? pragueToUtc(t.due, t.dueTime || NO_TIME) : null, due_has_time: !!(t.due && t.dueTime),
-    priority: t.priority || 2, status: t.status === 'done' ? 'done' : t.status === 'cancelled' ? 'cancelled' : 'open', board_status: t.status || 'new',
+    priority: t.priority || 2, status: t.status === 'done' ? 'done' : t.status === 'cancelled' ? 'cancelled' : 'open', board_status: t.status === 'wait' ? 'new' : (t.status || 'new'),
     done_at: isoMs(t.doneAt), project: t.project || '', topic: t.topic || '', event_id: t.eventId || null, source: t.source || 'board',
     created_by: t.createdBy || null, created_at: isoMs(t.createdAt), updated_at: isoMs(u), updated_by: t.updatedBy || null,
     updated_via: t.updatedVia || 'board', deleted: false,
-    // od 1.3 (Board 2.8): odložení, čekání na někoho, opakování
-    snooze_until: t.snooze || null, waiting_for: t.status === 'wait' ? (t.waitFor || '') : null, wait_until: t.status === 'wait' ? (t.waitUntil || null) : null, repeat: t.repeat || ''
+    // od 1.7 (Board 3.2): odložení a čekání zrušeny; podúkoly jen pro čtení
+    repeat: t.repeat || '', subtasks: (t.subtasks || []).map(x => ({ text: x.t || '', done: !!x.d }))
   };
 }
 // opakovaný úkol: další termín (d1 den, w1 týden, w2 dva týdny, m1 měsíc, y1 rok)
