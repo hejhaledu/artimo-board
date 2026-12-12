@@ -1,14 +1,17 @@
-# Artimo Board v3.2
+# Artimo Board v3.3
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 3.2 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 3.3 |
 | Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.7 |
 
-## Nasazení 3.2
-Nasazuje Claude: Worker 1.7 přes Cloudflare API (zachová DB a secrets), klienta push na GitHub. Ručně: Worker vložit do Cloudflare (Edit code → Deploy), pak na GitHub nahrát `index.html`, `sw.js`, `favicon.svg`, `favicon-32.png`, `icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `manifest.webmanifest`. V Boardu F5. Board 3.2 funguje i s Workerem 1.6.
+## Nasazení 3.3
+Nasazuje Claude (push na GitHub). Mění se jen `index.html` a `sw.js`, Worker zůstává 1.7. Ručně: nahrát oba soubory na GitHub, v Boardu F5.
+
+## 3.3 (12. 12.)
+- **Řádek úkolu na jeden řádek** (Přehled i Úkoly → Seznam): vpravo drobné značky stejným písmem na účaří prvního řádku názvu – podúkoly (`1/3`), termín (červené `+3` = dny po termínu, jinak `dnes`, `zítra` nebo datum), lidé jako první tři písmena kapitálkami v jejich barvě (víc než dva: první dva a `+1`), tečka priority (červená V, oranžová S, šedá N). Téma se v řádku neukazuje (zůstává v detailu a ve filtrech). Dlouhý název nejvýš na dva řádky. Bloky beze změny.
 
 ## 3.2 (9. 12.)
 - **Odložit** a **Čekám na** úplně odstraněny (tlačítko s hodinami, nabídka, sekce Odložené a Čekám na, pole v detailu, Přehled, souhrn týdne, Alan API).

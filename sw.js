@@ -1,4 +1,4 @@
-// ArtimoBoard v3.2 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
+// ArtimoBoard v3.3 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
 // Od 2.9: když síť do 4 s neodpoví (slabý signál), otevře se uložená verze stránky a nová se uloží na pozadí.
 var CACHE = 'artimo-board-v3';
 self.addEventListener('install', function (e) {
