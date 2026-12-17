@@ -1,14 +1,19 @@
-# Artimo Board v3.3
+# Artimo Board v3.5
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 3.3 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.7 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 3.5 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.8 |
 
-## Nasazení 3.3
-Nasazuje Claude (push na GitHub). Mění se jen `index.html` a `sw.js`, Worker zůstává 1.7. Ručně: nahrát oba soubory na GitHub, v Boardu F5.
+## Nasazení 3.5
+Nasazuje Claude: Worker 1.8 přes Cloudflare API (DB a secrets zůstávají), klient push na GitHub. Přílohy se zapnou, až bude ve Workeru binding `FILES` na R2 bucket – kód se už měnit nemusí.
+
+## 3.5 (17. 12.)
+- **Přílohy u úkolů** (Cloudflare R2 přes Worker): v detailu úkolu sekce Přílohy, tlačítko + Soubor (víc souborů najednou, na telefonu i fotka), nejvýš 25 MB na soubor; fotky větší než 1,5 MB se před nahráním zmenší (delší strana 2560 px, JPEG). Otevření klepnutím na název. Mazání: správce cokoli, člen jen své. Návštěvník jen otevírá. Po smazání úkolu se jeho přílohy odstraní po 15 s (do té doby jde úkol vrátit). V řádku úkolu ikona 🗂 s počtem. Bez zapnutého úložiště se sekce neukazuje.
+- **RSS „Nejvíc hoří“**: top 5 aktivních úkolů celého týmu. Skóre = termín (po termínu 60 + 2 za každý den, nejvýš +60; dnes 50; zítra 40; do 3 dnů 30; do 7 dnů 20; do 14 dnů 10; později 3; bez termínu 2 za každý týden stáří, nejvýš 20) + priorita (V 45, S 30, N 15). Odkaz v Nastavení → RSS (jen správce) s náhledem pořadí; Nový odkaz zneplatní starý. Položka obsahuje prioritu, termín, lidi, téma, podúkoly a odkaz `#ukol=<id>`, který v Boardu otevře detail úkolu.
+- **Opravy (3.4)**: styl podúkolů z 3.2 prosakoval do záhlaví (rámeček kolem BOARD) a do seznamů kurzů a poznámek; ikony 📎 a A v řádku úkolu (3.3) se zalamovaly na druhý řádek kvůli kolizi třídy s kalendářem.
 
 ## 3.3 (12. 12.)
 - **Řádek úkolu na jeden řádek** (Přehled i Úkoly → Seznam): vpravo drobné značky stejným písmem na účaří prvního řádku názvu – podúkoly (`1/3`), termín (červené `+3` = dny po termínu, jinak `dnes`, `zítra` nebo datum), lidé jako první tři písmena kapitálkami v jejich barvě (víc než dva: první dva a `+1`), tečka priority (červená V, oranžová S, šedá N). Téma se v řádku neukazuje (zůstává v detailu a ve filtrech). Dlouhý název nejvýš na dva řádky. Bloky beze změny.

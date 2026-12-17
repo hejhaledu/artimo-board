@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v3.3 · sestaveno 12. 12. 2026 17:09 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v3.5 · sestaveno 17. 12. 2026 14:17 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -876,10 +876,10 @@ body.light .dd.multi .ddm button,body.light .dd.multi .ddm button.on{background:
 /* 3.2 podúkoly */
 #dt-subs{display:flex;flex-direction:column;gap:6px}
 #dt-subs:empty{display:none}
-.sub{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line2);border-radius:var(--rs);padding:0 4px 0 10px;min-height:36px}
-.sub input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--acc);margin:0;cursor:pointer}
-.sub input[type=text]{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;height:auto;box-shadow:none;outline:none;color:var(--text);font:inherit}
-.sub.on input[type=text]{text-decoration:line-through;color:var(--mute)}
+#dt-subs .sub{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line2);border-radius:var(--rs);padding:0 4px 0 10px;min-height:36px}
+#dt-subs .sub input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--acc);margin:0;cursor:pointer}
+#dt-subs .sub input[type=text]{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;height:auto;box-shadow:none;outline:none;color:var(--text);font:inherit}
+#dt-subs .sub.on input[type=text]{text-decoration:line-through;color:var(--mute)}
 .subx{flex:none;width:28px;height:28px;border:0;background:transparent;color:var(--mute);font-size:20px;line-height:1;border-radius:8px;cursor:pointer;padding:0}
 .subadd{margin-top:8px}
 .flag.subb.ok{color:var(--green)}
@@ -917,8 +917,8 @@ body.light #gtheme .th-moon{display:block}
 /* 3.3 řádek úkolu na jeden řádek: drobné značky vpravo na účaří prvního řádku názvu */
 .trow.r1{gap:8px;align-items:baseline}
 .trow.r1 .tt{flex:1 1 auto;min-width:0;align-self:baseline;padding:8.5px 0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.trow.r1 .tt .ic{font-size:11px;color:var(--mute);font-weight:400}
-.trow.r1 .tt .ic.al{font-size:9px;font-weight:800;border:1px solid var(--line2);border-radius:4px;padding:0 3px;vertical-align:1px}
+.trow.r1 .tt .ti{font-size:11px;color:var(--mute);font-weight:400;white-space:nowrap}
+.trow.r1 .tt .ti.al{font-size:9px;font-weight:800;border:1px solid var(--line2);border-radius:4px;padding:0 3px;vertical-align:1px}
 .trow.r1 .donebtn,.trow.r1 .tpick{align-self:center}
 .trow.r1 .tg{flex:none;display:flex;align-self:baseline;align-items:baseline;gap:7px;margin-left:auto}
 .trow.r1 .wts{display:flex;align-items:baseline;gap:6px}
@@ -936,6 +936,20 @@ body.light .trow.r1 .wt.more,body.light .trow.r1 .wt.none{color:var(--mute)}
 body.light .trow.r1 .dg.late{color:#D7263D}
 body.light .trow.r1 .dg.today{color:#D9730D}
 body.light .pd.p3{background:#D7263D}body.light .pd.p2{background:#D9730D}body.light .pd.p1{background:#8A93B8}
+/* 3.5 přílohy úkolů a RSS */
+#dt-files{display:flex;flex-direction:column;gap:6px}
+#dt-files:empty{display:none}
+.att{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line2);border-radius:var(--rs);padding:0 4px 0 8px;min-height:38px}
+.att .ai{flex:none;min-width:30px;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--mute)}
+.att .an{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att .an.busy{opacity:.5}
+.att .as{flex:none;font-size:11px;color:var(--mute);white-space:nowrap}
+.fadd{margin-top:8px;cursor:pointer}
+#dt-fup:not(:empty){margin-top:6px}
+.rsstop{display:flex;flex-direction:column;gap:4px}
+.rssi{padding:5px 0;border-bottom:1px solid var(--line)}
+.rssi:last-child{border-bottom:0}
+@media (max-width:760px){.att .as{display:none}}
 
 @media (hover:hover){
 .btn:hover{border-color:var(--mute)}
@@ -965,6 +979,7 @@ body.light table.rz tbody tr:not(.gap):hover td.c-nm{background:#E3EAFB}
 .dd.multi .ddm button,.dd.multi .ddm button:hover{background:rgba(110,139,255,.18)}
 body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 .subx:hover{background:var(--line);color:var(--red)}
+.att .an:hover{text-decoration:underline}
 }
 
 </style>
@@ -973,7 +988,7 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '3.3';
+var APP_VERSION = '3.5';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -1182,6 +1197,15 @@ var Store = (function () {
   window.addEventListener('pageshow', function () { try { sessionStorage.removeItem('ab_tab_left'); } catch (e) { } if (mode === 'live') beat(); });
   document.addEventListener('visibilitychange', function () { if (mode === 'live' && !document.hidden) beat(); });
 
+  var filesOn = false;
+  // od 3.5: přílohy úkolů (R2 přes Worker) – binární požadavky s přihlášením
+  function freq(method, path, blob, type) {
+    var h = {}; if (token) h.Authorization = 'Bearer ' + token; if (type) h['Content-Type'] = type;
+    return fetch(api() + path, { method: method, headers: h, body: blob || undefined, cache: 'no-store' }).then(function (r) {
+      if (r.ok) return r;
+      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } var e = new Error((j && j.message) || ('Chyba serveru ' + r.status)); e.status = r.status; throw e; });
+    }, function () { var x = new Error('Bez připojení k serveru'); x.network = true; throw x; });
+  }
   function api() {
     var o = U.ls(K.api);
     return (o && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) ? o : BOARD_API_URL;
@@ -1446,6 +1470,14 @@ var Store = (function () {
     /* živý režim */
     status: function () { return req('GET', '/api/status'); },
     get serverVersion() { return serverVersion; },
+    get filesOn() { return mode === 'live' && filesOn; },
+    get rssOn() { return mode === 'live' && !!serverVersion && !verLt(serverVersion, '1.8'); },
+    fileUpload: function (tid, fid, blob, name) { return freq('PUT', '/api/files/' + tid + '/' + fid + '?name=' + encodeURIComponent(name), blob, blob.type || 'application/octet-stream').then(function (r) { return r.json(); }); },
+    fileGet: function (tid, fid) { return freq('GET', '/api/files/' + tid + '/' + fid).then(function (r) { return r.blob(); }); },
+    fileDel: function (tid, fid) { return freq('DELETE', '/api/files/' + tid + '/' + fid); },
+    filesDelTask: function (tid) { return filesOn ? freq('DELETE', '/api/files/' + tid).catch(function () { }) : Promise.resolve(); },
+    rss: function (renew) { return mode === 'live' ? req('POST', '/api/rss', { renew: !!renew, board: location.origin + location.pathname }) : Promise.reject(new Error('Jen v živém režimu')); },
+    rssUrl: function (tok) { return api() + '/rss/' + tok + '.xml'; },
     get serverOld() { return !!serverVersion && verLt(serverVersion, MIN_WORKER); },
     hasSession: function () { return !!U.ls(K.token); },
     // start z uložené relace (funguje i bez signálu)
@@ -1624,7 +1656,7 @@ var Store = (function () {
   // kontrola, že server (Worker) není starší, než aplikace potřebuje
   function checkServer() {
     return req('GET', '/api/status').then(function (st) {
-      serverVersion = st.version || '?';
+      serverVersion = st.version || '?'; filesOn = !!st.files; emit('server');
       Log.add('start', 'server ' + serverVersion + ', aplikace ' + APP_VERSION);
       if (verLt(serverVersion, MIN_WORKER)) { Log.add('start', 'server je starší než ' + MIN_WORKER + ' – nasaďte nový worker.js', true); emit('oldserver'); }
     }, function () { });
@@ -2135,9 +2167,10 @@ var Tasks = (function () {
     return '<div class="trow r1' + (done ? ' done' : '') + (selm && V.sel[t.id] ? ' picked' : '') + '" data-task="' + t.id + '">' +
       (selm ? '<input type="checkbox" class="tpick" data-pick="' + t.id + '"' + (V.sel[t.id] ? ' checked' : '') + ' aria-label="Vybrat">' : '') +
       '<span class="tt">' + U.esc(t.title) +
-      (t.repeat && !done ? ' <span class="ic" title="Opakuje se ' + Bulk.repLabel(t.repeat) + '">↻</span>' : '') +
-      (t.noteId && S.notes[t.noteId] ? ' <span class="ic" title="Připnutá poznámka">📎</span>' : '') +
-      (t.source === 'alan' ? ' <span class="ic al" title="Zadáno přes Alana">A</span>' : '') +
+      (t.repeat && !done ? ' <span class="ti" title="Opakuje se ' + Bulk.repLabel(t.repeat) + '">↻</span>' : '') +
+      (t.noteId && S.notes[t.noteId] ? ' <span class="ti" title="Připnutá poznámka">📎</span>' : '') +
+      ((t.files || []).length ? ' <span class="ti" title="Přílohy: ' + t.files.length + '">🗂' + (t.files.length > 1 ? t.files.length : '') + '</span>' : '') +
+      (t.source === 'alan' ? ' <span class="ti al" title="Zadáno přes Alana">A</span>' : '') +
       (t.status === 'cancelled' ? ' <span class="stag">Zrušeno</span>' : '') + '</span>' +
       '<span class="tg">' +
       (l.length ? '<span class="sg' + (sd === l.length ? ' ok' : '') + '" title="Podúkoly">' + sd + '/' + l.length + '</span>' : '') +
@@ -2259,7 +2292,7 @@ var Tasks = (function () {
       UI.confirm('Smazat úkoly', 'Smazat ' + ids.length + ' vybraných úkolů?' + (all > ids.length ? ' Dalších ' + (all - ids.length) + ' smazat nemůžete (nejsou přidělené výhradně vám).' : ''), 'Smazat', true).then(function (ok) {
         if (!ok) return;
         var copy = ids.map(function (id) { return U.clone(S.tasks[id]); });
-        Store.batch(ids.map(function (id) { return { op: 'del', col: 'tasks', id: id }; })); V.sel = {}; App.render(true);
+        Store.batch(ids.map(function (id) { return { op: 'del', col: 'tasks', id: id }; })); V.sel = {}; App.render(true); dropFilesLater(ids);
         UI.toast('Smazáno ' + copy.length + ' úkolů', 'Vrátit', function () { Store.batch(copy.map(function (c) { return { op: 'put', col: 'tasks', id: c.id, data: c }; })); });
       });
       return;
@@ -2399,6 +2432,76 @@ var Tasks = (function () {
     return '<span class="flag subb' + (d === l.length ? ' ok' : '') + '" title="Podúkoly">☑ ' + d + '/' + l.length + '</span>';
   }
 
+  /* ---------- přílohy (od 3.5): soubory v R2, u úkolu jen jejich seznam ---------- */
+  var FILE_MAX = 25 * 1024 * 1024;
+  function fSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB'; }
+  function fIcon(f) { var t = f.type || '', e = (f.name.split('.').pop() || '').toLowerCase(); return t.indexOf('image/') === 0 ? '🖼' : t === 'application/pdf' || e === 'pdf' ? 'PDF' : /^(xlsx?|csv|ods)$/.test(e) ? 'XLS' : /^(docx?|odt|rtf|txt|md)$/.test(e) ? 'DOC' : /^(pptx?|odp|key)$/.test(e) ? 'PPT' : 'SOU'; }
+  function filesHtml(t) {
+    if (!Store.filesOn) return '';
+    var l = t.files || [];
+    return '<label class="fl">Přílohy <span class="mute">' + (l.length || '') + '</span></label><div id="dt-files">' + l.map(function (f) {
+      return '<div class="att" data-fid="' + U.esc(f.id) + '"><span class="ai">' + fIcon(f) + '</span><button type="button" class="an" data-fopen="' + U.esc(f.id) + '" title="Otevřít">' + U.esc(f.name) + '</button><span class="as">' + fSize(f.size || 0) + ' · ' + U.esc(Q.member(f.by).name || '') + '</span>' +
+        (Store.canWrite() && (Store.isMgr() || f.by === (Store.me && Store.me.uid)) ? '<button type="button" class="subx" data-fdel="' + U.esc(f.id) + '" title="Smazat přílohu" aria-label="Smazat přílohu">×</button>' : '') + '</div>';
+    }).join('') + '</div><div id="dt-fup" class="mute small"></div>' +
+      '<label class="btn sm subadd fadd"><input type="file" id="dt-fin" multiple hidden>+ Soubor</label>';
+  }
+  // fotka se před nahráním zmenší (delší strana 2560 px, JPEG 0,85), pokud je větší než 1,5 MB
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || file.size < 1.5 * 1048576 || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bm) {
+      var k = Math.min(1, 2560 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+      return new Promise(function (res) { cv.toBlob(function (b) { res(b && b.size < file.size ? new File([b], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.85); });
+    }, function () { return file; });
+  }
+  function wireFiles(b, tid, redraw) {
+    var inp = b.querySelector('#dt-fin'), st = b.querySelector('#dt-fup');
+    if (inp) inp.onchange = function () {
+      var files = Array.prototype.slice.call(inp.files || []); inp.value = '';
+      if (!S.tasks[tid]) { UI.toast('Nejdřív úkol uložte, pak můžete přidat soubory'); return; }
+      var i = 0;
+      (function next() {
+        if (i >= files.length) { st.textContent = ''; redraw(); return; }
+        var f0 = files[i++]; st.textContent = 'Nahrávám ' + f0.name + (files.length > 1 ? ' (' + i + '/' + files.length + ')' : '');
+        shrink(f0).then(function (f) {
+          if (f.size > FILE_MAX) throw new Error(f0.name + ': soubor může mít nejvýš 25 MB');
+          var fid = U.uid();
+          return Store.fileUpload(tid, fid, f, f.name).then(function () {
+            var cur = (S.tasks[tid] && S.tasks[tid].files) || [];
+            return Store.patch('tasks', tid, { files: cur.concat([{ id: fid, name: f.name, size: f.size, type: f.type || '', by: Store.me.uid, at: Date.now() }]) });
+          });
+        }).then(next, function (e) { st.textContent = ''; UI.toast(e.message || 'Nahrání se nepovedlo'); redraw(); });
+      })();
+    };
+    var w = b.querySelector('#dt-files'); if (!w) return;
+    w.onclick = function (e) {
+      var o = e.target.closest('[data-fopen]'), d = e.target.closest('[data-fdel]');
+      if (o) {
+        var fid = o.getAttribute('data-fopen'), f = ((S.tasks[tid] || {}).files || []).filter(function (x) { return x.id === fid; })[0];
+        var win = null; try { win = window.open('', '_blank'); } catch (x) { }
+        o.classList.add('busy');
+        Store.fileGet(tid, fid).then(function (blob) {
+          o.classList.remove('busy');
+          var url = URL.createObjectURL(f && f.type ? new Blob([blob], { type: f.type }) : blob);
+          if (win) win.location.href = url;
+          else { var a = document.createElement('a'); a.href = url; a.download = f ? f.name : 'soubor'; document.body.appendChild(a); a.click(); a.remove(); }
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        }, function (er) { o.classList.remove('busy'); if (win) win.close(); UI.toast(er.message); });
+      }
+      if (d) {
+        var id2 = d.getAttribute('data-fdel'), f2 = ((S.tasks[tid] || {}).files || []).filter(function (x) { return x.id === id2; })[0];
+        UI.confirm('Smazat přílohu?', U.esc(f2 ? f2.name : '') + ' – soubor se smaže natrvalo.', 'Smazat', true).then(function (ok) {
+          if (!ok) return;
+          Store.fileDel(tid, id2).then(function () {
+            Store.patch('tasks', tid, { files: ((S.tasks[tid] || {}).files || []).filter(function (x) { return x.id !== id2; }) }); redraw();
+          }, function (er) { UI.toast(er.message); });
+        });
+      }
+    };
+  }
+  // smazaný úkol: přílohy se odstraní až po uplynutí možnosti „Vrátit“
+  function dropFilesLater(ids) { if (!Store.filesOn) return; setTimeout(function () { ids.forEach(function (id) { if (!S.tasks[id]) Store.filesDelTask(id); }); }, 15000); }
+
   /* ---------- detail úkolu ---------- */
   // detail úkolu (od 3.0): změny se dělají v konceptu a ukládají tlačítkem Uložit; zavření s neuloženými změnami se zeptá
   var EDIT_KEYS = ['title', 'desc', 'topic', 'assignees', 'priority', 'due', 'dueTime', 'status', 'repeat', 'eventId', 'noteId', 'subtasks'];
@@ -2481,6 +2584,7 @@ var Tasks = (function () {
           return '<span class="chip click' + ((t.assignees || []).indexOf(m.id) >= 0 ? ' on' : '') + '" data-as="' + m.id + '">' + U.esc(m.name) + '</span>';
         }).join('') + '</div>' +
         subsHtml(t.subtasks || []) +
+        (isNew ? '' : '<div id="dt-fwrap">' + filesHtml(t) + '</div>') +
         (t.noteId && S.notes[t.noteId] ? '<label class="fl">Připnutá poznámka</label><div class="tnote"><div class="md">' + Notes.md(Notes.text(S.notes[t.noteId])) + '</div><div class="tnote-b"><button class="btn sm" data-x="opennote">Otevřít poznámku</button>' + (ro ? '' : '<button class="btn ghost sm" data-x="unnote">Odepnout</button>') + '<span class="sp"></span><button class="btn xs tcopy" data-x="cpnote" title="Zkopírovat text poznámky">COPY</button></div></div>' : '') +
         '<label class="fl">Popis</label><textarea id="dt-desc" rows="4">' + U.esc(t.desc || '') + '</textarea>' +
         (!isNew ? '<div class="mute small" style="margin-top:12px">Vytvořil(a) ' + U.esc(Q.who(t.createdBy, t.createdVia || (t.source === 'alan' ? 'alan' : ''))) + ' ' + U.fmtTs(t.createdAt) + (t.updatedAt && t.updatedAt - (t.createdAt || 0) > 2000 ? ' · upravil(a) ' + U.esc(Q.who(t.updatedBy, t.updatedVia)) + ' ' + U.fmtTs(t.updatedAt) : '') + '</div><div id="dt-hist"></div>' : '') +
@@ -2508,6 +2612,7 @@ var Tasks = (function () {
         };
       });
       wireSubs(b);
+      if (!isNew) (function fw() { var fwb = b.querySelector('#dt-fwrap'); if (!fwb) return; wireFiles(fwb, t.id, function () { fwb.innerHTML = filesHtml(S.tasks[t.id] || t); fw(); }); })();
       b.querySelectorAll('[data-pv]').forEach(function (x) {
         x.onclick = function () { t.priority = +x.getAttribute('data-pv'); b.querySelectorAll('[data-pv]').forEach(function (y) { y.classList.toggle('on', y === x); }); b.querySelector('#dt-prl').textContent = prLabel(t.priority); };
       });
@@ -2534,7 +2639,7 @@ var Tasks = (function () {
       var del = b.querySelector('[data-x=del]');
       if (del) del.onclick = function () {
         var copy = U.clone(S.tasks[t.id] || t);
-        Store.del('tasks', t.id); UI.close(true);
+        Store.del('tasks', t.id); UI.close(true); dropFilesLater([t.id]);
         UI.toast('Úkol smazán', 'Vrátit', function () { Store.put('tasks', copy); });
       };
       var on = b.querySelector('[data-x=opennote]'); if (on) on.onclick = function () { var nid = t.noteId; if (dirty()) { if (!save(true)) return; } else UI.close(true); Notes.edit(nid); };
@@ -4826,6 +4931,7 @@ var Settings = (function () {
       '<div class="tplgrid">' + EV_KINDS.map(function (k) {
         return '<div><label class="fl">' + k.l + '</label><textarea class="note-ta tpl-ta" data-tpl="' + k.v + '" placeholder="např. Objednat medaile [Lucie] [vysoká] [-21]"' + (mgr ? '' : ' readonly') + '>' + U.esc(tt[k.v] || '') + '</textarea><div class="small tplchk" data-tplchk="' + k.v + '"></div></div>';
       }).join('') + '</div>' + (mgr ? '<div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn acc sm" data-act="tplsave">Uložit šablony</button></div>' : '') + '</div>';
+    if (mgr) html += rssCard();
     // svátky
     var off = S.settings.holidaysOff || [];
     html += '<div class="card"><h3>Státní svátky <span class="sp"></span><button class="btn xs" data-y="-1">‹</button><b>' + V.year + '</b><button class="btn xs" data-y="1">›</button></h3>' +
@@ -4942,7 +5048,41 @@ var Settings = (function () {
     for (var i = 0; i < a.length; i++) if (!(a[i] >= 0 && a[i] <= 20160 && Math.floor(a[i]) === a[i]) || (i && a[i] <= a[i - 1])) return null;
     return a;
   }
+  /* ---------- RSS „Nejvíc hoří“ (od 3.5): top 5 úkolů týmu; stejné skóre počítá Worker ---------- */
+  function heat(t, today, now) {
+    var pr = [0, 1, 2, 3][t.priority] || 2, u;
+    if (t.due) { var d = U.diffDays(t.due, today); u = d > 0 ? 60 + Math.min(d, 30) * 2 : d === 0 ? 50 : d === -1 ? 40 : d >= -3 ? 30 : d >= -7 ? 20 : d >= -14 ? 10 : 3; }
+    else u = Math.min(20, Math.floor((now - (t.createdAt || now)) / 6048e5) * 2);
+    return u + pr * 15;
+  }
+  function hottest(n) {
+    var today = U.today(), now = Date.now();
+    return U.vals(S.tasks).filter(function (t) { return !Q.closed(t); }).map(function (t) { return { t: t, s: heat(t, today, now) }; })
+      .sort(function (a, b) { return b.s - a.s || String(a.t.due || '9').localeCompare(String(b.t.due || '9')) || (a.t.createdAt || 0) - (b.t.createdAt || 0); }).slice(0, n || 5);
+  }
+  function rssCard() {
+    var top = hottest(5);
+    return '<div class="card span2" id="rssCard"><h3>RSS – nejvíc hoří</h3><div class="small mute" style="margin-bottom:10px">Kanál s pěti nejnaléhavějšími úkoly celého týmu pro čtečku RSS (Feedly, Reeder, Outlook, NetNewsWire). Pořadí: nejdřív úkoly po termínu (čím déle, tím výš), pak dnes, zítra, do 3, 7 a 14 dní; k tomu priorita (V +45, S +30, N +15). Úkoly bez termínu postupně stoupají podle stáří. Kanál se obnovuje průběžně, čtečky si ho stahují zhruba každých 30 minut.</div>' +
+      '<div class="rsstop">' + (top.length ? top.map(function (x, i) { return '<div class="rssi"><b>' + (i + 1) + '.</b> ' + U.esc(x.t.title) + ' <span class="mute small">· skóre ' + x.s + '</span></div>'; }).join('') : '<div class="mute small">Žádné aktivní úkoly.</div>') + '</div>' +
+      (Store.rssOn ? '<div id="rssLink" style="margin-top:12px"><button class="btn acc sm" data-act="rssshow">Zobrazit odkaz na kanál</button></div>'
+        : '<div class="small mute" style="margin-top:12px">' + (Store.mode === 'demo' ? 'V ukázce odkaz není.' : 'Odkaz na kanál vyžaduje server 1.8 nebo novější.') + '</div>') + '</div>';
+  }
+  function bindRss(root) {
+    var box = root.querySelector('#rssLink'); if (!box) return;
+    function show(renew) {
+      Store.rss(renew).then(function (r) {
+        var url = Store.rssUrl(r.token);
+        box.innerHTML = '<label class="fl">Odkaz pro čtečku RSS (kdo ho má, vidí top 5 úkolů – nesdílejte ho veřejně)</label><div class="row"><input id="rssUrl" class="grow" readonly value="' + U.esc(url) + '"><button class="btn sm" data-act="rsscp">Kopírovat</button><button class="btn sm danger" data-act="rssnew">Nový odkaz</button></div>';
+        box.querySelector('[data-act=rsscp]').onclick = function () { App.copy(url); };
+        box.querySelector('[data-act=rssnew]').onclick = function () {
+          UI.confirm('Nový odkaz', 'Dosavadní odkaz přestane fungovat a ve čtečkách bude potřeba vložit nový.', 'Vytvořit nový', true).then(function (ok) { if (ok) show(true); });
+        };
+      }, function (e) { UI.toast(e.message); });
+    }
+    var b = box.querySelector('[data-act=rssshow]'); if (b) b.onclick = function () { show(false); };
+  }
   function bindExtra(root) {
+    bindRss(root);
     var bp = root.querySelector('[data-act=bpcp]'); if (bp) bp.onclick = function () { App.copy(Bulk.prompt()); };
     function chk(ta) {
       var k = ta.getAttribute('data-tpl'), rows = Bulk.parse(ta.value, {}, { template: true }), bad = rows.filter(function (r) { return r.errs.length; });
@@ -5103,7 +5243,7 @@ var Settings = (function () {
         function (e) { err.textContent = e.network ? 'Bez připojení k serveru.' : (e.message || String(e)); });
     };
   }
-  return { render: render, changePw: changePw };
+  return { render: render, changePw: changePw, hottest: hottest, heat: heat };
 })();
 
 /* Artimo Board – hlavní řízení */
@@ -5117,7 +5257,9 @@ var App = (function () {
   ];
   var started = false, pendingRender = false;
   function routes() { return ROUTES.filter(function (r) { return r.id !== 'nastaveni' || (Store.me && Store.isMgr()); }); }
-  function route() { var h = location.hash.replace('#', ''); if (h === 'kurzy') { Plan.V.mode = 'kurzy'; h = 'kalendar'; try { history.replaceState(null, '', location.pathname + location.search + '#kalendar'); } catch (e) { } } return routes().filter(function (r) { return r.id === h; })[0] || ROUTES[0]; }
+  // odkaz na úkol (od 3.5, např. z RSS): #ukol=<id> otevře Úkoly a detail
+  var openId = null;
+  function route() { var h = location.hash.replace('#', ''); var um = /^ukol=([A-Za-z0-9_-]{1,64})$/.exec(h); if (um) { openId = um[1]; h = 'ukoly'; try { history.replaceState(null, '', location.pathname + location.search + '#ukoly'); } catch (e) { } } if (h === 'kurzy') { Plan.V.mode = 'kurzy'; h = 'kalendar'; try { history.replaceState(null, '', location.pathname + location.search + '#kalendar'); } catch (e) { } } return routes().filter(function (r) { return r.id === h; })[0] || ROUTES[0]; }
   function logo() { return window.BOARD_LOGO ? '<img src="' + BOARD_LOGO + '" alt="Artimo">' : '<span class="wm">ARTIMO</span>'; }
   var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   function pw(id, ph, ac) { return '<div class="pwrap"><input id="' + id + '" type="password" placeholder="' + ph + '" autocomplete="' + ac + '" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" data-eye="' + id + '" title="Zobrazit heslo" aria-label="Zobrazit heslo">' + EYE + '</button></div>'; }
@@ -5187,6 +5329,7 @@ var App = (function () {
     var main = document.getElementById('main'), y = window.scrollY;
     UI.keepFocus(function () { main.onclick = null; route().view(main); });
     if (!force) window.scrollTo(0, y);
+    if (openId && S.tasks[openId] && !UI.isOpen()) { var oid = openId; openId = null; setTimeout(function () { Tasks.openTask(oid); }, 0); }
   }
   var soon = U.debounce(function () { render(); }, 40);
   document.addEventListener('focusout', function () { setTimeout(function () { if (pendingRender && !busy()) render(); }, 60); });

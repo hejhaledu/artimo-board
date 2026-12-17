@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.7 · sestaveno 09. 12. 2026 10:57 · created by Martin Hejhal
+// ArtimoBoard API v1.8 · sestaveno 17. 12. 2026 14:01 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.7';
+const VERSION = '1.8';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -75,7 +75,7 @@ function cors(req, env) {
   if (origin && allowed.includes(origin)) {
     h['Access-Control-Allow-Origin'] = origin;
     h['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
-    h['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, OPTIONS';
+    h['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, PUT, DELETE, OPTIONS';
     h['Access-Control-Max-Age'] = '86400';
   }
   return h;
@@ -102,10 +102,11 @@ async function route(req, env, ctx, c) {
   if (p === '/' || p === '/api') return json({ app: 'Artimo Board API', version: VERSION }, 200, c);
   await ensureSchema(env);
   if (p.startsWith('/api/alan')) return alan(req, env, ctx, url);
+  const x = await ext(req, env, c, p, m, url); if (x) return x;
 
   if (p === '/api/status' && m === 'GET') {
     const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM staff').first();
-    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN }, 200, c);
+    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN, files: !!env.FILES }, 200, c);
   }
   if (p === '/api/setup' && m === 'POST') return setup(req, env, c);
   if (p === '/api/login' && m === 'POST') return login(req, env, c);
@@ -751,3 +752,92 @@ async function alan(req, env, ctx, url) {
   return json({ error: 'forbidden', message: 'zakázáno' }, 403);
 }
 function addDay(d) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
+
+/* ---------------- 1.8: přílohy úkolů (R2) a RSS „Nejvíc hoří“ ---------------- */
+const FILE_MAX = 25 * 1024 * 1024, RSS_N = 5, FID = /^[A-Za-z0-9_-]{1,64}$/;
+async function ext(req, env, c, p, m, url) {
+  if (p.startsWith('/rss/') && m === 'GET') return rssFeed(env, p.slice(5).replace(/\.xml$/, ''));
+  if (p !== '/api/rss' && !p.startsWith('/api/files/')) return null;
+  const me = await session(req, env);
+  if (p === '/api/rss') {
+    if (!isMgr(me)) fail(403, 'forbidden', 'Jen pro správce');
+    let t = await kvGet(env, 'rss_token');
+    if (m === 'POST') {
+      const b = await body(req);
+      if (!t || b.renew) { t = hex(crypto.getRandomValues(new Uint8Array(16))); await kvSet(env, 'rss_token', t); }
+      if (/^https:\/\/[^\s"<>]{4,200}$/.test(b.board || '')) await kvSet(env, 'rss_board', b.board);
+    }
+    return json({ token: t || null }, 200, c);
+  }
+  if (!env.FILES) fail(503, 'no_storage', 'Úložiště souborů není zapnuté');
+  const [tid, fid] = p.slice(11).split('/');
+  if (!FID.test(tid || '') || (fid !== undefined && !FID.test(fid))) fail(404, 'not_found', 'Nenalezeno');
+  const row = await env.DB.prepare("SELECT data FROM docs WHERE col = 'tasks' AND id = ? AND deleted = 0").bind(tid).first();
+  if (!row && !(m === 'DELETE' && !fid)) fail(404, 'not_found', 'Úkol neexistuje');
+  const key = 't/' + tid + '/' + fid;
+  if (m === 'GET' && fid) {
+    const o = await env.FILES.get(key);
+    if (!o) fail(404, 'not_found', 'Soubor nenalezen');
+    const h = new Headers(c); o.writeHttpMetadata(h);
+    h.set('Cache-Control', 'private, max-age=3600'); h.set('Access-Control-Expose-Headers', 'Content-Type, Content-Disposition');
+    return new Response(o.body, { headers: h });
+  }
+  if (me.access === 'guest') fail(403, 'read_only', 'Návštěvník může Board jen prohlížet');
+  if (m === 'PUT' && fid) {
+    const len = Number(req.headers.get('Content-Length') || 0);
+    if (!len || len > FILE_MAX) fail(413, 'too_big', 'Soubor může mít nejvýš 25 MB');
+    const name = String(url.searchParams.get('name') || 'soubor').replace(/[\r\n"\\]/g, '').slice(0, 200);
+    await env.FILES.put(key, req.body, { httpMetadata: { contentType: req.headers.get('Content-Type') || 'application/octet-stream', contentDisposition: "inline; filename*=UTF-8''" + encodeURIComponent(name) }, customMetadata: { by: me.id } });
+    return json({ ok: true, size: len }, 200, c);
+  }
+  if (m === 'DELETE' && fid) {
+    if (me.access === 'member') { const o = await env.FILES.head(key); if (o && o.customMetadata && o.customMetadata.by !== me.id) fail(403, 'no_delete', 'Smazat můžete jen vlastní přílohu'); }
+    await env.FILES.delete(key);
+    return json({ ok: true }, 200, c);
+  }
+  if (m === 'DELETE' && !fid) {
+    if (me.access === 'member' && row) { const a = JSON.parse(row.data).assignees || []; if (!(a.length === 1 && a[0] === me.id)) fail(403, 'no_delete', 'Smazat můžete jen úkol přidělený výhradně vám'); }
+    const l = await env.FILES.list({ prefix: 't/' + tid + '/' });
+    if (l.objects.length) await env.FILES.delete(l.objects.map(o => o.key));
+    return json({ ok: true, n: l.objects.length }, 200, c);
+  }
+  fail(405, 'method', 'Nepodporovaná metoda');
+}
+// skóre „hoří“: termín (po termínu nejvíc) + priorita; bez termínu podle stáří úkolu
+function heat(t, today, now) {
+  const pr = [0, 1, 2, 3][t.priority] || 2;
+  let u;
+  if (t.due) {
+    const d = Math.round((Date.parse(today) - Date.parse(t.due)) / 864e5);
+    u = d > 0 ? 60 + Math.min(d, 30) * 2 : d === 0 ? 50 : d === -1 ? 40 : d >= -3 ? 30 : d >= -7 ? 20 : d >= -14 ? 10 : 3;
+  } else u = Math.min(20, Math.floor((now - (t.createdAt || now)) / 6048e5) * 2);
+  return u + pr * 15;
+}
+const xe = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+async function rssFeed(env, tok) {
+  const t = await kvGet(env, 'rss_token');
+  if (!t || !safeEq(tok, t)) return new Response('Not found', { status: 404 });
+  const board = (await kvGet(env, 'rss_board')) || 'https://hejhaledu.github.io/artimo-board/';
+  const now = Date.now(), today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date(now));
+  const names = {};
+  (await env.DB.prepare('SELECT id, name FROM staff').all()).results.forEach(s => { names[s.id] = s.name; });
+  const all = (await env.DB.prepare("SELECT id, data, updated_at FROM docs WHERE col = 'tasks' AND deleted = 0").all()).results
+    .map(r => ({ id: r.id, u: r.updated_at, d: JSON.parse(r.data) })).filter(x => x.d.status !== 'done' && x.d.status !== 'cancelled');
+  all.forEach(x => { x.s = heat(x.d, today, now); });
+  all.sort((a, b) => b.s - a.s || String(a.d.due || '9').localeCompare(String(b.d.due || '9')) || (a.d.createdAt || 0) - (b.d.createdAt || 0));
+  const late = all.filter(x => x.d.due && x.d.due < today).length;
+  const fd = s => { const [y, mo, d] = s.split('-'); return +d + '. ' + +mo + '. ' + y; };
+  const items = all.slice(0, RSS_N).map(x => {
+    const d = x.d, dd = d.due ? Math.round((Date.parse(today) - Date.parse(d.due)) / 864e5) : null;
+    const tag = dd == null ? '' : dd > 0 ? '+' + dd + ' d · ' : dd === 0 ? 'Dnes · ' : dd === -1 ? 'Zítra · ' : '';
+    const sub = d.subtasks || [];
+    const desc = ['Priorita: ' + (['', 'nízká', 'střední', 'vysoká'][d.priority] || 'střední'),
+      d.due ? 'Termín: ' + fd(d.due) + (d.dueTime ? ' ' + d.dueTime : '') + (dd > 0 ? ' (' + dd + ' ' + (dd === 1 ? 'den' : dd < 5 ? 'dny' : 'dní') + ' po termínu)' : '') : 'Bez termínu',
+      'Kdo: ' + ((d.assignees || []).map(a => names[a] || '?').join(', ') || 'nepřiděleno'),
+      d.topic ? 'Téma: ' + d.topic : '', sub.length ? 'Podúkoly: ' + sub.filter(s => s.d).length + '/' + sub.length : ''].filter(Boolean).join(' · ');
+    return '<item><title>' + xe(tag + d.title) + '</title><link>' + xe(board + '#ukol=' + x.id) + '</link><guid isPermaLink="false">artimo-board-' + xe(x.id) + '</guid><pubDate>' + new Date(x.u).toUTCString() + '</pubDate><description>' + xe(desc) + '</description></item>';
+  });
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Artimo Board – nejvíc hoří</title><link>' + xe(board) + '</link>' +
+    '<description>' + xe('Top ' + RSS_N + ' úkolů týmu podle termínu a priority · aktivních ' + all.length + ', po termínu ' + late) + '</description><language>cs</language><ttl>30</ttl><lastBuildDate>' + new Date(now).toUTCString() + '</lastBuildDate>' + items.join('') + '</channel></rss>';
+  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+}
