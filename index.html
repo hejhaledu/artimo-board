@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v3.5 · sestaveno 17. 12. 2026 14:17 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.0 · sestaveno 17. 12. 2026 14:54 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -950,6 +950,28 @@ body.light .pd.p3{background:#D7263D}body.light .pd.p2{background:#D9730D}body.l
 .rssi{padding:5px 0;border-bottom:1px solid var(--line)}
 .rssi:last-child{border-bottom:0}
 @media (max-width:760px){.att .as{display:none}}
+/* 4.0 druhy úkolů (Vnější, Myšlenky), celá obrazovka */
+.kq{display:flex;gap:6px;flex-wrap:wrap}
+.kq button{height:var(--ch);padding:0 12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--field);color:var(--mute);font:inherit;font-weight:600;cursor:pointer}
+.kq button.on{color:#fff;border-color:transparent}
+.kq button[data-kq=ext].on,.kq button[data-kv=ext].on{background:#2B7BD8}
+.kq button[data-kq=idea].on,.kq button[data-kv=idea].on{background:#7B5BE0}
+.cgrid .kq button{height:40px;padding:0 10px}
+.kq.big button{height:34px}
+.kg{font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1;white-space:nowrap}
+.kg.k-ext{color:var(--blue)}
+.kg.k-idea{color:var(--violet)}
+.kmeta .kg{align-self:center}
+.trow.r1 .pd.p0{display:none}
+.kcard.p0{border-left-color:var(--line2)}
+.kcol[data-col^="k:ext"] h4 span:first-child{color:var(--blue)}
+.kcol[data-col^="k:idea"] h4 span:first-child{color:var(--violet)}
+#gfull b{font-size:13px;font-weight:800;line-height:1;color:var(--text)}
+#gfull.on{border-color:var(--acc)}
+body.light .kq button[data-kq=ext].on,body.light .kq button[data-kv=ext].on{background:#1C7ED6}
+body.light .kq button[data-kq=idea].on,body.light .kq button[data-kv=idea].on{background:#6741D9}
+body.light #gfull b{color:#0E1736}
+@media (min-width:761px){.cgrid{grid-template-columns:repeat(5,minmax(0,1fr)) auto}}
 
 @media (hover:hover){
 .btn:hover{border-color:var(--mute)}
@@ -988,7 +1010,7 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '3.5';
+var APP_VERSION = '4.0';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -1159,7 +1181,7 @@ var JOB_ROLES = [{ v: 'vedeni', l: 'Vedení' }, { v: 'manazer', l: 'Manažer' },
 var Store = (function () {
   var mode = null, me = null, listeners = [], offline = false, failing = false, lastSync = 0, since = 0;
   var queue = [], flushing = false, pollTimer = null, token = null, retryTimer = null, fails = 0, storageWarned = false, serverVersion = null;
-  var MIN_WORKER = '1.6';
+  var MIN_WORKER = '1.9';
   var K = { token: 'ab_token', me: 'ab_me', cache: 'ab_cache_v1', queue: 'ab_queue_v1', demo: 'ab_demo_v1', api: 'ab_api' };
   // od 2.9: každá karta prohlížeče má vlastní frontu (jinak by si dvě karty offline navzájem přepsaly neodeslané změny);
   // fronty zavřených karet (bez „tepu“ déle než 150 s, nebo hned po zavření) převezme další spuštěná karta
@@ -1947,6 +1969,10 @@ var Tasks = (function () {
     filter: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
   };
   function stLabel(v) { for (var i = 0; i < ST.length; i++) if (ST[i].v === v) return ST[i].l; return v; }
+  // od 4.0: zvláštní druhy úkolů mimo priority – Vnější a Myšlenky (úkol s prioritou je i ve sloupci priority)
+  var KINDS = [{ k: 'ext', l: 'Vnější', s: 'VNĚ', col: 'Vnější' }, { k: 'idea', l: 'Myšlenka', s: 'MYŠ', col: 'Myšlenky' }];
+  function kindTags(t) { return KINDS.filter(function (x) { return t[x.k]; }).map(function (x) { return '<span class="kg k-' + x.k + '" title="' + x.l + '">' + x.s + '</span>'; }).join(''); }
+  function hasKind(t) { return !!(t.ext || t.idea); }
   function prLabel(v) { for (var i = 0; i < PR.length; i++) if (PR[i].v === v) return PR[i].l; return ''; }
 
   /* ---------- rychlé zadání ---------- */
@@ -2057,7 +2083,10 @@ var Tasks = (function () {
     list.forEach(function (t) {
       if (V.group === 'none') add('all', '', 0, t);
       else if (V.group === 'due') { var b = dueBucket(t); add('d' + b[0], b[1], b[0], t); }
-      else if (V.group === 'priority') add('p' + t.priority, prLabel(t.priority) + ' priorita', 4 - t.priority, t);
+      else if (V.group === 'priority') {
+        if (t.priority) add('p' + t.priority, prLabel(t.priority) + ' priorita', 4 - t.priority, t);
+        KINDS.forEach(function (x, i) { if (t[x.k]) add('k' + x.k, x.col, 5 + i, t); });
+      }
       else if (V.group === 'status') add(t.status, stLabel(t.status), ['new', 'wip', 'done', 'cancelled'].indexOf(t.status), t);
       else if (V.group === 'project') add('j' + (t.project || ''), t.project || 'Bez projektu', t.project ? U.norm(t.project) : 'zzz', t);
       else if (V.group === 'topic') add('t' + (t.topic || ''), t.topic || 'Bez tématu', t.topic ? U.norm(t.topic) : 'zzz', t);
@@ -2072,7 +2101,7 @@ var Tasks = (function () {
   }
 
   /* ---------- zadání úkolu (Přehled i Úkoly) ---------- */
-  var C = { text: '', who: [], due: '', prio: '2', topic: '', noteId: '' }; // who: víc lidí (od 3.0)
+  var C = { text: '', who: [], due: '', prio: '2', topic: '', noteId: '', ext: false, idea: false }; // who: víc lidí (od 3.0)
   function composerHtml() {
     var n = C.noteId && S.notes[C.noteId];
     if (C.noteId && !n) C.noteId = '';
@@ -2084,10 +2113,11 @@ var Tasks = (function () {
       '<div><label>Kdo</label>' + UI.ddMulti('cwho', Q.members().map(function (m) { return { v: m.id, l: m.name }; }), C.who, 'Nikdo') + '</div>' +
       '<div><label for="cdue">Termín</label><input type="date" id="cdue" value="' + C.due + '"></div>' +
       '<div><label>Priorita</label><div class="pq" id="cprio">' + [[1, 'N', 'Nízká'], [2, 'S', 'Střední'], [3, 'V', 'Vysoká']].map(function (x) { return '<button type="button" class="q' + x[0] + (String(x[0]) === C.prio ? ' on' : '') + '" data-pq="' + x[0] + '" title="' + x[2] + ' priorita" aria-label="' + x[2] + ' priorita">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div><label>Druh</label><div class="kq" id="ckind">' + KINDS.map(function (x) { return '<button type="button" data-kq="' + x.k + '"' + (C[x.k] ? ' class="on"' : '') + ' title="' + x.l + ' – úkol bude ve zvláštním sloupci">' + x.l + '</button>'; }).join('') + '</div></div>' +
       '<div><label>Téma</label>' + UI.dd('ctopic', Q.topics().map(function (x) { return { v: x, l: x }; }), C.topic, '—') + '</div>' +
       '<div class="cbtn"><button class="btn acc" data-cx="add">' + (bulk ? 'Přidat vše' : 'Přidat') + '</button></div></div></div>';
   }
-  function resetC() { C.text = ''; C.noteId = ''; C.due = ''; C.prio = '2'; C.who = []; C.topic = ''; }
+  function resetC() { C.text = ''; C.noteId = ''; C.due = ''; C.prio = '2'; C.who = []; C.topic = ''; C.ext = false; C.idea = false; }
   function addFromComposer(root) {
     if (Bulk.isBulk(C.text)) {
       var rows = Bulk.parse(C.text, C), bad = rows.filter(function (r) { return r.errs.length; });
@@ -2099,8 +2129,10 @@ var Tasks = (function () {
     var p = parseQuick(C.text);
     if (!p.title) { UI.toast('Napište, co je potřeba udělat'); var q = root.querySelector('#cq'); if (q) q.focus(); return null; }
     var as = C.who.slice(); p.assignees.forEach(function (a) { if (as.indexOf(a) < 0) as.push(a); });
-    var t = { title: p.title, desc: '', topic: C.topic || p.topic, assignees: as, priority: p.priority !== 2 ? p.priority : +(C.prio || 2),
+    var t = { title: p.title, desc: '', topic: C.topic || p.topic, assignees: as, priority: p.priority !== 2 ? p.priority : +(C.prio || 0),
       due: C.due || p.due, status: 'new' };
+    if (C.ext) t.ext = true; if (C.idea) t.idea = true;
+    if (!t.priority && !hasKind(t)) t.priority = 2;
     if (C.noteId && S.notes[C.noteId]) t.noteId = C.noteId;
     Store.put('tasks', t);
     if (p.unknown.length) UI.toast('Nepoznala jsem ' + p.unknown.join(', ') + ' – úkol je ' + (t.assignees.length ? 'přiřazen jen známým lidem' : 'bez přiřazení'));
@@ -2126,7 +2158,10 @@ var Tasks = (function () {
     prev();
     UI.bindDd(root.querySelector('.composer'), function (id, v) { C[id === 'cwho' ? 'who' : 'topic'] = v; prev(); });
     grow();
-    root.querySelectorAll('[data-pq]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); C.prio = b.getAttribute('data-pq'); root.querySelectorAll('[data-pq]').forEach(function (x) { x.classList.toggle('on', x === b); }); prev(); }; });
+    function drawPq() { root.querySelectorAll('[data-pq]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-pq') === C.prio); }); }
+    // klepnutí na vybranou prioritu ji zruší – jen u Vnějších a Myšlenek (od 4.0)
+    root.querySelectorAll('[data-pq]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var v = b.getAttribute('data-pq'); if (v === C.prio) { if (C.ext || C.idea) C.prio = '0'; else UI.toast('Bez priority může být jen Vnější úkol nebo Myšlenka'); } else C.prio = v; drawPq(); prev(); }; });
+    root.querySelectorAll('[data-kq]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var k = b.getAttribute('data-kq'); C[k] = !C[k]; b.classList.toggle('on', C[k]); if (!C.ext && !C.idea && C.prio === '0') { C.prio = '2'; drawPq(); } }; });
     [['cdue', 'due']].forEach(function (x) {
       var el = root.querySelector('#' + x[0]); el.addEventListener('change', function () { C[x[1]] = el.value; prev(); });
       el.addEventListener('input', function () { C[x[1]] = el.value; });
@@ -2175,8 +2210,9 @@ var Tasks = (function () {
       '<span class="tg">' +
       (l.length ? '<span class="sg' + (sd === l.length ? ' ok' : '') + '" title="Podúkoly">' + sd + '/' + l.length + '</span>' : '') +
       (V.done && t.doneAt ? '<span class="dg">' + U.fmtRel(U.ymd(new Date(t.doneAt))) + '</span>' : dueTag(t)) +
+      kindTags(t) +
       '<span class="wts">' + (as.length ? as.slice(0, 2).map(whoTag).join('') + (as.length > 2 ? '<span class="wt more" title="' + U.esc(as.slice(2).map(function (a) { return Q.member(a).name; }).join(', ')) + '">+' + (as.length - 2) + '</span>' : '') : '<span class="wt none" title="Nepřiděleno">–</span>') + '</span>' +
-      '<i class="pd p' + (t.priority || 2) + '" title="' + prLabel(t.priority || 2) + ' priorita"></i>' +
+      (t.priority ? '<i class="pd p' + t.priority + '" title="' + prLabel(t.priority) + ' priorita"></i>' : '<i class="pd p0" title="Bez priority"></i>') +
       '</span>' +
       '<button class="donebtn' + (done ? ' on' : '') + '" data-done="' + t.id + '" title="' + (done ? 'Vrátit do aktivních' : 'Hotovo') + '" aria-label="' + (done ? 'Vrátit do aktivních' : 'Označit jako hotové') + '"><i>' + IC.check + '</i></button>' +
       '</div>';
@@ -2198,7 +2234,10 @@ var Tasks = (function () {
   function kanbanCols(list) {
     var g = V.group === 'none' ? 'priority' : V.group, cols = [];
     function col(key, label, items) { cols.push({ key: key, label: label, items: items.sort(sorter) }); }
-    if (g === 'priority') [3, 2, 1].forEach(function (p) { col('p:' + p, prLabel(p) + ' priorita', list.filter(function (t) { return t.priority === p; })); });
+    if (g === 'priority') {
+      [3, 2, 1].forEach(function (p) { col('p:' + p, prLabel(p) + ' priorita', list.filter(function (t) { return t.priority === p; })); });
+      KINDS.forEach(function (x) { col('k:' + x.k, x.col, list.filter(function (t) { return !!t[x.k]; })); });
+    }
     else if (g === 'topic') Q.topics().concat(['']).forEach(function (x) { var it = list.filter(function (t) { return (t.topic || '') === x; }); if (x || it.length) col('t:' + x, x || 'Bez tématu', it); });
     else if (g === 'person') Q.members().map(function (m) { return m.id; }).concat(['']).forEach(function (x) { col('a:' + x, x ? Q.member(x).name : 'Nepřiděleno', list.filter(function (t) { return x ? (t.assignees || []).indexOf(x) >= 0 : !(t.assignees || []).length; })); });
     else groups(list).forEach(function (gr, i) { col('x:' + i, gr.label, gr.items); });
@@ -2206,13 +2245,13 @@ var Tasks = (function () {
   }
   function kanbanHtml(list) {
     var cols = kanbanCols(list);
-    return '<div class="kanban" style="grid-template-columns:repeat(' + cols.length + ',minmax(250px,1fr))">' + cols.map(function (c) {
+    return '<div class="kanban" style="grid-template-columns:repeat(' + cols.length + ',minmax(' + (cols.length > 4 ? 200 : 250) + 'px,1fr))">' + cols.map(function (c) {
       return '<div class="kcol" data-col="' + U.esc(c.key) + '"><h4><span>' + U.esc(c.label) + '</span><span>' + c.items.length + '</span></h4>' +
         c.items.map(function (t) {
           var as = t.assignees || [];
-          return '<div class="kcard p' + t.priority + '" draggable="' + (Store.canWrite() ? 'true' : 'false') + '" data-task="' + t.id + '"><div class="kt"><span class="tt">' + U.esc(t.title) + '</span>' +
+          return '<div class="kcard p' + (t.priority || 0) + '" draggable="' + (Store.canWrite() ? 'true' : 'false') + '" data-task="' + t.id + '"><div class="kt"><span class="tt">' + U.esc(t.title) + '</span>' +
             '<button class="donebtn" data-done="' + t.id + '" title="Hotovo" aria-label="Označit jako hotové"><i>' + IC.check + '</i></button></div>' +
-            '<div class="kmeta">' + dueHtml(t) + (t.topic ? '<span class="topic">' + U.esc(t.topic) + '</span>' : '') + subBadge(t) + '<span class="sp"></span>' + prioIc(t.priority) +
+            '<div class="kmeta">' + dueHtml(t) + (t.topic ? '<span class="topic">' + U.esc(t.topic) + '</span>' : '') + subBadge(t) + kindTags(t) + '<span class="sp"></span>' + (t.priority ? prioIc(t.priority) : '') +
             '<span class="avs">' + (as.length ? as.map(Q.av).join('') : '<span class="av none" title="Nepřiděleno">–</span>') + '</span></div></div>';
         }).join('') + '</div>';
     }).join('') + '</div>';
@@ -2221,6 +2260,7 @@ var Tasks = (function () {
     var t = S.tasks[id]; if (!t) return;
     var k = key.slice(0, 2), v = key.slice(2);
     if (k === 'p:' && t.priority !== +v) Store.patch('tasks', id, { priority: +v });
+    else if (k === 'k:' && !t[v]) { var o = {}; o[v] = true; Store.patch('tasks', id, o); }
     else if (k === 't:' && (t.topic || '') !== v) Store.patch('tasks', id, { topic: v });
     else if (k === 'a:') Store.patch('tasks', id, { assignees: v ? [v] : [] });
   }
@@ -2504,7 +2544,7 @@ var Tasks = (function () {
 
   /* ---------- detail úkolu ---------- */
   // detail úkolu (od 3.0): změny se dělají v konceptu a ukládají tlačítkem Uložit; zavření s neuloženými změnami se zeptá
-  var EDIT_KEYS = ['title', 'desc', 'topic', 'assignees', 'priority', 'due', 'dueTime', 'status', 'repeat', 'eventId', 'noteId', 'subtasks'];
+  var EDIT_KEYS = ['title', 'desc', 'topic', 'assignees', 'priority', 'due', 'dueTime', 'status', 'repeat', 'eventId', 'noteId', 'subtasks', 'ext', 'idea'];
   function openTask(id, preset) {
     var isNew = !id, ro = !Store.canWrite();
     if (!isNew && !S.tasks[id]) return;
@@ -2575,7 +2615,8 @@ var Tasks = (function () {
         '<div class="row"><span class="mute small">' + (isNew ? 'Nový úkol' : 'Úkol') + '</span><span class="sp"></span><button class="btn ghost sm" data-x="close">Zavřít</button></div>' +
         '<input class="big-in" id="dt-title" placeholder="Název úkolu" value="' + U.esc(t.title) + '"' + (isNew ? ' autofocus' : '') + '>' +
         '<label class="fl">Stav</label><div class="seg" data-seg="status">' + [{ v: 'new', l: 'Aktivní' }, { v: 'done', l: 'Hotovo' }].map(function (x) { return '<button data-v="' + x.v + '"' + (x.v === cur ? ' class="on"' : '') + '>' + x.l + '</button>'; }).join('') + '</div>' +
-        '<label class="fl">Priorita</label><div class="pq big" id="dt-prio">' + [[1, 'N', 'Nízká'], [2, 'S', 'Střední'], [3, 'V', 'Vysoká']].map(function (x) { return '<button type="button" class="q' + x[0] + (t.priority === x[0] ? ' on' : '') + '" data-pv="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>'; }).join('') + '<span class="mute small" id="dt-prl">' + prLabel(t.priority) + '</span></div>' +
+        '<label class="fl">Priorita</label><div class="pq big" id="dt-prio">' + [[1, 'N', 'Nízká'], [2, 'S', 'Střední'], [3, 'V', 'Vysoká']].map(function (x) { return '<button type="button" class="q' + x[0] + (t.priority === x[0] ? ' on' : '') + '" data-pv="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>'; }).join('') + '<span class="mute small" id="dt-prl">' + (t.priority ? prLabel(t.priority) : 'Bez priority') + '</span></div>' +
+        '<label class="fl">Druh <span class="mute">– mimo priority, ve vlastním sloupci</span></label><div class="kq big" id="dt-kind">' + KINDS.map(function (x) { return '<button type="button" data-kv="' + x.k + '"' + (t[x.k] ? ' class="on"' : '') + '>' + x.l + '</button>'; }).join('') + '</div>' +
         '<div class="fgrid"><div><label class="fl">Termín</label><div class="row nw"><input type="date" id="dt-due" value="' + (t.due || '') + '"><input type="time" id="dt-time" value="' + (t.dueTime || '') + '"' + (t.due ? '' : ' disabled') + ' title="Čas (nepovinný)"></div></div>' +
         '<div><label class="fl">Téma</label><select id="dt-topic" class="full">' + UI.opts(Q.topics(), t.topic, '—') + '</select></div></div>' +
         '<div class="fgrid">' + (!closed ? '<div><label class="fl">Opakovat</label><select id="dt-rep" class="full">' + UI.opts(Bulk.REP.map(function (r) { return { v: r[0], l: r[1] }; }), t.repeat || '', 'neopakovat') + '</select></div>' : '') +
@@ -2599,7 +2640,7 @@ var Tasks = (function () {
       b.querySelector('[data-x=close]').onclick = function () { UI.close(); };
       b.querySelector('[data-x=close2]').onclick = function () { UI.close(); };
       var sv = b.querySelector('[data-x=save]'); if (sv) sv.onclick = function () { save(true); };
-      if (ro) { b.querySelectorAll('[data-seg=status] button, [data-pv], [data-as], [data-x=unnote]').forEach(function (x) { x.style.pointerEvents = 'none'; }); }
+      if (ro) { b.querySelectorAll('[data-seg=status] button, [data-pv], [data-kv], [data-as], [data-x=unnote]').forEach(function (x) { x.style.pointerEvents = 'none'; }); }
       var ti = b.querySelector('#dt-title');
       ti.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(true); } };
       b.querySelectorAll('[data-seg=status] button').forEach(function (x) {
@@ -2614,7 +2655,17 @@ var Tasks = (function () {
       wireSubs(b);
       if (!isNew) (function fw() { var fwb = b.querySelector('#dt-fwrap'); if (!fwb) return; wireFiles(fwb, t.id, function () { fwb.innerHTML = filesHtml(S.tasks[t.id] || t); fw(); }); })();
       b.querySelectorAll('[data-pv]').forEach(function (x) {
-        x.onclick = function () { t.priority = +x.getAttribute('data-pv'); b.querySelectorAll('[data-pv]').forEach(function (y) { y.classList.toggle('on', y === x); }); b.querySelector('#dt-prl').textContent = prLabel(t.priority); };
+        x.onclick = function () {
+          var v = +x.getAttribute('data-pv');
+          if (v === t.priority) { if (!hasKind(t)) { UI.toast('Bez priority může být jen Vnější úkol nebo Myšlenka'); return; } t.priority = 0; } else t.priority = v;
+          b.querySelectorAll('[data-pv]').forEach(function (y) { y.classList.toggle('on', +y.getAttribute('data-pv') === t.priority); }); b.querySelector('#dt-prl').textContent = t.priority ? prLabel(t.priority) : 'Bez priority';
+        };
+      });
+      b.querySelectorAll('[data-kv]').forEach(function (x) {
+        x.onclick = function () {
+          var k = x.getAttribute('data-kv'); t[k] = !t[k]; if (!t[k]) delete t[k]; x.classList.toggle('on', !!t[k]);
+          if (!t.priority && !hasKind(t)) { t.priority = 2; b.querySelectorAll('[data-pv]').forEach(function (y) { y.classList.toggle('on', +y.getAttribute('data-pv') === 2); }); b.querySelector('#dt-prl').textContent = prLabel(2); }
+        };
       });
       // datum: jen povolit čas, nic nepřekreslovat
       var due = b.querySelector('#dt-due'), tm = b.querySelector('#dt-time');
@@ -2649,7 +2700,7 @@ var Tasks = (function () {
     draw();
     sync(); orig = U.clone(t);
   }
-  return { findMember: findMember, complete: complete, render: render, openTask: openTask, parseQuick: parseQuick, quickAdd: quickAdd, rowHtml: rowHtml, subBadge: subBadge, filtered: filtered, groups: groups, sorter: sorter, picked: picked, PR: PR, setDone: setDone, doneClick: doneClick, V: V, C: C, stLabel: stLabel, prLabel: prLabel, composerHtml: composerHtml, bindComposer: bindComposer, attachNote: attachNote };
+  return { findMember: findMember, complete: complete, render: render, openTask: openTask, parseQuick: parseQuick, quickAdd: quickAdd, rowHtml: rowHtml, subBadge: subBadge, KINDS: KINDS, kindTags: kindTags, filtered: filtered, groups: groups, sorter: sorter, picked: picked, PR: PR, setDone: setDone, doneClick: doneClick, V: V, C: C, stLabel: stLabel, prLabel: prLabel, composerHtml: composerHtml, bindComposer: bindComposer, attachNote: attachNote };
 })();
 
 /* Týdenní mřížka (kurzy i kalendář) */
@@ -3979,6 +4030,9 @@ var Bulk = (function () {
         if (/^(3|v|vys|vysoka|high|urgent|!+|dulezite)$/.test(n)) { t.priority = 3; return; }
         if (/^(2|s|str|stredni|normal|normalni)$/.test(n)) { t.priority = 2; return; }
         if (/^(1|n|niz|nizka|low)$/.test(n)) { t.priority = 1; return; }
+        if (/^(bez|bez priority|0)$/.test(n)) { t.priority = 0; return; }
+        if (/^(vnejsi|ext|externi)$/.test(n)) { t.ext = true; return; }
+        if (/^(myslenka|myslenky|napad|idea)$/.test(n)) { t.idea = true; return; }
         if (/^(nikdo|nikomu|-)$/.test(n)) { t.assignees = []; t.nobody = true; return; }
         for (var i = 0; i < REP.length; i++) if (REP[i][2].test(n)) { t.repeat = REP[i][0]; return; }
         if ((m = /^(\d{1,2}):(\d{2})$/.exec(n)) && +m[1] < 24 && +m[2] < 60) { t.dueTime = U.pad(+m[1]) + ':' + m[2]; return; }
@@ -4005,6 +4059,9 @@ var Bulk = (function () {
     if (!t.topic && def.topic) t.topic = def.topic;
     if (!t.due && def.due && !(ctx && ctx.template)) t.due = def.due;
     if (t.priority == null) t.priority = def.prio ? +def.prio : 2;
+    if (!t.ext && !t.idea && def.ext) t.ext = true;
+    if (!t.ext && !t.idea && def.idea) t.idea = true;
+    if (!t.priority && !t.ext && !t.idea) t.priority = 2;
     if (t.dueTime && !t.due && !(ctx && ctx.template)) errs.push('čas bez termínu');
     if (t.repeat && !t.due && !(ctx && ctx.template)) t.due = U.today();
     delete t.nobody;
@@ -4017,6 +4074,7 @@ var Bulk = (function () {
   function task(t, extra) {
     var o = { title: t.title, desc: '', topic: t.topic, assignees: t.assignees, priority: t.priority, due: t.due, dueTime: t.due ? t.dueTime : '', status: 'new' };
     if (t.repeat) o.repeat = t.repeat;
+    if (t.ext) o.ext = true; if (t.idea) o.idea = true;
     if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
     return o;
   }
@@ -4031,7 +4089,8 @@ var Bulk = (function () {
   function chips(t) {
     var c = [];
     t.assignees.forEach(function (a) { c.push('<span class="bchip">' + U.esc(Q.member(a).name) + '</span>'); });
-    c.push('<span class="bchip p' + t.priority + '">' + ['', 'nízká', 'střední', 'vysoká'][t.priority] + '</span>');
+    if (t.priority) c.push('<span class="bchip p' + t.priority + '">' + ['', 'nízká', 'střední', 'vysoká'][t.priority] + '</span>');
+    if (t.ext) c.push('<span class="bchip">vnější</span>'); if (t.idea) c.push('<span class="bchip">myšlenka</span>');
     if (t.topic) c.push('<span class="bchip">' + U.esc(t.topic) + '</span>');
     if (t.due) c.push('<span class="bchip">' + U.fmt(t.due) + (t.dueTime ? ' ' + t.dueTime : '') + '</span>');
     if (t.before != null) c.push('<span class="bchip">' + (t.before === 0 ? 'v den akce' : Math.abs(t.before) + ' dní ' + (t.before < 0 ? 'před' : 'po')) + '</span>');
@@ -4061,6 +4120,7 @@ var Bulk = (function () {
       '- Údaje v hranatých závorkách jsou nepovinné a na pořadí nezáleží. Co z textu nevyplývá, vynech.',
       '- [komu] – jméno z tohoto seznamu, víc lidí odděl čárkou: ' + ms.join(', ') + '.',
       '- [priorita] – vysoká, střední nebo nízká.',
+      '- [vnější] – úkol závisí na někom mimo tým (dodavatel, rodiče, svaz); [myšlenka] – nápad k rozmyšlení, ne hotový úkol. U obou může priorita chybět ([bez]).',
       '- [téma] – přesně jedno z: ' + ts.join(', ') + '.',
       '- [termín] – datum ve tvaru 5. 12. nebo 5. 12. 2027, případně dnes, zítra, pondělí, za týden, za 3 dny.',
       '- [čas] – např. [17:00], jen u úkolu s termínem.',
@@ -4269,7 +4329,7 @@ var Search = (function () {
 /* Úkoly – Mapa (od 3.0): myšlenková mapa lidí a jejich úkolů; barva = priorita, pod názvem termín.
    Úkol s více lidmi visí u prvního, k ostatním vede čárkovaná spojnice. Kolečkem / tlačítky přiblížení, tažením posun. */
 var TaskMap = (function () {
-  var PC = { 3: '#E5484D', 2: '#F08C2E', 1: '#7E88B0' };
+  var PC = { 3: '#E5484D', 2: '#F08C2E', 1: '#7E88B0', 0: '#5A5F8C' }; // 0 = bez priority (Vnější, Myšlenky)
   var view = null, focus = '';
   function trunc(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
   // rozložení jako myšlenková mapa zleva doprava: uprostřed „Úkoly“, lidé po obou stranách, jejich úkoly ve sloupci vedle nich
@@ -4318,14 +4378,14 @@ var TaskMap = (function () {
     L.people.forEach(function (p) { g += '<path class="ml0" d="' + curve(p.dir * 34, 0, p.x - p.dir * 28, p.y) + '" stroke="' + p.color + '"/>'; });
     // spojnice lidé → úkoly (+ čárkované k dalším lidem)
     L.nodes.forEach(function (n) {
-      var c = PC[n.t.priority] || PC[2], dim = focus && n.owner !== focus && (n.t.assignees || []).indexOf(focus) < 0;
+      var c = (PC[n.t.priority] || PC[2]), dim = focus && n.owner !== focus && (n.t.assignees || []).indexOf(focus) < 0;
       var ex = n.x - n.dir * W / 2;
       g += '<path class="ml1' + (dim ? ' dim' : '') + '" d="' + curve(n.px + n.dir * 28, n.py, ex, n.y) + '" stroke="' + c + '"/>';
       (n.t.assignees || []).slice(1).forEach(function (a) { var p = pos[a]; if (p) g += '<path class="ml2' + (dim && a !== focus ? ' dim' : '') + '" d="' + curve(p.x + (p.dir === n.dir ? p.dir * 28 : -p.dir * 28), p.y, ex, n.y) + '" stroke="' + p.color + '"/>'; });
     });
     // úkoly
     L.nodes.forEach(function (n) {
-      var t = n.t, c = PC[t.priority] || PC[2], dc = Q.dueClass(t), dim = focus && n.owner !== focus && (t.assignees || []).indexOf(focus) < 0;
+      var t = n.t, c = (PC[t.priority] || PC[2]), dc = Q.dueClass(t), dim = focus && n.owner !== focus && (t.assignees || []).indexOf(focus) < 0;
       var due = t.due ? U.fmtShort(t.due) + (t.dueTime ? ' ' + t.dueTime : '') + (dc === 'over' ? ' · po termínu' : dc === 'today' ? ' · dnes' : '') : 'bez termínu';
       g += '<g class="mt' + (dim ? ' dim' : '') + '" data-mtask="' + t.id + '" transform="translate(' + (n.x - W / 2).toFixed(1) + ',' + (n.y - H / 2).toFixed(1) + ')">' +
         '<title>' + U.esc(t.title + (t.topic ? ' · ' + t.topic : '') + ' · ' + due) + '</title>' +
@@ -4557,7 +4617,7 @@ var Printout = (function () {
     return Tasks.filtered();
   }
   function stName(t) { return t.status === 'done' ? 'hotovo' : t.status === 'cancelled' ? 'zrušeno' : t.status === 'wip' ? 'rozpracovaný' : 'aktivní'; }
-  function prName(p) { return p === 3 ? 'vysoká' : p === 1 ? 'nízká' : 'střední'; }
+  function prName(p) { return p === 3 ? 'vysoká' : p === 1 ? 'nízká' : p === 0 ? 'bez' : 'střední'; }
   function who(t) { return (t.assignees || []).map(function (a) { return Q.member(a).name; }).join(', '); }
   function dueTxt(t) { return t.due ? U.fmt(t.due, { year: true }) + (t.dueTime ? ' ' + t.dueTime : '') : ''; }
   function evTxt(t) { var x = t.eventId && S.events[t.eventId]; return x ? U.fmtShort(x.from) + ' ' + x.title : ''; }
@@ -4588,10 +4648,10 @@ var Printout = (function () {
       h += '<tbody>' + (g.label ? '<tr class="gh"><td colspan="8">' + e(g.label) + ' <span>' + g.items.length + '</span></td></tr>' : '');
       g.items.forEach(function (t) {
         var cl = Q.closed(t), od = t.due && !cl && t.due < U.today();
-        h += '<tr class="t' + (cl ? ' cl' : '') + '"><td class="ck">' + (cl ? '☑' : '☐') + '</td><td class="tt">' + e(t.title) + (t.repeat ? ' <span class="m">↻ ' + e(Bulk.repLabel(t.repeat)) + '</span>' : '') +
+        h += '<tr class="t' + (cl ? ' cl' : '') + '"><td class="ck">' + (cl ? '☑' : '☐') + '</td><td class="tt">' + e(t.title) + (t.ext ? ' <span class="m">· vnější</span>' : '') + (t.idea ? ' <span class="m">· myšlenka</span>' : '') + (t.repeat ? ' <span class="m">↻ ' + e(Bulk.repLabel(t.repeat)) + '</span>' : '') +
           (o.desc && t.desc ? '<div class="ds">' + e(t.desc) + '</div>' : '') +
           (o.subs && (t.subtasks || []).length ? '<div class="sb">' + t.subtasks.map(function (x) { return '<div' + (x.d ? ' class="dn"' : '') + '>' + (x.d ? '☑' : '☐') + ' ' + e(x.t) + '</div>'; }).join('') + '</div>' : '') +
-          '</td><td class="p p' + t.priority + '">' + ['', 'N', 'S', 'V'][t.priority || 2] + '</td><td class="nw' + (od ? ' od' : '') + '">' + e(dueTxt(t)) + '</td><td>' + e(who(t) || '–') + '</td><td>' + e(t.topic || '') + '</td><td>' + e(evTxt(t)) + '</td><td class="nw">' + stName(t) + '</td></tr>';
+          '</td><td class="p p' + (t.priority || 0) + '">' + (['–', 'N', 'S', 'V'][t.priority] || '–') + '</td><td class="nw' + (od ? ' od' : '') + '">' + e(dueTxt(t)) + '</td><td>' + e(who(t) || '–') + '</td><td>' + e(t.topic || '') + '</td><td>' + e(evTxt(t)) + '</td><td class="nw">' + stName(t) + '</td></tr>';
       });
       h += '</tbody>';
     });
@@ -4600,13 +4660,13 @@ var Printout = (function () {
   }
   function csvCell(v) { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function exportCsv(list, o) {
-    var head = ['Úkol', 'Priorita', 'Termín', 'Čas', 'Kdo', 'Téma', 'Akce', 'Stav', 'Opakování', 'Vytvořeno', 'Vytvořil(a)'];
+    var head = ['Úkol', 'Priorita', 'Druh', 'Termín', 'Čas', 'Kdo', 'Téma', 'Akce', 'Stav', 'Opakování', 'Vytvořeno', 'Vytvořil(a)'];
     if (o.subs) head.push('Podúkoly', 'Podúkoly hotovo');
     if (o.desc) head.push('Popis');
     var rows = [head];
     taskGroups(list, o.group).forEach(function (g) {
       g.items.forEach(function (t) {
-        var r = [t.title, prName(t.priority), t.due ? U.fmt(t.due, { year: true }) : '', t.dueTime || '', who(t), t.topic || '', evTxt(t), stName(t), t.repeat ? Bulk.repLabel(t.repeat) : '', t.createdAt ? U.fmtTs(t.createdAt) : '', t.createdBy ? Q.member(t.createdBy).name : ''];
+        var r = [t.title, prName(t.priority), [t.ext ? 'vnější' : '', t.idea ? 'myšlenka' : ''].filter(Boolean).join(', '), t.due ? U.fmt(t.due, { year: true }) : '', t.dueTime || '', who(t), t.topic || '', evTxt(t), stName(t), t.repeat ? Bulk.repLabel(t.repeat) : '', t.createdAt ? U.fmtTs(t.createdAt) : '', t.createdBy ? Q.member(t.createdBy).name : ''];
         if (o.subs) { var l = t.subtasks || []; r.push(l.map(function (x) { return (x.d ? '[x] ' : '[ ] ') + x.t; }).join('\n'), l.length ? l.filter(function (x) { return x.d; }).length + '/' + l.length : ''); }
         if (o.desc) r.push(t.desc || '');
         rows.push(r);
@@ -5050,7 +5110,7 @@ var Settings = (function () {
   }
   /* ---------- RSS „Nejvíc hoří“ (od 3.5): top 5 úkolů týmu; stejné skóre počítá Worker ---------- */
   function heat(t, today, now) {
-    var pr = [0, 1, 2, 3][t.priority] || 2, u;
+    var pr = t.priority === 0 ? 0 : [0, 1, 2, 3][t.priority] || 2, u;
     if (t.due) { var d = U.diffDays(t.due, today); u = d > 0 ? 60 + Math.min(d, 30) * 2 : d === 0 ? 50 : d === -1 ? 40 : d >= -3 ? 30 : d >= -7 ? 20 : d >= -14 ? 10 : 3; }
     else u = Math.min(20, Math.floor((now - (t.createdAt || now)) / 6048e5) * 2);
     return u + pr * 15;
@@ -5268,18 +5328,31 @@ var App = (function () {
   function shell() {
     document.getElementById('app').innerHTML =
       '<header class="top"><div class="top-in"><div class="brand" data-home>' + logo() + '<span class="sub">BOARD</span></div>' +
-      '<nav class="tabs" id="tabs"></nav><span class="sp"></span><div class="who"><span class="hclock" id="hclock" aria-live="off"></span><button class="ibtn hsrch" id="gsearch" title="Hledat (Ctrl+K)" aria-label="Hledat"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ibtn hsrch" id="gtheme" title="Světlý / tmavý režim" aria-label="Přepnout světlý a tmavý režim"><svg class="th-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="th-moon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><span id="syncdot" class="sync" title="Uloženo" style="cursor:pointer"></span>' +
+      '<nav class="tabs" id="tabs"></nav><span class="sp"></span><div class="who"><span class="hclock" id="hclock" aria-live="off"></span><button class="ibtn hsrch" id="gsearch" title="Hledat (Ctrl+K)" aria-label="Hledat"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ibtn hsrch" id="gtheme" title="Světlý / tmavý režim" aria-label="Přepnout světlý a tmavý režim"><svg class="th-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="th-moon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button class="ibtn hsrch fsbtn" id="gfull" title="Celá obrazovka (F)" aria-label="Celá obrazovka"><b>F</b></button><span id="syncdot" class="sync" title="Uloženo" style="cursor:pointer"></span>' +
       (Store.mode === 'demo' ? '<span class="demo-flag">UKÁZKA</span>' : '') +
       '<span class="uname" id="uname" title="Můj účet: vzhled a heslo" style="cursor:pointer">' + U.esc(Store.me.name) + '</span><button class="btn sm" id="logout" title="' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '"><span class="lo-t">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</span><svg class="lo-i" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 17l5-5-5-5M19 12H9"/></svg></button></div></div></header>' +
       '<div id="oldsrv"></div><main id="main"></main><footer>ArtimoBoard, created by Martin Hejhal, 2026, v' + APP_VERSION + '</footer><nav class="bnav" id="bnav"></nav>';
     document.querySelector('[data-home]').onclick = function () { location.hash = '#prehled'; };
     document.getElementById('logout').onclick = function () { Store.logout(); };
     document.getElementById('gsearch').onclick = function () { Search.show(); };
+    var gf = document.getElementById('gfull');
+    if (!fsOk()) gf.style.display = 'none'; else gf.onclick = toggleFull;
     document.getElementById('gtheme').onclick = function () { setTheme(document.body.classList.contains('light') ? 'dark' : 'light'); };
     document.getElementById('uname').onclick = function () { Settings.changePw(); };
     document.getElementById('syncdot').onclick = function () { if (Store.mode === 'live') Store.refresh(); };
     tick();
   }
+  // celá obrazovka (od 4.0); iPhone ji pro stránky nepodporuje – tlačítko se skryje
+  function fsOk() { var d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); }
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFull() {
+    var d = document.documentElement;
+    try {
+      if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { var p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.catch) p.catch(function () { UI.toast('Celou obrazovku prohlížeč nepovolil'); }); }
+    } catch (x) { UI.toast('Celou obrazovku prohlížeč nepovolil'); }
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, function () { var b = document.getElementById('gfull'); if (b) b.classList.toggle('on', isFull()); }); });
   // datum a čas v záhlaví (od 3.2)
   var DN = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
   function tick() {
@@ -5348,9 +5421,16 @@ var App = (function () {
     document.addEventListener('click', function (e) { if (e.detail > 0) { var b = e.target.closest && e.target.closest('button,.btn'); if (b && b.blur) b.blur(); } }, true);
     Store.on(function (what) { if (what === 'sync') { sync(); return; } if (what === 'oldserver') { oldServer(); return; } if (what === 'denied') { UI.toast('Přístup k datům byl odepřen – zkuste se znovu přihlásit'); return; } soon(); });
     setInterval(function () { render(); }, 5 * 60 * 1000);
+    // klávesové zkratky (od 4.0): F celá obrazovka, N nový úkol, M mapa úkolů, C kalendář – týden
     document.addEventListener('keydown', function (e) {
-      if (UI.isOpen() || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
-      if (e.key === 'n' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); var c = document.getElementById('cq'); if (c) c.focus(); else Tasks.openTask(null, { assignees: [Store.me.uid] }); }
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      var a = document.activeElement || {};
+      if (UI.isOpen() || /INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) return;
+      var k = (e.key || '').toLowerCase();
+      if (k === 'f' && fsOk()) { e.preventDefault(); toggleFull(); }
+      else if (k === 'n' && Store.canWrite()) { e.preventDefault(); Tasks.openTask(null, { assignees: [Store.me.uid] }); }
+      else if (k === 'm') { e.preventDefault(); Tasks.V.done = false; Tasks.V.view = 'map'; U.ls('ab_tasks_view3', 'map'); if (location.hash === '#ukoly') render(true); else location.hash = '#ukoly'; }
+      else if (k === 'c') { e.preventDefault(); Plan.V.mode = 'week'; U.ls('ab_plan_ui3', { mode: 'week' }); if (location.hash === '#kalendar') render(true); else location.hash = '#kalendar'; }
     });
   }
 

@@ -1,8 +1,8 @@
-// ArtimoBoard API v1.8 · sestaveno 17. 12. 2026 14:01 · created by Martin Hejhal
+// ArtimoBoard API v1.9 · sestaveno 17. 12. 2026 14:46 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.8';
+const VERSION = '1.9';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -313,7 +313,7 @@ async function sync(env, url, c, me) {
 function checkDoc(col, d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) fail(400, 'bad_data', 'Neplatná data záznamu');
   if (col === 'tasks') {
-    if ('priority' in d && ![1, 2, 3].includes(d.priority)) fail(400, 'bad_priority', 'Priorita musí být 1–3');
+    if ('priority' in d && ![0, 1, 2, 3].includes(d.priority)) fail(400, 'bad_priority', 'Priorita musí být 0–3');
     if ('status' in d && !TASK_STATUS.includes(d.status)) fail(400, 'bad_status', 'Neznámý stav úkolu');
   }
 }
@@ -805,7 +805,7 @@ async function ext(req, env, c, p, m, url) {
 }
 // skóre „hoří“: termín (po termínu nejvíc) + priorita; bez termínu podle stáří úkolu
 function heat(t, today, now) {
-  const pr = [0, 1, 2, 3][t.priority] || 2;
+  const pr = t.priority === 0 ? 0 : [0, 1, 2, 3][t.priority] || 2;
   let u;
   if (t.due) {
     const d = Math.round((Date.parse(today) - Date.parse(t.due)) / 864e5);
@@ -831,7 +831,7 @@ async function rssFeed(env, tok) {
     const d = x.d, dd = d.due ? Math.round((Date.parse(today) - Date.parse(d.due)) / 864e5) : null;
     const tag = dd == null ? '' : dd > 0 ? '+' + dd + ' d · ' : dd === 0 ? 'Dnes · ' : dd === -1 ? 'Zítra · ' : '';
     const sub = d.subtasks || [];
-    const desc = ['Priorita: ' + (['', 'nízká', 'střední', 'vysoká'][d.priority] || 'střední'),
+    const desc = ['Priorita: ' + (d.priority === 0 ? 'bez' : ['', 'nízká', 'střední', 'vysoká'][d.priority] || 'střední'), d.ext ? 'Vnější' : '', d.idea ? 'Myšlenka' : '',
       d.due ? 'Termín: ' + fd(d.due) + (d.dueTime ? ' ' + d.dueTime : '') + (dd > 0 ? ' (' + dd + ' ' + (dd === 1 ? 'den' : dd < 5 ? 'dny' : 'dní') + ' po termínu)' : '') : 'Bez termínu',
       'Kdo: ' + ((d.assignees || []).map(a => names[a] || '?').join(', ') || 'nepřiděleno'),
       d.topic ? 'Téma: ' + d.topic : '', sub.length ? 'Podúkoly: ' + sub.filter(s => s.d).length + '/' + sub.length : ''].filter(Boolean).join(' · ');

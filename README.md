@@ -1,14 +1,19 @@
-# Artimo Board v3.5
+# Artimo Board v4.0
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 3.5 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.8 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.0 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.9 |
 
-## Nasazení 3.5
-Nasazuje Claude: Worker 1.8 přes Cloudflare API (DB a secrets zůstávají), klient push na GitHub. Přílohy se zapnou, až bude ve Workeru binding `FILES` na R2 bucket – kód se už měnit nemusí.
+## Nasazení 4.0
+Nasazuje Claude: Worker 1.9 přes Cloudflare API (DB, R2 a secrets zůstávají), klient push na GitHub. Board 4.0 vyžaduje Worker 1.9 (priorita 0 = bez priority).
+
+## 4.0 (17. 12.)
+- **Vnější a Myšlenky** – zvláštní druhy úkolů mimo priority. V Blocích dva další sloupce vedle Vysoké, Střední a Nízké priority, v Seznamu (seskupení podle priority) dvě další skupiny. Úkol s druhem i prioritou je v obou sloupcích. U Vnějšího úkolu a Myšlenky může priorita chybět: klepnutím na vybranou prioritu se zruší. Nastavení v detailu úkolu (Druh) i v zadání nového úkolu; přetažením karty do sloupce Vnější nebo Myšlenky se druh zapne. Hromadné zadání: `[vnější]`, `[myšlenka]`, `[bez]`. V řádku úkolu značka VNĚ / MYŠ. Tisk, export CSV (sloupec Druh) a RSS druh uvádějí; úkol bez priority má v RSS nejnižší váhu.
+- **Celá obrazovka**: tlačítko F v záhlaví vedle přepínače vzhledu (na iPhonu se nezobrazuje – Safari to u stránek nepodporuje).
+- **Klávesové zkratky** (mimo psaní do pole): **F** celá obrazovka, **N** nový úkol, **M** mapa úkolů, **C** kalendář v týdnu.
 
 ## 3.5 (17. 12.)
 - **Přílohy u úkolů** (Cloudflare R2 přes Worker): v detailu úkolu sekce Přílohy, tlačítko + Soubor (víc souborů najednou, na telefonu i fotka), nejvýš 25 MB na soubor; fotky větší než 1,5 MB se před nahráním zmenší (delší strana 2560 px, JPEG). Otevření klepnutím na název. Mazání: správce cokoli, člen jen své. Návštěvník jen otevírá. Po smazání úkolu se jeho přílohy odstraní po 15 s (do té doby jde úkol vrátit). V řádku úkolu ikona 🗂 s počtem. Bez zapnutého úložiště se sekce neukazuje.
