@@ -1,14 +1,19 @@
-# Artimo Board v4.0
+# Artimo Board v4.1
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.0 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.1 |
 | Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.9 |
 
-## Nasazení 4.0
-Nasazuje Claude: Worker 1.9 přes Cloudflare API (DB, R2 a secrets zůstávají), klient push na GitHub. Board 4.0 vyžaduje Worker 1.9 (priorita 0 = bez priority).
+## Nasazení 4.1
+Nasazuje Claude (push na GitHub), mění se jen `index.html` a `sw.js`. Worker zůstává 1.9.
+
+## 4.1 (17. 12.)
+- **Celá šířka obrazovky**: obsah i záhlaví už nejsou omezené na 1280 px uprostřed. Karty Přehledu (Po termínu, Moje, Prioritní, Alerty) jsou od šířky asi 1350 px všechny čtyři vedle sebe a roztáhnou se; poznámky a bloky také využijí celou šířku.
+- **Týden na telefonu na jedné obrazovce**: sedm stejně širokých dní bez vodorovného posouvání, zkrácené hlavičky (den a datum pod sebou), hodiny jen v rozsahu, kdy se něco děje (nejméně 6 h), výška hodiny podle displeje, aby se týden vešel nad spodní navigaci. V blocích jen název (nejvýš 3 řádky), čas v nápovědě.
+- Oprava: dlouhý název úkolu zkrácený na dva řádky ukazoval kousek třetího řádku. Tlačítka Druh v zadání úkolu jsou zarovnaná s ostatními poli.
 
 ## 4.0 (17. 12.)
 - **Vnější a Myšlenky** – zvláštní druhy úkolů mimo priority. V Blocích dva další sloupce vedle Vysoké, Střední a Nízké priority, v Seznamu (seskupení podle priority) dvě další skupiny. Úkol s druhem i prioritou je v obou sloupcích. U Vnějšího úkolu a Myšlenky může priorita chybět: klepnutím na vybranou prioritu se zruší. Nastavení v detailu úkolu (Druh) i v zadání nového úkolu; přetažením karty do sloupce Vnější nebo Myšlenky se druh zapne. Hromadné zadání: `[vnější]`, `[myšlenka]`, `[bez]`. V řádku úkolu značka VNĚ / MYŠ. Tisk, export CSV (sloupec Druh) a RSS druh uvádějí; úkol bez priority má v RSS nejnižší váhu.
