@@ -1,9 +1,9 @@
-// ArtimoBoard API v1.9 · sestaveno 17. 12. 2026 14:46 · created by Martin Hejhal
+// ArtimoBoard API v2.0 · sestaveno 18. 12. 2026 11:50 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '1.9';
-const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'settings'];
+const VERSION = '2.0';
+const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
 const MAX_OPS = 200;
@@ -60,7 +60,9 @@ export default {
       console.error(e);
       return json({ error: 'server', message: String((e && e.message) || e) }, 500, c);
     }
-  }
+  },
+  // 2.0: noční záloha databáze do R2 (Cron Trigger)
+  async scheduled(ev, env, ctx) { ctx.waitUntil(nightly(env).catch(e => kvSet(env, 'backup_err', { at: Date.now(), msg: String((e && e.message) || e) }))); }
 };
 
 class HttpError extends Error {
@@ -106,7 +108,7 @@ async function route(req, env, ctx, c) {
 
   if (p === '/api/status' && m === 'GET') {
     const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM staff').first();
-    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN, files: !!env.FILES }, 200, c);
+    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN, files: !!env.FILES, backups: !!env.FILES }, 200, c);
   }
   if (p === '/api/setup' && m === 'POST') return setup(req, env, c);
   if (p === '/api/login' && m === 'POST') return login(req, env, c);
@@ -316,6 +318,11 @@ function checkDoc(col, d) {
     if ('priority' in d && ![0, 1, 2, 3].includes(d.priority)) fail(400, 'bad_priority', 'Priorita musí být 0–3');
     if ('status' in d && !TASK_STATUS.includes(d.status)) fail(400, 'bad_status', 'Neznámý stav úkolu');
   }
+  if (col === 'equipment') {
+    if ('name' in d && (typeof d.name !== 'string' || !d.name.trim() || d.name.length > 200)) fail(400, 'bad_name', 'Věc musí mít název (nejvýš 200 znaků)');
+    if ('qty' in d && !(Number.isInteger(d.qty) && d.qty >= 0 && d.qty <= 100000)) fail(400, 'bad_qty', 'Počet kusů musí být celé číslo 0–100000');
+    if ('loans' in d && !(Array.isArray(d.loans) && d.loans.length <= 100)) fail(400, 'bad_loans', 'Neplatná historie půjčování');
+  }
 }
 async function loadDocs(env, keys) {
   if (!keys.length) return {};
@@ -360,7 +367,7 @@ function applyOps(ops, cur, me, now) {
         else fail(403, 'no_delete', 'Na smazání nemáte oprávnění');
       }
       changed[k] = { col: o.col, id: o.id, data: {}, u: now, d: 1 };
-      log.push({ col: o.col, id: o.id, op: 'delete', user: me.id, via: 'board', info: o.col === 'tasks' ? exData.title : null });
+      log.push({ col: o.col, id: o.id, op: 'delete', user: me.id, via: 'board', info: o.col === 'tasks' ? exData.title : o.col === 'equipment' ? exData.name : null });
       return;
     }
     if (o.op === 'patch') {
@@ -370,7 +377,7 @@ function applyOps(ops, cur, me, now) {
     } else {
       d = Object.assign({}, o.data);
       if (exData) { d.createdAt = exData.createdAt; d.createdBy = exData.createdBy; if (exData.createdVia) d.createdVia = exData.createdVia; if (exData.source) d.source = exData.source; }
-      log.push({ col: o.col, id: o.id, op: exData ? 'replace' : 'create', user: me.id, via: 'board', info: o.col === 'tasks' ? d.title : null });
+      log.push({ col: o.col, id: o.id, op: exData ? 'replace' : 'create', user: me.id, via: 'board', info: o.col === 'tasks' ? d.title : o.col === 'equipment' ? d.name : null });
     }
     delete d.id;
     if (!exData) { d.createdAt = d.createdAt || now; d.createdBy = o.col === 'notes' ? me.id : (d.createdBy || me.id); }
@@ -397,6 +404,7 @@ async function write(req, env, me, c) {
   if (ops.length > MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + MAX_OPS + ' změn');
   ops.forEach(o => {
     if (!COLS.includes(o.col)) fail(403, 'forbidden_col', 'Do ' + o.col + ' zapisovat nelze');
+    if (o.col === 'equipment' && !isMgr(me)) fail(403, 'forbidden', 'Vybavení může měnit jen správce');
     // kurzy, lekce a akce běžným zápisem jen import správce; jinak přes režim úprav rozpisu
     if (PLAN_ALL.includes(o.col) && !(o.imp && me.access === 'admin')) fail(403, 'plan_locked', 'Kurzy a akce se mění jen v Kalendáři v režimu úprav (aktualizujte Board)');
     checkOp(o, me);
@@ -757,6 +765,7 @@ function addDay(d) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTC
 const FILE_MAX = 25 * 1024 * 1024, RSS_N = 5, FID = /^[A-Za-z0-9_-]{1,64}$/;
 async function ext(req, env, c, p, m, url) {
   if (p.startsWith('/rss/') && m === 'GET') return rssFeed(env, p.slice(5).replace(/\.xml$/, ''));
+  if (p === '/api/backups' || p.startsWith('/api/backups/')) return backups(req, env, c, p, m);
   if (p !== '/api/rss' && !p.startsWith('/api/files/')) return null;
   const me = await session(req, env);
   if (p === '/api/rss') {
@@ -840,4 +849,61 @@ async function rssFeed(env, tok) {
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Artimo Board – nejvíc hoří</title><link>' + xe(board) + '</link>' +
     '<description>' + xe('Top ' + RSS_N + ' úkolů týmu podle termínu a priority · aktivních ' + all.length + ', po termínu ' + late) + '</description><language>cs</language><ttl>30</ttl><lastBuildDate>' + new Date(now).toUTCString() + '</lastBuildDate>' + items.join('') + '</channel></rss>';
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+}
+
+/* ---------------- 2.0: noční záloha databáze do R2 ---------------- */
+const BK_KEEP = 7, BK_RE = /^\d{4}-\d{2}-\d{2}$/;
+// záloha ve stejném formátu jako „Stáhnout zálohu“ v Boardu (jde obnovit přes Import z JSON);
+// data se skládají z uloženého JSON bez parsování (limit procesoru)
+async function nightly(env) {
+  if (!env.FILES || !env.DB) return null;
+  await ensureSchema(env);
+  const now = Date.now(), day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date(now));
+  const docs = (await env.DB.prepare('SELECT col, id, data FROM docs WHERE deleted = 0 ORDER BY col, id').all()).results;
+  const staff = (await env.DB.prepare('SELECT * FROM staff').all()).results.map(pub);
+  const by = {}, cnt = {};
+  COLS.forEach(k => { by[k] = []; cnt[k] = 0; });
+  let settings = '{}';
+  docs.forEach(r => {
+    if (r.col === 'settings') { if (r.id === 'main') settings = r.data; return; }
+    if (!by[r.col]) return;
+    const d = String(r.data);
+    by[r.col].push('{"id":' + JSON.stringify(r.id) + (d.length > 2 ? ',' + d.slice(1) : '}'));
+    cnt[r.col]++;
+  });
+  const iso = new Date(now).toISOString();
+  let out = '{"app":"ArtimoBoard","schema":"artimo-board","version":"server ' + VERSION + '","verze":"server ' + VERSION + '","exportedAt":"' + iso + '","vytvoreno":"' + iso + '","exportedBy":"Noční záloha serveru","settings":' + settings + ',"members":' + JSON.stringify(staff);
+  COLS.forEach(k => { if (k !== 'settings') out += ',"' + k + '":[' + by[k].join(',') + ']'; });
+  out += '}';
+  const key = 'backup/' + day + '.json';
+  await env.FILES.put(key, out, { httpMetadata: { contentType: 'application/json; charset=utf-8' }, customMetadata: { counts: JSON.stringify(cnt) } });
+  const l = await env.FILES.list({ prefix: 'backup/' });
+  const old = l.objects.map(o => o.key).filter(k => BK_RE.test(k.slice(7, -5))).sort().slice(0, -BK_KEEP);
+  if (old.length) await env.FILES.delete(old);
+  const info = { at: now, day, size: out.length, counts: cnt };
+  await kvSet(env, 'backup_last', info);
+  return info;
+}
+async function backups(req, env, c, p, m) {
+  const me = await session(req, env);
+  if (me.access !== 'admin') fail(403, 'forbidden', 'Zálohy na serveru jsou jen pro administrátora');
+  if (!env.FILES) fail(503, 'no_storage', 'Úložiště R2 není zapnuté');
+  if (p === '/api/backups' && m === 'GET') {
+    const l = await env.FILES.list({ prefix: 'backup/', include: ['customMetadata'] });
+    const items = l.objects.filter(o => BK_RE.test(o.key.slice(7, -5))).map(o => {
+      let counts = null; try { counts = JSON.parse((o.customMetadata || {}).counts || 'null'); } catch (e) { }
+      return { day: o.key.slice(7, -5), size: o.size, at: o.uploaded ? new Date(o.uploaded).getTime() : null, counts };
+    }).sort((a, b) => b.day.localeCompare(a.day));
+    return json({ items, last: await kvGet(env, 'backup_last'), err: await kvGet(env, 'backup_err'), keep: BK_KEEP }, 200, c);
+  }
+  if (p === '/api/backups' && m === 'POST') return json({ ok: true, info: await nightly(env) }, 200, c);
+  const day = p.slice(13);
+  if (m === 'GET' && BK_RE.test(day)) {
+    const o = await env.FILES.get('backup/' + day + '.json');
+    if (!o) fail(404, 'not_found', 'Záloha nenalezena');
+    const h = new Headers(c);
+    h.set('Content-Type', 'application/json; charset=utf-8'); h.set('Content-Disposition', 'attachment; filename="artimo-board_server_' + day + '.json"'); h.set('Cache-Control', 'no-store');
+    return new Response(o.body, { headers: h });
+  }
+  fail(404, 'not_found', 'Nenalezeno');
 }

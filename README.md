@@ -1,14 +1,25 @@
-# Artimo Board v4.1
+# Artimo Board v4.2
 
-Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
+Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky, vybavení. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.1 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 1.9 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.2 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.0 |
 
-## Nasazení 4.1
-Nasazuje Claude (push na GitHub), mění se jen `index.html` a `sw.js`. Worker zůstává 1.9.
+## Nasazení 4.2
+Nasazuje Claude: push na GitHub (`index.html`, `sw.js`) a nový `worker.js` 2.0 přes Cloudflare API (vazby DB, FILES a tajné proměnné zůstávají). Ve Workeru je navíc Cron Trigger `0 2 * * *` (UTC, tj. 3:00 v zimě, 4:00 v létě) pro noční zálohu.
+
+## 4.2 (18. 12.)
+- **Vybavení** – nová záložka se seznamem věcí Artima. Každá věc má název, kategorii, lokaci, stav, počet kusů a poznámku. Seskupení podle kategorie, lokace nebo stavu, filtry podle stavu, lokace a „Půjčené“, hledání. V řádku drobné značky jako u úkolů: počet kusů, lokace, stav s barevnou tečkou, komu je věc půjčená (→LUC 12. 12.).
+- **Půjčování**: v detailu věci Půjčit (člověk z týmu nebo libovolné jméno, od kdy) a Vráceno; u věci zůstává historie výpůjček.
+- **Úkol k věci**: z detailu věci se založí úkol s odkazem na věc (název předvyplněný). V detailu úkolu blok Vybavení (Otevřít věc, Odepnout), v řádku úkolu ikona 🧰, v detailu věci seznam jejích úkolů.
+- **Oprávnění**: věci přidává, upravuje, půjčuje a maže administrátor a správce; člen a návštěvník jen čtou (člen může založit Úkol k věci). Hlídá to i server.
+- **Nastavení → Vybavení**: kategorie, lokace a stavy (stavy s barvou) – přidat, přejmenovat (propíše se i do uložených věcí), posunout výš, odebrat (věci si hodnotu ponechají). Výchozí: Technika, Kostýmy, Dekorace, Nábytek, Ostatní · Šestajovice, Jirny, Radonice, Sklad · V pořádku, Opotřebované, Poškozené, V opravě, Vyřazené.
+- **Tisk a CSV**: A4 tabulka (seskupená podle kategorie, lokace nebo stavu, volitelně poznámky a sloupec ☐ pro inventuru), export CSV pro Excel.
+- **Hromadné vložení**: řádek `Reproduktor JBL [Technika] [Jirny] [V pořádku] [2 ks] [pozn: s kabelem]`, chybějící údaje z výchozích hodnot, náhled s chybami a upozorněním na duplicity, návod pro AI s aktuálními číselníky.
+- **Noční záloha databáze** (Worker 2.0): každou noc celá databáze do R2 (`backup/RRRR-MM-DD.json`) ve formátu Stáhnout zálohu – obnova přes Import z JSON. Drží se 7 posledních dní. Nastavení → Noční zálohy na serveru (jen administrátor): seznam, stažení, Zálohovat teď. Uživatelé v záloze bez hesel.
+- Hledání (Ctrl+K) prohledává i vybavení; záloha z prohlížeče (.json i .txt) obsahuje vybavení.
 
 ## 4.1 (17. 12.)
 - **Celá šířka obrazovky**: obsah i záhlaví už nejsou omezené na 1280 px uprostřed. Karty Přehledu (Po termínu, Moje, Prioritní, Alerty) jsou od šířky asi 1350 px všechny čtyři vedle sebe a roztáhnou se; poznámky a bloky také využijí celou šířku.
