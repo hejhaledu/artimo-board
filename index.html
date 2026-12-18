@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.2 · sestaveno 18. 12. 2026 11:50 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.4 · sestaveno 18. 12. 2026 15:10 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -1030,6 +1030,54 @@ body.light .wk-phone .wk-hc.today .wdd{color:#2C46C8}
 .bklist .bkr{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 @media (max-width:900px){.eqsgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.eqfg3{grid-template-columns:1fr}.bnav a{font-size:10px;padding:8px 0}}
+/* 4.3 Vybavení: zadání jako u úkolů, karty po kategoriích, drobné značky lokace a stavu */
+@media (min-width:761px){.cgrid.eqcg{grid-template-columns:repeat(4,minmax(0,1fr)) auto}}
+.eqcg input[type=number]{width:100%}
+.trow.r1 .wt.eloc{color:var(--mute)}
+.trow.r1 .wt.est,.eqtg .wt.est{color:var(--c)}
+.eqcard{cursor:pointer}
+.eqcard .tt{padding-top:2px;font-size:13px;overflow-wrap:anywhere;margin-bottom:4px}
+.eqcard .eqn{font-size:11px;color:var(--mute);font-weight:600}
+.eqcard .ti{font-size:11px;color:var(--mute)}
+.eqtg{display:flex;gap:7px;align-items:baseline;justify-content:flex-end;min-height:9px}
+.eqtg .wt{font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1;white-space:nowrap;color:var(--c)}
+.eqtg .wt.eloc{color:var(--mute)}
+.eqkan{margin-top:4px}
+body.light .trow.r1 .wt.est,body.light .eqtg .wt.est,body.light .eqtg .wt.lent{color:color-mix(in srgb,var(--c) 70%,#0E1736)}
+body.light .eqtg .wt.eloc{color:var(--mute)}
+.bchip.dup{color:var(--orange);border-color:rgba(255,169,77,.45)}
+/* 4.4 víc lokací, stažení, inventarizace */
+#eq-stock .eqsk{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#eq-stock .eqsk select{flex:1;min-width:0}
+#eq-stock .eqsk input{width:86px;flex:none}
+.dlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dlb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--rs);border:1px solid var(--line2);background:var(--field);color:var(--text);font:inherit;cursor:pointer}
+.dlb b{font-size:15px;letter-spacing:.5px}
+.dlb span{font-size:12px;color:var(--mute)}
+.invcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.invbar{height:6px;border-radius:3px;background:var(--field);overflow:hidden}
+.invbar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.invr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.03);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:10px;padding:8px 10px 8px 12px;margin-bottom:6px}
+.invr.ok{border-left-color:var(--green)}
+.invr.miss{border-left-color:var(--red)}
+.invr.brk{border-left-color:var(--orange)}
+.invt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.invt b{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.invw{color:var(--orange)}
+.invb{display:flex;gap:6px;flex:none}
+.invb button{height:var(--ch);min-width:74px;padding:0 10px;border-radius:var(--rb);border:1px solid var(--line2);background:var(--field);color:var(--mute);font:inherit;font-weight:800;font-size:12px;letter-spacing:.4px;cursor:pointer}
+.invb button.on.ib-ok{background:#1F9D6B;border-color:#1F9D6B;color:#fff}
+.invb button.on.ib-miss{background:#D7263D;border-color:#D7263D;color:#fff}
+.invb button.on.ib-brk{background:#D9730D;border-color:#D9730D;color:#fff}
+.invn{display:flex;gap:8px;align-items:flex-end;flex:none}
+.invn label{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:700;color:var(--mute)}
+.invn label.ib-ok span{color:var(--green)}.invn label.ib-miss span{color:var(--red)}.invn label.ib-brk span{color:var(--orange)}
+.invn input{width:66px;height:var(--ch)}
+.invdone{margin-bottom:14px;border-color:var(--green)}
+.invsum{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 12px;font-size:13px}
+.invsum .ib-ok b{color:var(--green)}.invsum .ib-miss b{color:var(--red)}.invsum .ib-brk b{color:var(--orange)}
+@media (max-width:760px){.invr{padding:8px}.invb{width:100%}.invb button{flex:1;min-width:0;height:40px}.invn{width:100%}.invn label{flex:1}.invn input{width:100%;height:40px}.dlgrid,.invcats{grid-template-columns:1fr}}
+body.light .invr{background:#fff}
 
 @media (hover:hover){
 .btn:hover{border-color:var(--mute)}
@@ -1060,6 +1108,7 @@ body.light table.rz tbody tr:not(.gap):hover td.c-nm{background:#E3EAFB}
 body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 .subx:hover{background:var(--line);color:var(--red)}
 .att .an:hover{text-decoration:underline}
+.dlb:hover{border-color:var(--acc)}
 }
 
 </style>
@@ -1068,7 +1117,7 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '4.2';
+var APP_VERSION = '4.4';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -1228,8 +1277,8 @@ var Hol = (function () {
 })();
 
 /* Artimo Board – data (ukázkový režim i server na Cloudflare) */
-var S = { tasks: {}, courses: {}, lessons: {}, events: {}, notes: {}, equipment: {}, members: {}, settings: {}, alan: {} };
-var DOC_COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment'];
+var S = { tasks: {}, courses: {}, lessons: {}, events: {}, notes: {}, equipment: {}, inventories: {}, members: {}, settings: {}, alan: {} };
+var DOC_COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment', 'inventories'];
 var PLAN_COLS_ALL = ['courses', 'lessons', 'events'];
 var DEFAULT_TOPICS = ['Kurzy', 'Soutěže', 'Akce', 'Marketing', 'Web', 'Ekonomika', 'Administrativa', 'Členové', 'Trenéři'];
 var DEFAULT_FOLDERS = ['Návody', 'Plány', 'Akce', 'Zápisy'];
@@ -1243,7 +1292,7 @@ var JOB_ROLES = [{ v: 'vedeni', l: 'Vedení' }, { v: 'manazer', l: 'Manažer' },
 var Store = (function () {
   var mode = null, me = null, listeners = [], offline = false, failing = false, lastSync = 0, since = 0;
   var queue = [], flushing = false, pollTimer = null, token = null, retryTimer = null, fails = 0, storageWarned = false, serverVersion = null;
-  var MIN_WORKER = '2.0';
+  var MIN_WORKER = '2.1';
   var K = { token: 'ab_token', me: 'ab_me', cache: 'ab_cache_v1', queue: 'ab_queue_v1', demo: 'ab_demo_v1', api: 'ab_api' };
   // od 2.9: každá karta prohlížeče má vlastní frontu (jinak by si dvě karty offline navzájem přepsaly neodeslané změny);
   // fronty zavřených karet (bez „tepu“ déle než 150 s, nebo hned po zavření) převezme další spuštěná karta
@@ -1491,6 +1540,7 @@ var Store = (function () {
     var o = reset ? null : U.ls(K.demo);
     if (!o || !o.members || !o.members.u_martin || !o.members.u_martin.access) o = Demo.build();
     if (!o.equipment) o.equipment = Demo.build().equipment; // ukázka uložená před 4.2
+    if (!o.inventories) o.inventories = {};
     DOC_COLS.forEach(function (c) { S[c] = o[c] || {}; });
     S.settings = o.settings || {}; S.members = o.members || {}; S.alan = { lastSeen: Date.now() - 50000 };
     if (reset) U.ls(K.demo, o);
@@ -1519,7 +1569,7 @@ var Store = (function () {
         if (o.col === 'tasks' && !canDelTask(S.tasks[o.id])) return 'Smazat můžete jen úkol přidělený výhradně vám';
         if (o.col === 'notes' && !canDelNote(S.notes[o.id])) return 'Smazat můžete jen vlastní poznámku';
       }
-      if (o.col === 'equipment' && l !== 'admin' && l !== 'spravce') return 'Vybavení může měnit jen správce';
+      if ((o.col === 'equipment' || o.col === 'inventories') && l !== 'admin' && l !== 'spravce') return 'Vybavení a inventarizaci může měnit jen správce';
     }
     return '';
   }
@@ -1805,7 +1855,7 @@ var Q = {
 var Demo = {
   build: function () {
     var T = U.today(), now = Date.now();
-    var o = { tasks: {}, courses: {}, lessons: {}, events: {}, notes: {}, equipment: {}, members: {}, settings: {} };
+    var o = { tasks: {}, courses: {}, lessons: {}, events: {}, notes: {}, equipment: {}, inventories: {}, members: {}, settings: {} };
     function m(id, name, username, access, role, color, tg) { o.members[id] = { id: id, name: name, username: username, access: access, role: role, color: color, telegram_id: tg || null, active: true }; }
     m('u_martin', 'Martin', 'martin', 'admin', 'vedeni', '#F5D3A8', 111111111);
     m('u_lucie', 'Lucie', 'lucie', 'member', 'manazer', '#74C0FC', 222222222);
@@ -1872,6 +1922,7 @@ var Demo = {
     eq('Mixážní pult Behringer', 'Technika', 'Šestajovice', 'Opotřebované', 1, 'Nefunguje 3. kanál');
     eq('Bezdrátový mikrofon', 'Technika', 'Sklad', 'V pořádku', 2, '', { to: 'u_lucie', toName: '', from: U.addDays(T, -6) });
     eq('Prodlužovací kabel 25 m', 'Technika', 'Sklad', 'V pořádku', 4);
+    o.equipment[Object.keys(o.equipment).pop()].locs = [{ l: 'Sklad', n: 3 }, { l: 'Jirny', n: 1 }];
     eq('Kostým miniděti – sukýnka', 'Kostýmy', 'Sklad', 'V pořádku', 14, 'velikosti 110–128');
     eq('Kostým latina – šaty', 'Kostýmy', 'Sklad', 'Poškozené', 3, 'utržené flitry');
     eq('Startovní čísla', 'Ostatní', 'Šestajovice', 'V pořádku', 120);
@@ -4051,17 +4102,39 @@ var Notes = (function () {
 /* Vybavení (od 4.2): seznam věcí Artima – kategorie, lokace, stav, počet kusů, poznámka, půjčování, úkoly k věci.
    Mění jen administrátor a správce, ostatní čtou. Číselníky v Nastavení. */
 var Equip = (function () {
-  var st0 = U.ls('ab_eq_ui') || {};
-  var V = { q: '', group: st0.group || 'cat', st: st0.st || '', loc: st0.loc || '', lent: false };
-  function saveV() { U.ls('ab_eq_ui', { group: V.group, st: V.st, loc: V.loc }); }
+  var phone = window.matchMedia ? matchMedia('(max-width: 760px)').matches : window.innerWidth < 760;
+  var st0 = U.ls('ab_eq_ui2') || {};
+  // od 4.3: pohled Karty / Seznam (vždy po kategoriích), filtry schované pod tlačítkem vpravo, zadání nahoře jako u úkolů
+  var V = { q: '', group: 'cat', view: st0.view === 'cards' || st0.view === 'list' ? st0.view : (phone ? 'list' : 'cards'), st: st0.st || '', loc: st0.loc || '', lent: st0.lent || '', fopen: false, comp: false };
+  function saveV() { U.ls('ab_eq_ui2', { view: V.view, st: V.st, loc: V.loc, lent: V.lent }); }
+  function changed() { return !!(V.st || V.loc || V.lent); }
+  var IC_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
   var GB = [{ v: 'cat', l: 'Kategorie' }, { v: 'loc', l: 'Lokace' }, { v: 'state', l: 'Stav' }];
   var EMPTY = { cat: 'Bez kategorie', loc: 'Bez lokace', state: 'Bez stavu' };
-  var KEYS = ['name', 'cat', 'loc', 'state', 'qty', 'note', 'loan', 'loans'];
+  var KEYS = ['name', 'cat', 'loc', 'locs', 'state', 'qty', 'note', 'loan', 'loans'];
   var IC_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
   function mgr() { return Store.isMgr(); }
   function all() { return U.vals(S.equipment); }
   function qty(x) { return x.qty == null ? 1 : x.qty; }
+  // od 4.4: jedna věc může být rozdělená do víc lokací – x.locs = [{l, n}], x.qty = součet, x.loc = první lokace
+  function stock(x) { return x.locs && x.locs.length ? x.locs.map(function (s) { return { l: s.l || '', n: +s.n || 0 }; }) : [{ l: x.loc || '', n: qty(x) }]; }
+  function normStock(arr, keep) {
+    var m = {}, ord = [];
+    arr.forEach(function (s) { var l = s.l || ''; if (!(l in m)) { m[l] = 0; ord.push(l); } m[l] += Math.max(0, Math.min(100000, s.n | 0)); });
+    var r = ord.map(function (l) { return { l: l, n: m[l] }; });
+    if (r.length > 1 && !keep) r = r.filter(function (s) { return s.n > 0; });
+    return r.length ? r : [{ l: '', n: 0 }];
+  }
+  function setStock(x, arr, keep) {
+    arr = normStock(arr, keep); var t = arr.reduce(function (a, s) { return a + s.n; }, 0);
+    x.qty = Math.min(t, 100000); x.loc = arr[0].l; x.locs = arr.length > 1 ? arr : null;
+  }
+  function multi(x) { return !!(x.locs && x.locs.length > 1); }
+  function stockTxt(x) { return multi(x) ? stock(x).map(function (s) { return (s.l || 'bez lokace') + ' ' + s.n; }).join(', ') : (x.loc || ''); }
+  function hasLoc(x, l) { return stock(x).some(function (s) { return s.l === l; }); }
+  // pro tisk podle lokace: věc rozdělená do lokací se ukáže v každé zvlášť s jejím počtem
+  function byLoc(list) { var o = []; list.forEach(function (x) { if (!multi(x)) { o.push(x); return; } stock(x).forEach(function (s) { var c = U.clone(x); c.id = x.id; c.loc = s.l; c.qty = s.n; c.locs = null; c._part = true; o.push(c); }); }); return o; }
   function stateNames() { return Q.eqStates().map(function (s) { return s.n; }); }
   function lentName(l) { return !l ? '' : l.to ? Q.member(l.to).name : (l.toName || '?'); }
   function abbr(n) { return String(n || '?').replace(/\s+/g, '').slice(0, 3).toUpperCase(); }
@@ -4072,9 +4145,10 @@ var Equip = (function () {
     var q = U.norm(V.q.trim());
     return all().filter(function (x) {
       if (V.st && x.state !== V.st) return false;
-      if (V.loc && x.loc !== V.loc) return false;
-      if (V.lent && !x.loan) return false;
-      if (q && U.norm([x.name, x.note, x.cat, x.loc, x.state, lentName(x.loan)].join(' ')).indexOf(q) < 0) return false;
+      if (V.loc && !hasLoc(x, V.loc)) return false;
+      if (V.lent === 'yes' && !x.loan) return false;
+      if (V.lent === 'no' && x.loan) return false;
+      if (q && U.norm([x.name, x.note, x.cat, stockTxt(x), x.state, lentName(x.loan)].join(' ')).indexOf(q) < 0) return false;
       return true;
     });
   }
@@ -4096,52 +4170,159 @@ var Equip = (function () {
 
   /* ---------- seznam ---------- */
   function stTag(n) { var s = Q.eqState(n); return '<span class="es" style="--c:' + s.c + '"><i></i>' + U.esc(n) + '</span>'; }
+  // od 4.3: lokace a stav drobně jako lidé u úkolů – tři písmena kapitálkami, celý název v nápovědě
+  function ab3(n) { var w = String(n || '').trim().split(/\s+/); return (w.length > 1 && w[0].length <= 2 ? w[0].charAt(0) + w[1].slice(0, 2) : w.join('').slice(0, 3)).toUpperCase(); }
+  function tags(x) {
+    var l = x.loan;
+    return (l ? '<span class="wt lent" style="--c:' + (l.to ? (Q.member(l.to).color || '#9AA3D9') : '#9AA3D9') + '" title="Půjčeno: ' + U.esc(lentName(l)) + (l.from ? ' od ' + U.fmt(l.from, { year: true }) : '') + '">→' + U.esc(abbr(lentName(l))) + '</span>' : '') +
+      (multi(x) ? stock(x).map(function (s) { return '<span class="wt eloc" title="' + U.esc((s.l || 'Bez lokace') + ': ' + s.n + ' ks') + '">' + U.esc(ab3(s.l || '–')) + ' ' + s.n + '</span>'; }).join('') :
+        x.loc ? '<span class="wt eloc" title="Lokace: ' + U.esc(x.loc) + '">' + U.esc(ab3(x.loc)) + '</span>' : '') +
+      (x.state ? '<span class="wt est" style="--c:' + Q.eqState(x.state).c + '" title="Stav: ' + U.esc(x.state) + '">' + U.esc(ab3(x.state)) + '</span>' : '');
+  }
+  function cardHtml(x) {
+    var q = qty(x), tk = linked(x.id).filter(Q.active).length;
+    return '<div class="kcard eqcard" draggable="' + (mgr() ? 'true' : 'false') + '" data-eq="' + x.id + '" style="border-left-color:' + Q.eqState(x.state).c + '"><div class="tt">' + U.esc(x.name) + (q !== 1 ? ' <span class="eqn">' + q + ' ks</span>' : '') +
+      (x.note ? ' <span class="ti" title="' + U.esc(x.note) + '">✎</span>' : '') + (tk ? ' <span class="ti" title="Otevřené úkoly k věci: ' + tk + '">☑' + (tk > 1 ? tk : '') + '</span>' : '') + '</div>' +
+      '<div class="tg eqtg">' + tags(x) + '</div></div>';
+  }
   function rowHtml(x) {
     var tk = linked(x.id).filter(Q.active).length, q = qty(x), l = x.loan;
     return '<div class="trow r1 eqrow" data-eq="' + x.id + '"><span class="tt">' + U.esc(x.name) +
       (q !== 1 ? ' <span class="ti eqn">' + q + ' ks</span>' : '') +
       (x.note ? ' <span class="ti" title="' + U.esc(x.note) + '">✎</span>' : '') +
       (tk ? ' <span class="ti" title="Otevřené úkoly k věci: ' + tk + '">☑' + (tk > 1 ? tk : '') + '</span>' : '') + '</span>' +
-      '<span class="tg">' +
-      (l ? '<span class="wt lent" style="--c:' + (l.to ? (Q.member(l.to).color || '#9AA3D9') : '#9AA3D9') + '" title="Půjčeno: ' + U.esc(lentName(l)) + (l.from ? ' od ' + U.fmt(l.from, { year: true }) : '') + '">→' + U.esc(abbr(lentName(l))) + (l.from ? ' ' + U.fmtShort(l.from) : '') + '</span>' : '') +
-      (V.group !== 'cat' && x.cat ? '<span class="sg">' + U.esc(x.cat) + '</span>' : '') +
-      (V.group !== 'loc' && x.loc ? '<span class="sg">' + U.esc(x.loc) + '</span>' : '') +
-      (V.group !== 'state' && x.state ? stTag(x.state) : '') +
-      '</span></div>';
+      '<span class="tg">' + tags(x) + '</span></div>';
   }
+  /* ---------- zadání nové věci (od 4.3, jako Nový úkol) ---------- */
+  var EC = { text: '', cat: '', loc: '', state: '', qty: '1' };
+  function isBulk(t) { return /\n/.test(String(t).trim()) || /\[/.test(t); }
+  function ecDef() { return { cat: EC.cat, loc: EC.loc, state: EC.state || (stateNames()[0] || '') }; }
+  function previewHtml(rows) {
+    if (!rows.length) return '';
+    var bad = rows.filter(function (r) { return r.errs.length; }).length, good = rows.length - bad;
+    return '<div class="bprev"><div class="row nw"><b>Hromadné zadání: ' + good + ' ' + plural(good, 'věc', 'věci', 'věcí') + '</b>' + (bad ? '<span class="err" style="margin:0">' + bad + ' ' + plural(bad, 'řádek', 'řádky', 'řádků') + ' s chybou</span>' : '') + '<span class="sp"></span><button class="btn sm ghost" data-eqx="ai">Návod pro AI</button></div>' +
+      '<div class="blist">' + rows.slice(0, 200).map(function (r) {
+        var x = r.x;
+        return '<div class="bline' + (r.errs.length ? ' bad' : '') + '"><span class="bt">' + U.esc(x.name || '?') + '</span>' + (r.errs.length ? '<span class="berr">' + U.esc(r.errs.join(', ')) + '</span>' :
+          (x.qty !== 1 ? '<span class="bchip">' + x.qty + ' ks</span>' : '') + [x.cat, x.loc, x.state].filter(Boolean).map(function (v) { return '<span class="bchip">' + U.esc(v) + '</span>'; }).join('') + (x.note ? '<span class="bchip">' + U.esc(x.note) + '</span>' : '') + (r.dup ? '<span class="bchip dup">už v seznamu</span>' : '')) + '</div>';
+      }).join('') + '</div>' +
+      '<div class="small mute">Řádek: <code>Název [kategorie] [lokace] [stav] [2 ks] [pozn: …]</code>. Kategorie, Lokace a Stav ve formuláři platí pro řádky, kde chybí. Enter přidá vše, Shift+Enter = nový řádek.</div></div>';
+  }
+  function composerHtml() {
+    var b = isBulk(EC.text), opts = function (l) { return l.map(function (x) { return { v: x, l: x }; }); };
+    return '<div class="card composer eqcomp"><textarea id="eqc" class="ctext" rows="1" placeholder="Nová věc" title="Víc věcí najednou: každá na nový řádek (Shift+Enter), údaje v [závorkách]" autocomplete="off" spellcheck="true">' + U.esc(EC.text) + '</textarea>' +
+      '<div id="eqcb">' + (b ? previewHtml(parse(EC.text, ecDef())) : '') + '</div>' +
+      '<div class="cgrid eqcg">' +
+      '<div><label>Kategorie</label>' + UI.dd('eqc-cat', opts(Q.eqCats()), EC.cat, '—') + '</div>' +
+      '<div><label>Lokace</label>' + UI.dd('eqc-loc', opts(Q.eqLocs()), EC.loc, '—') + '</div>' +
+      '<div><label>Stav</label>' + UI.dd('eqc-state', opts(stateNames()), EC.state || (stateNames()[0] || ''), '—') + '</div>' +
+      '<div><label for="eqc-qty">Počet kusů</label><input type="number" id="eqc-qty" min="0" max="100000" step="1" inputmode="numeric" value="' + U.esc(EC.qty) + '"></div>' +
+      '<div class="cbtn"><button class="btn acc" data-eqx="add">' + (b ? 'Přidat vše' : 'Přidat') + '</button></div></div></div>';
+  }
+  function addFromComposer(root) {
+    var t = EC.text.trim();
+    if (!t) { UI.toast('Napište název věci'); var q = root.querySelector('#eqc'); if (q) q.focus(); return false; }
+    if (isBulk(EC.text)) {
+      var rows = parse(EC.text, ecDef()), bad = rows.filter(function (r) { return r.errs.length; });
+      if (bad.length) { UI.toast('Opravte řádky s chybou (' + bad.length + ') – jsou označené červeně', null, null, 5000); return false; }
+      Store.batch(rows.map(function (r) { return { op: 'put', col: 'equipment', id: U.uid(), data: { name: r.x.name, cat: r.x.cat, loc: r.x.loc, state: r.x.state, qty: r.x.qty, note: r.x.note, loan: null, loans: [] } }; }));
+      Log.add('vybavení', 'hromadně přidáno ' + rows.length); UI.toast('Přidáno ' + rows.length + ' ' + plural(rows.length, 'věc', 'věci', 'věcí'));
+    } else {
+      var n = parseInt(EC.qty, 10), d = ecDef();
+      Store.put('equipment', { name: t.slice(0, 200), cat: d.cat, loc: d.loc, state: d.state, qty: isNaN(n) || n < 0 ? 1 : Math.min(n, 100000), note: '', loan: null, loans: [] });
+      Log.add('vybavení', 'nová: ' + t); UI.toast('Věc přidána');
+    }
+    EC.text = ''; EC.qty = '1';
+    return true;
+  }
+  function bindComposer(root) {
+    var q = root.querySelector('#eqc'); if (!q) return;
+    var bx = root.querySelector('#eqcb'), addB = root.querySelector('[data-eqx=add]');
+    function grow() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight + 2, 260) + 'px'; }
+    function prev() { var b = isBulk(EC.text); bx.innerHTML = b ? previewHtml(parse(EC.text, ecDef())) : ''; addB.textContent = b ? 'Přidat vše' : 'Přidat'; }
+    var prevSoon = U.debounce(prev, 120);
+    q.addEventListener('input', function () { EC.text = q.value; grow(); prevSoon(); });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (addFromComposer(root)) { App.render(true); var n = document.getElementById('eqc'); if (n) n.focus(); } } });
+    UI.bindDd(root.querySelector('.eqcomp'), function (id, v) { EC[id.slice(4)] = v; prev(); });
+    var qi = root.querySelector('#eqc-qty'); qi.addEventListener('input', function () { EC.qty = qi.value; });
+    addB.onclick = function (e) { e.stopPropagation(); if (addFromComposer(root)) { App.render(true); var n = document.getElementById('eqc'); if (n) n.focus(); } };
+    bx.addEventListener('click', function (e) { var a = e.target.closest('[data-eqx=ai]'); if (a) { e.preventDefault(); e.stopPropagation(); aiDialog(); } });
+    grow();
+  }
+  function aiDialog() {
+    var b = UI.open('<h3>Návod pro AI – hromadné vložení vybavení</h3><div class="small mute" style="margin-bottom:8px">Vložte návod do ChatGPT nebo Clauda a za něj svůj seznam věcí. Výsledné řádky zkopírujte do pole Nová věc.</div><textarea class="note-ta" readonly style="min-height:260px">' + U.esc(prompt()) + '</textarea>' +
+      '<div class="acts"><button class="btn" data-x="no">Zavřít</button><span class="sp"></span><button class="btn acc" data-x="cp">Zkopírovat návod</button></div>', { wide: true });
+    b.querySelector('[data-x=no]').onclick = UI.close;
+    b.querySelector('[data-x=cp]').onclick = function () { App.copy(prompt()); };
+  }
+
+  /* ---------- seznam a karty ---------- */
   function render(root) {
+    if (V.inv && mgr()) { invRender(root); return; }
     var list = filtered(), every = all(), lentN = every.filter(function (x) { return x.loan; }).length;
     var pcs = list.reduce(function (s, x) { return s + qty(x); }, 0);
-    var used = {}; every.forEach(function (x) { if (x.state) used[x.state] = (used[x.state] || 0) + 1; });
     var html = '<div class="page-h"><h2>Vybavení</h2><span class="mute">' + list.length + '</span><span class="sp"></span>' +
-      '<div class="seg" data-seg="eqg">' + GB.map(function (g) { return '<button data-v="' + g.v + '"' + (V.group === g.v ? ' class="on"' : '') + '>' + g.l + '</button>'; }).join('') + '</div>' +
-      '<button class="btn" data-act="eqprint" title="Tisk a export CSV">Tisk</button>' +
-      (mgr() ? '<button class="btn" data-act="eqbulk" title="Vložit víc věcí najednou textem">Hromadně</button><button class="btn acc" data-act="eqnew">Přidat věc</button>' : '') + '</div>' +
-      '<div class="tbar"><div class="search">' + IC_SEARCH + '<input id="eqq" type="search" placeholder="Hledat ve vybavení" value="' + U.esc(V.q) + '" autocomplete="off"></div></div>' +
-      '<div class="fchips eqchips">' +
-      '<span class="chip click' + (!V.st && !V.lent ? ' on' : '') + '" data-est="">Všechny stavy</span>' +
-      Q.eqStates().map(function (s) { return '<span class="chip click' + (V.st === s.n ? ' on' : '') + '" data-est="' + U.esc(s.n) + '"><i class="edot" style="background:' + s.c + '"></i>' + U.esc(s.n) + (used[s.n] ? ' <span class="cnt">' + used[s.n] + '</span>' : '') + '</span>'; }).join('') +
-      '<span class="chip click' + (V.lent ? ' on' : '') + '" data-elent>Půjčené' + (lentN ? ' <span class="cnt">' + lentN + '</span>' : '') + '</span></div>' +
-      '<div class="fchips eqchips">' + [''].concat(Q.eqLocs()).map(function (l) { return '<span class="chip click' + (V.loc === l ? ' on' : '') + '" data-eloc="' + U.esc(l) + '">' + (l ? U.esc(l) : 'Všude') + '</span>'; }).join('') + '</div>';
-    if (!every.length) html += '<div class="card empty">Zatím tu nic není.' + (mgr() ? ' Přidejte první věc tlačítkem <b>Přidat věc</b>, nebo jich vložte víc najednou přes <b>Hromadně</b>.' : '') + '</div>';
+      '<div class="seg" data-seg="eqv">' + [['cards', 'Karty'], ['list', 'Seznam']].map(function (g) { return '<button data-v="' + g[0] + '"' + (V.view === g[0] ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
+      '<button class="btn" data-act="eqprint" title="Stáhnout jako PDF, TXT, JSON nebo CSV">Stáhnout</button>' +
+      (mgr() ? '<button class="btn" data-act="eqinv" title="Inventarizace vybraných kategorií">Inventarizace' + (draft() ? ' •' : '') + '</button>' : '') +
+      (mgr() ? '<button class="btn acc" data-act="eqnew">' + (V.comp ? 'Skrýt formulář' : 'Nová věc') + '</button>' : '') + '</div>' +
+      (V.invDone && S.inventories[V.invDone] ? invDoneHtml(S.inventories[V.invDone]) : '') +
+      (V.comp && mgr() ? composerHtml() : '') +
+      '<div class="tbar"><div class="search">' + IC_SEARCH + '<input id="eqq" type="search" placeholder="Hledat ve vybavení" value="' + U.esc(V.q) + '" autocomplete="off"></div>' +
+      '<div class="fwrap' + (V.fopen ? ' open' : '') + '" id="eqfw"><button class="ibtn" id="eqfb" title="Filtry" aria-label="Filtry">' + IC_FILTER + (changed() ? '<span class="dotf"></span>' : '') + '</button>' +
+      '<div class="fpanel"><div class="fin"><div class="fgrid2">' +
+      '<div><label>Stav</label><select id="eqf-st">' + UI.opts(stateNames(), V.st, 'Všechny') + '</select></div>' +
+      '<div><label>Lokace</label><select id="eqf-loc">' + UI.opts(Q.eqLocs(), V.loc, 'Všude') + '</select></div>' +
+      '<div class="full2"><label>Půjčení</label><select id="eqf-lent">' + UI.opts([{ v: 'yes', l: 'Jen půjčené' + (lentN ? ' (' + lentN + ')' : '') }, { v: 'no', l: 'Jen nepůjčené' }], V.lent, 'Všechny') + '</select></div>' +
+      (changed() ? '<div class="full2"><button class="btn" data-act="eqfreset">Výchozí filtry</button></div>' : '') +
+      '</div></div></div></div></div>';
+    if (!every.length) html += '<div class="card empty">Zatím tu nic není.' + (mgr() ? ' Přidejte první věc tlačítkem <b>Nová věc</b> – víc věcí najednou, každou na nový řádek.' : '') + '</div>';
     else if (!list.length) html += '<div class="card empty">Žádná věc neodpovídá filtru.</div>';
     else {
+      var gs = groups(list, 'cat');
       html += '<div class="small mute eqsum">' + list.length + ' ' + plural(list.length, 'položka', 'položky', 'položek') + ' · ' + pcs + ' ks' + (lentN ? ' · půjčeno ' + lentN : '') + '</div>';
-      html += groups(list, V.group).map(function (g) {
-        return '<div class="grp">' + (g.label ? '<div class="grp-h">' + (V.group === 'state' && g.key ? '<i class="edot" style="background:' + Q.eqState(g.key).c + '"></i>' : '') + U.esc(g.label) + ' <span class="cnt">' + g.items.length + '</span></div>' : '') + g.items.map(rowHtml).join('') + '</div>';
+      if (V.view === 'cards') html += '<div class="kanban eqkan" style="grid-template-columns:repeat(' + gs.length + ',minmax(' + (gs.length > 4 ? 200 : 240) + 'px,1fr))">' + gs.map(function (g) {
+        return '<div class="kcol" data-ecol="' + U.esc(g.key) + '"><h4><span>' + U.esc(g.label) + '</span><span>' + g.items.length + '</span></h4>' + g.items.map(cardHtml).join('') + '</div>';
+      }).join('') + '</div>';
+      else html += gs.map(function (g) {
+        return '<div class="grp"><div class="grp-h">' + U.esc(g.label) + ' <span class="cnt">' + g.items.length + '</span></div>' + g.items.map(rowHtml).join('') + '</div>';
       }).join('');
     }
     root.innerHTML = html;
+    bindComposer(root);
     root.querySelector('#eqq').addEventListener('input', U.debounce(function (e) { V.q = e.target.value; App.render(); }, 150));
-    root.querySelectorAll('[data-seg=eqg] button').forEach(function (b) { b.onclick = function () { V.group = b.getAttribute('data-v'); saveV(); App.render(true); }; });
-    root.querySelectorAll('[data-est]').forEach(function (c) { c.onclick = function () { var v = c.getAttribute('data-est'); V.st = V.st === v ? '' : v; V.lent = false; saveV(); App.render(true); }; });
-    var le = root.querySelector('[data-elent]'); le.onclick = function () { V.lent = !V.lent; V.st = ''; saveV(); App.render(true); };
-    root.querySelectorAll('[data-eloc]').forEach(function (c) { c.onclick = function () { V.loc = c.getAttribute('data-eloc'); saveV(); App.render(true); }; });
+    root.querySelectorAll('[data-seg=eqv] button').forEach(function (b) { b.onclick = function () { V.view = b.getAttribute('data-v'); saveV(); App.render(true); }; });
+    var fw = root.querySelector('#eqfw');
+    root.querySelector('#eqfb').onclick = function (e) { e.stopPropagation(); V.fopen = !V.fopen; fw.classList.toggle('open', V.fopen); };
+    [['eqf-st', 'st'], ['eqf-loc', 'loc'], ['eqf-lent', 'lent']].forEach(function (p) { var s = root.querySelector('#' + p[0]); s.onchange = function () { V[p[1]] = s.value; saveV(); App.render(true); }; });
     var a = function (n, fn) { var b = root.querySelector('[data-act=' + n + ']'); if (b) b.onclick = fn; };
-    a('eqnew', function () { edit(null); });
+    a('eqfreset', function () { V.st = V.loc = V.lent = ''; saveV(); App.render(true); });
+    a('eqnew', function () { V.comp = !V.comp; App.render(true); if (V.comp) { var q = document.getElementById('eqc'); if (q) q.focus(); } });
     a('eqprint', printDialog);
-    a('eqbulk', bulkDialog);
-    root.onclick = function (e) { var r = e.target.closest('[data-eq]'); if (r) edit(r.getAttribute('data-eq')); };
+    a('eqinv', invDialog);
+    var ip = root.querySelector('[data-x=ipdf]'); if (ip) ip.onclick = function () { Printout.print(invDoc(S.inventories[V.invDone])); };
+    var ic = root.querySelector('[data-x=iclose]'); if (ic) ic.onclick = function () { V.invDone = null; App.render(true); };
+    root.onclick = function (e) {
+      if (V.fopen && !e.target.closest('#eqfw')) { V.fopen = false; fw.classList.remove('open'); }
+      if (e.target.closest('.eqcomp')) return;
+      var r = e.target.closest('[data-eq]'); if (r) edit(r.getAttribute('data-eq'));
+    };
+    // karty: přetažením do jiného sloupce se změní kategorie
+    if (!mgr()) return;
+    var dragId = null;
+    root.querySelectorAll('.eqcard').forEach(function (c) {
+      c.addEventListener('dragstart', function (e) { window.__dragging = true; dragId = c.getAttribute('data-eq'); c.classList.add('dragging'); e.dataTransfer.setData('text/plain', dragId); });
+      c.addEventListener('dragend', function () { window.__dragging = false; c.classList.remove('dragging'); });
+    });
+    root.querySelectorAll('[data-ecol]').forEach(function (col) {
+      col.addEventListener('dragover', function (e) { e.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave', function () { col.classList.remove('over'); });
+      col.addEventListener('drop', function (e) {
+        e.preventDefault(); col.classList.remove('over'); window.__dragging = false;
+        var id = dragId || e.dataTransfer.getData('text/plain'), k = col.getAttribute('data-ecol'), x = S.equipment[id];
+        if (x && (x.cat || '') !== k) Store.patch('equipment', id, { cat: k });
+      });
+    });
   }
 
   /* ---------- detail věci ---------- */
@@ -4159,13 +4340,13 @@ var Equip = (function () {
       var q = function (s) { return box.querySelector(s); };
       if (!q('#eq-name')) return;
       x.name = q('#eq-name').value.trim();
-      x.cat = q('#eq-cat').value; x.loc = q('#eq-loc').value;
-      var n = parseInt(q('#eq-qty').value, 10); x.qty = isNaN(n) || n < 0 ? 0 : Math.min(n, 100000);
+      x.cat = q('#eq-cat').value;
+      setStock(x, Array.prototype.map.call(box.querySelectorAll('#eq-stock .eqsk'), function (r) { var n = parseInt(r.querySelector('input').value, 10); return { l: r.querySelector('select').value, n: isNaN(n) ? 0 : n }; }), true);
       x.note = q('#eq-note').value;
     }
     function dirty() { sync(); return isNew ? !!x.name : sig(x) !== sig(orig); }
     function save(closeAfter) {
-      sync();
+      sync(); setStock(x, stock(x));
       if (!x.name) { UI.toast('Chybí název věci'); var n = box.querySelector('#eq-name'); if (n) n.focus(); return false; }
       if (isNew) { var c = U.clone(x); Store.put('equipment', c); UI.toast('Věc přidána'); Log.add('vybavení', 'nová: ' + x.name); isNew = false; }
       else {
@@ -4187,18 +4368,19 @@ var Equip = (function () {
       onClose: function () { App.render(); }
     });
     function opt(list, v) { return list.indexOf(v) < 0 && v ? [v].concat(list) : list; }
-    function draw() {
-      if (box.querySelector('#eq-name')) sync();
+    function draw(noSync) {
+      if (!noSync && box.querySelector('#eq-name')) sync();
       var l = x.loan, tasks = isNew ? [] : U.sortBy(linked(x.id), function (t) { return (Q.closed(t) ? '1' : '0') + (t.due || '9999'); });
       var states = Q.eqStates().slice(); if (x.state && stateNames().indexOf(x.state) < 0) states.unshift({ n: x.state, c: '#8487A8' });
       var mem = Q.members().map(function (m) { return { v: m.id, l: m.name }; }).concat([{ v: '_o', l: 'Někdo jiný…' }]);
       box.querySelector('#eqdet').innerHTML =
         '<div class="row"><span class="mute small">' + (isNew ? 'Nová věc' : 'Vybavení') + '</span><span class="sp"></span><button class="btn ghost sm" data-x="close">Zavřít</button></div>' +
         '<input class="big-in" id="eq-name" placeholder="Název věci" value="' + U.esc(x.name) + '"' + (isNew ? ' autofocus' : '') + '>' +
-        '<div class="fgrid"><div><label class="fl">Kategorie</label><select id="eq-cat" class="full">' + UI.opts(opt(Q.eqCats(), x.cat), x.cat || '', '—') + '</select></div>' +
-        '<div><label class="fl">Lokace</label><select id="eq-loc" class="full">' + UI.opts(opt(Q.eqLocs(), x.loc), x.loc || '', '—') + '</select></div></div>' +
+        '<label class="fl">Kategorie</label><select id="eq-cat" class="full">' + UI.opts(opt(Q.eqCats(), x.cat), x.cat || '', '—') + '</select>' +
         '<label class="fl">Stav</label><div class="kq big eqst" id="eq-st">' + states.map(function (s) { return '<button type="button" data-sv="' + U.esc(s.n) + '"' + (x.state === s.n ? ' class="on"' : '') + ' style="--c:' + s.c + '"><i class="edot"></i>' + U.esc(s.n) + '</button>'; }).join('') + '</div>' +
-        '<div class="fgrid"><div><label class="fl">Počet kusů</label><input type="number" id="eq-qty" class="full" min="0" max="100000" step="1" inputmode="numeric" value="' + qty(x) + '"></div><div></div></div>' +
+        '<label class="fl">Počet kusů a lokace <span class="mute">– jedna věc může být na víc místech</span></label><div id="eq-stock">' + stock(x).map(function (s, i, a) {
+          return '<div class="eqsk"><select class="grow">' + UI.opts(opt(Q.eqLocs(), s.l), s.l, '— bez lokace —') + '</select><input type="number" min="0" max="100000" step="1" inputmode="numeric" value="' + s.n + '" aria-label="Počet kusů"><span class="small mute">ks</span>' + (a.length > 1 && !ro ? '<button type="button" class="btn ghost xs" data-sdel="' + i + '" title="Odebrat lokaci">✕</button>' : '') + '</div>';
+        }).join('') + '</div>' + (ro ? '' : '<div class="row" style="margin-top:6px"><button type="button" class="btn ghost sm" data-x="addloc">+ Další lokace</button><span class="sp"></span><span class="small mute" id="eq-tot">' + (multi(x) ? 'celkem ' + qty(x) + ' ks' : '') + '</span></div>') +
         '<label class="fl">Půjčeno</label><div class="tnote eqloan">' +
         (l ? '<div class="row"><span>→ <b>' + U.esc(lentName(l)) + '</b>' + (l.from ? ' <span class="mute">od ' + U.fmt(l.from, { year: true }) + '</span>' : '') + '</span><span class="sp"></span>' + (ro ? '' : '<button class="btn acc sm" data-x="back">Vráceno</button>') + '</div>'
           : lendOpen ? '<div class="fgrid"><div><label class="fl">Komu</label><select id="eq-to" class="full">' + UI.opts(mem, '', '—') + '</select><input id="eq-toname" class="full hidden" placeholder="Jméno" style="margin-top:6px"></div>' +
@@ -4224,6 +4406,9 @@ var Equip = (function () {
       if (!ro) b.querySelectorAll('[data-sv]').forEach(function (s) {
         s.onclick = function () { x.state = s.getAttribute('data-sv'); b.querySelectorAll('[data-sv]').forEach(function (y) { y.classList.toggle('on', y === s); }); };
       });
+      var al = q('[data-x=addloc]'); if (al) al.onclick = function () { sync(); var st = stock(x), used = st.map(function (s) { return s.l; }), free = Q.eqLocs().filter(function (l) { return used.indexOf(l) < 0; }); x.locs = st.concat([{ l: free[0] || '', n: 0 }]); draw(true); var ins = box.querySelectorAll('#eq-stock input'); if (ins.length) ins[ins.length - 1].focus(); };
+      b.querySelectorAll('[data-sdel]').forEach(function (d) { d.onclick = function () { sync(); var st = stock(x); st.splice(+d.getAttribute('data-sdel'), 1); setStock(x, st, true); draw(true); }; });
+      b.querySelectorAll('#eq-stock input').forEach(function (i) { i.addEventListener('input', function () { var t = 0, n = 0; box.querySelectorAll('#eq-stock input').forEach(function (y) { t += parseInt(y.value, 10) || 0; n++; }); var e = q('#eq-tot'); if (e) e.textContent = n > 1 ? 'celkem ' + t + ' ks' : ''; }); });
       var ld = q('[data-x=lend]'); if (ld) ld.onclick = function () { sync(); lendOpen = true; draw(); };
       var ln = q('[data-x=lendno]'); if (ln) ln.onclick = function () { sync(); lendOpen = false; draw(); };
       var to = q('#eq-to'); if (to) to.onchange = function () { q('#eq-toname').classList.toggle('hidden', to.value !== '_o'); if (to.value === '_o') q('#eq-toname').focus(); };
@@ -4259,27 +4444,186 @@ var Equip = (function () {
   function taskBox(eqId, ro) {
     var x = S.equipment[eqId]; if (!x) return '';
     return '<label class="fl">Vybavení</label><div class="tnote teq"><div class="row"><b>' + U.esc(x.name) + '</b>' + (qty(x) !== 1 ? '<span class="mute small">' + qty(x) + ' ks</span>' : '') + '<span class="sp"></span>' + (x.state ? stTag(x.state) : '') + '</div>' +
-      '<div class="small mute">' + [x.cat, x.loc, x.loan ? 'půjčeno: ' + lentName(x.loan) : ''].filter(Boolean).map(U.esc).join(' · ') + '</div>' +
+      '<div class="small mute">' + [x.cat, stockTxt(x), x.loan ? 'půjčeno: ' + lentName(x.loan) : ''].filter(Boolean).map(U.esc).join(' · ') + '</div>' +
       '<div class="tnote-b"><button class="btn sm" data-x="openeq">Otevřít věc</button>' + (ro ? '' : '<button class="btn ghost sm" data-x="uneq">Odepnout</button>') + '</div></div>';
   }
 
   /* ---------- tisk a CSV ---------- */
   var ps = { scope: 'view', group: '', note: true, check: true };
   function setOf(scope) { return scope === 'all' ? all() : filtered(); }
+  // od 4.4: Stáhnout – PDF (přes tisk), TXT, JSON, CSV
   function printDialog() {
-    if (!ps.group) ps.group = V.group;
-    var b = UI.open('<h3>Tisk a export vybavení</h3>' +
+    if (!ps.group) ps.group = 'cat';
+    var b = UI.open('<h3>Stáhnout vybavení</h3>' +
       '<label class="fl">Které věci</label><select id="eps" class="full">' + UI.opts([{ v: 'view', l: 'Zobrazené (podle filtrů) – ' + filtered().length }, { v: 'all', l: 'Všechny – ' + all().length }], ps.scope) + '</select>' +
       '<label class="fl">Seskupit</label><select id="epg" class="full">' + UI.opts(GB.concat([{ v: 'none', l: 'Nic' }]), ps.group) + '</select>' +
-      '<label class="fl">Zahrnout</label><div class="pinc"><label class="row"><input type="checkbox" id="epn"' + (ps.note ? ' checked' : '') + '> Poznámky</label><label class="row"><input type="checkbox" id="epc"' + (ps.check ? ' checked' : '') + '> Sloupec na odškrtnutí (inventura)</label></div>' +
-      '<div class="small mute" style="margin-top:10px">Tisk: A4 na výšku, tabulka s kategorií, lokací, stavem, počtem kusů a půjčením. Export: tabulka CSV pro Excel nebo Google Tabulky.</div>' +
-      '<div class="acts"><button class="btn" data-x="no">Zavřít</button><span class="sp"></span><button class="btn" data-x="csv">Export CSV</button><button class="btn acc" data-x="ok">Tisknout</button></div>');
+      '<label class="fl">Zahrnout</label><div class="pinc"><label class="row"><input type="checkbox" id="epn"' + (ps.note ? ' checked' : '') + '> Poznámky</label><label class="row"><input type="checkbox" id="epc"' + (ps.check ? ' checked' : '') + '> Sloupec na odškrtnutí (PDF)</label></div>' +
+      '<label class="fl">Formát</label><div class="dlgrid">' +
+      '<button class="dlb" data-dl="pdf"><b>PDF</b><span>tabulka A4 k tisku nebo uložení</span></button>' +
+      '<button class="dlb" data-dl="txt"><b>TXT</b><span>čitelný seznam</span></button>' +
+      '<button class="dlb" data-dl="json"><b>JSON</b><span>data pro zálohu a jiné aplikace</span></button>' +
+      '<button class="dlb" data-dl="csv"><b>CSV</b><span>tabulka pro Excel</span></button></div>' +
+      '<div class="small mute" style="margin-top:10px">PDF se otevře jako náhled tisku – zvolte <b>Uložit jako PDF</b> (na iPhonu Sdílet → Uložit do Souborů).</div>' +
+      '<div class="acts"><span class="sp"></span><button class="btn" data-x="no">Zavřít</button></div>');
     function read() { ps.scope = b.querySelector('#eps').value; ps.group = b.querySelector('#epg').value; ps.note = b.querySelector('#epn').checked; ps.check = b.querySelector('#epc').checked; }
     b.querySelector('[data-x=no]').onclick = UI.close;
-    b.querySelector('[data-x=ok]').onclick = function () { read(); var l = setOf(ps.scope); if (!l.length) { UI.toast('Žádné věci k tisku'); return; } UI.close(); Printout.print(printDoc(l, ps)); };
-    b.querySelector('[data-x=csv]').onclick = function () { read(); var l = setOf(ps.scope); if (!l.length) { UI.toast('Žádné věci k exportu'); return; } exportCsv(l, ps); };
+    b.querySelectorAll('[data-dl]').forEach(function (x) {
+      x.onclick = function () {
+        read(); var l = setOf(ps.scope), f = x.getAttribute('data-dl'); if (!l.length) { UI.toast('Žádné věci ke stažení'); return; }
+        if (f === 'pdf') { UI.close(); Printout.print(printDoc(l, ps)); }
+        else if (f === 'csv') exportCsv(l, ps);
+        else if (f === 'txt') { U.download(fname('txt'), txtDoc(l, ps), 'text/plain;charset=utf-8'); UI.toast('Staženo: ' + fname('txt')); }
+        else { U.download(fname('json'), JSON.stringify(jsonDoc(l), null, 1), 'application/json'); UI.toast('Staženo: ' + fname('json')); }
+        Log.add('export', 'vybavení ' + f + ' ' + l.length);
+      };
+    });
+  }
+  function fname(ext) { return 'artimo-vybaveni_' + U.today() + '.' + ext; }
+  function txtDoc(list, o) {
+    if (o.group === 'loc') list = byLoc(list);
+    var out = ['ARTIMO – VYBAVENÍ', 'Staženo: ' + U.fmtTs(Date.now()) + ' · ' + (Store.me ? Store.me.name : '') + ' · ' + list.length + ' ' + plural(list.length, 'položka', 'položky', 'položek') + ' · ' + list.reduce(function (s, x) { return s + qty(x); }, 0) + ' ks', ''];
+    groups(list, o.group).forEach(function (g) {
+      if (g.label) out.push('== ' + g.label.toUpperCase() + ' (' + g.items.length + ') ==');
+      g.items.forEach(function (x) {
+        var l = x.loan;
+        out.push('• ' + x.name + ' – ' + qty(x) + ' ks' + [o.group !== 'cat' ? x.cat : '', o.group !== 'loc' || x._part ? stockTxt(x) : '', x.state].filter(Boolean).map(function (v) { return ' · ' + v; }).join('') +
+          (l ? ' · půjčeno: ' + lentName(l) + (l.from ? ' od ' + U.fmt(l.from, { year: true }) : '') : '') + (o.note && x.note ? '\n  ' + String(x.note).replace(/\n/g, ' ') : ''));
+      });
+      out.push('');
+    });
+    return out.join('\n');
+  }
+  function jsonDoc(list) {
+    return { app: 'ArtimoBoard', typ: 'vybaveni', verze: APP_VERSION, stazeno: new Date().toISOString(), stahl: Store.me ? Store.me.name : '',
+      ciselniky: { kategorie: Q.eqCats(), lokace: Q.eqLocs(), stavy: Q.eqStates() },
+      polozky: U.sortBy(list, function (x) { return (x.cat || '~') + U.norm(x.name); }).map(function (x) {
+        return { id: x.id, nazev: x.name, kategorie: x.cat || '', stav: x.state || '', kusu: qty(x), lokace: stock(x).map(function (s) { return { lokace: s.l, kusu: s.n }; }), poznamka: x.note || '',
+          pujceno: x.loan ? { komu: lentName(x.loan), od: x.loan.from || '' } : null, historie_pujceni: (x.loans || []).map(function (h) { return { komu: lentName(h), od: h.from || '', vraceno: h.back || '' }; }) };
+      }) };
+  }
+
+  /* ---------- inventarizace (od 4.4) ---------- */
+  var INVK = 'ab_inv_draft';
+  function draft() { return U.ls(INVK); }
+  function saveDraft(d) { if (d) U.ls(INVK, d); else { try { localStorage.removeItem(INVK); } catch (e) { } } }
+  function invRows(cats) {
+    var rows = [];
+    U.sortBy(all().filter(function (x) { return cats.indexOf(x.cat || '') >= 0; }), function (x) { var i = Q.eqCats().indexOf(x.cat); return (i < 0 ? 99 : 10 + i) + U.norm(x.name); }).forEach(function (x) {
+      stock(x).forEach(function (s) { rows.push({ k: x.id + '|' + s.l, id: x.id, name: x.name, cat: x.cat || '', loc: s.l, n: s.n, state: x.state || '', lent: x.loan ? lentName(x.loan) : '' }); });
+    });
+    return rows;
+  }
+  function rowDone(r, v) { return !!v && (v.ok || 0) + (v.miss || 0) + (v.brk || 0) >= Math.max(1, r.n); }
+  function invDialog() {
+    if (!mgr()) { UI.toast('Inventarizaci provádí správce'); return; }
+    var d = draft(), cats = [''].concat(Q.eqCats()).filter(function (c, i) { return i ? true : all().some(function (x) { return !x.cat; }); }), cnt = {};
+    all().forEach(function (x) { cnt[x.cat || ''] = (cnt[x.cat || ''] || 0) + 1; });
+    var hist = U.sortBy(U.vals(S.inventories), function (r) { return -(r.at || 0); }).slice(0, 20);
+    var b = UI.open('<h3>Inventarizace</h3>' +
+      (d ? '<div class="tnote" style="margin-bottom:12px"><div class="row"><span><b>Rozpracovaná</b> · ' + U.esc(d.cats.map(function (c) { return c || 'Bez kategorie'; }).join(', ')) + ' · ' + U.fmtTs(d.at) + '<br><span class="small mute">' + Object.keys(d.v).filter(function (k) { return rowDone(d.rows.filter(function (r) { return r.k === k; })[0] || { n: 1 }, d.v[k]); }).length + ' z ' + d.rows.length + ' zkontrolováno</span></span><span class="sp"></span><button class="btn ghost sm" data-x="drop">Zahodit</button><button class="btn acc sm" data-x="cont">Pokračovat</button></div></div>' : '') +
+      '<label class="fl">Které kategorie inventarizovat</label><div class="invcats">' + cats.map(function (c) { return '<label class="row"><input type="checkbox" data-ic="' + U.esc(c) + '"' + (cnt[c] ? ' checked' : ' disabled') + '> ' + U.esc(c || 'Bez kategorie') + ' <span class="mute small">' + (cnt[c] || 0) + '</span></label>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:6px"><button class="btn ghost xs" data-x="all">Vše</button><button class="btn ghost xs" data-x="none">Nic</button></div>' +
+      (hist.length ? '<label class="fl">Dřívější inventarizace</label><div class="bklist">' + hist.map(function (r) {
+        var t = r.tot || {};
+        return '<div class="bkr"><span><b>' + U.fmtTs(r.at) + '</b> · ' + U.esc(Q.member(r.by).name) + '<br><span class="small mute">' + U.esc((r.cats || []).map(function (c) { return c || 'Bez kategorie'; }).join(', ')) + ' · OK ' + (t.ok || 0) + ' · chybí ' + (t.miss || 0) + ' · rozbité ' + (t.brk || 0) + '</span></span><span class="sp"></span><button class="btn xs" data-ipdf="' + r.id + '">PDF</button></div>';
+      }).join('') + '</div>' : '') +
+      '<div class="acts"><button class="btn" data-x="no">Zavřít</button><span class="sp"></span><button class="btn acc" data-x="go">' + (d ? 'Začít novou' : 'Začít inventarizaci') + '</button></div>');
+    b.querySelector('[data-x=no]').onclick = UI.close;
+    b.querySelector('[data-x=all]').onclick = function () { b.querySelectorAll('[data-ic]:not(:disabled)').forEach(function (c) { c.checked = true; }); };
+    b.querySelector('[data-x=none]').onclick = function () { b.querySelectorAll('[data-ic]').forEach(function (c) { c.checked = false; }); };
+    b.querySelectorAll('[data-ipdf]').forEach(function (x) { x.onclick = function () { var r = S.inventories[x.getAttribute('data-ipdf')]; if (r) Printout.print(invDoc(r)); }; });
+    var cont = b.querySelector('[data-x=cont]'); if (cont) cont.onclick = function () { UI.close(); V.inv = true; window.scrollTo(0, 0); App.render(true); };
+    var dr = b.querySelector('[data-x=drop]'); if (dr) dr.onclick = function () { UI.confirm('Zahodit inventarizaci', 'Rozpracovaná inventarizace se smaže a nic se neuloží.', 'Zahodit', true).then(function (ok) { if (ok) { saveDraft(null); UI.close(); invDialog(); } }); };
+    b.querySelector('[data-x=go]').onclick = function () {
+      var cs = Array.prototype.filter.call(b.querySelectorAll('[data-ic]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-ic'); });
+      if (!cs.length) { UI.toast('Vyberte aspoň jednu kategorii'); return; }
+      var go = function () { saveDraft({ id: U.uid(), at: Date.now(), cats: cs, rows: invRows(cs), v: {} }); UI.close(); V.inv = true; window.scrollTo(0, 0); App.render(true); };
+      if (d) UI.confirm('Začít novou inventarizaci', 'Rozpracovaná inventarizace se zahodí.', 'Začít novou', true).then(function (ok) { if (ok) go(); }); else go();
+    };
+  }
+  function invRowHtml(r, v) {
+    v = v || {}; var done = rowDone(r, v), sum = (v.ok || 0) + (v.miss || 0) + (v.brk || 0);
+    var st = !done ? '' : v.miss ? 'miss' : v.brk ? 'brk' : 'ok';
+    var ctl = r.n === 1 ? '<div class="invb">' + [['ok', 'OK'], ['miss', 'NENÍ'], ['brk', 'ROZBITÉ']].map(function (b) { return '<button type="button" class="ib-' + b[0] + (v[b[0]] ? ' on' : '') + '" data-iv="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>'
+      : '<div class="invn">' + [['ok', 'Je'], ['miss', 'Není'], ['brk', 'Rozbité']].map(function (b) { return '<label class="ib-' + b[0] + '"><span>' + b[1] + '</span><input type="number" min="0" max="100000" inputmode="numeric" data-in="' + b[0] + '" value="' + (v[b[0]] != null ? v[b[0]] : '') + '" placeholder="0"></label>'; }).join('') +
+        '<button type="button" class="btn ghost xs" data-iall>Vše OK</button></div>';
+    return '<div class="invr' + (st ? ' ' + st : '') + '" data-ik="' + U.esc(r.k) + '"><div class="invt"><b>' + U.esc(r.name) + '</b><span class="small mute">' + U.esc(r.loc || 'bez lokace') + ' · v evidenci ' + r.n + ' ks' + (r.lent ? ' · půjčeno: ' + U.esc(r.lent) : '') + '</span>' +
+      (r.n > 1 && sum && sum !== r.n ? '<span class="small invw">' + (sum > r.n ? 'napočítáno ' + sum + ', víc než v evidenci' : 'zatím ' + sum + ' z ' + r.n) + '</span>' : '') + '</div>' + ctl + '</div>';
+  }
+  function invRender(root) {
+    var d = draft(); if (!d) { V.inv = false; render(root); return; }
+    var n = d.rows.filter(function (r) { return rowDone(r, d.v[r.k]); }).length, gs = {}, ord = [];
+    d.rows.forEach(function (r) { var k = r.cat; if (!(k in gs)) { gs[k] = []; ord.push(k); } gs[k].push(r); });
+    root.innerHTML = '<div class="page-h"><h2>Inventarizace</h2><span class="mute" id="invcnt">' + n + ' / ' + d.rows.length + '</span><span class="sp"></span><button class="btn" data-x="pause" title="Inventarizace zůstane rozpracovaná v tomto zařízení">Přerušit</button><button class="btn acc" data-x="fin">Dokončit</button></div>' +
+      '<div class="invbar"><i id="invprog" style="width:' + (d.rows.length ? Math.round(100 * n / d.rows.length) : 0) + '%"></i></div>' +
+      '<div class="small mute" style="margin:8px 4px 12px">Začato ' + U.fmtTs(d.at) + ' · ' + U.esc(d.cats.map(function (c) { return c || 'Bez kategorie'; }).join(', ')) + '. U věci po jednom kusu klepněte OK, NENÍ nebo ROZBITÉ; u víc kusů napište počty.</div>' +
+      ord.map(function (k) { return '<div class="grp"><div class="grp-h">' + U.esc(k || 'Bez kategorie') + ' <span class="cnt">' + gs[k].length + '</span></div>' + gs[k].map(function (r) { return invRowHtml(r, d.v[r.k]); }).join('') + '</div>'; }).join('') +
+      '<div class="row" style="margin:16px 0"><span class="sp"></span><button class="btn acc" data-x="fin2">Dokončit inventarizaci</button></div>';
+    function upd(k) {
+      var dd = draft(), r = dd.rows.filter(function (x) { return x.k === k; })[0], el = root.querySelector('[data-ik="' + k.replace(/"/g, '\\"') + '"]');
+      var nn = dd.rows.filter(function (x) { return rowDone(x, dd.v[x.k]); }).length;
+      root.querySelector('#invcnt').textContent = nn + ' / ' + dd.rows.length; root.querySelector('#invprog').style.width = Math.round(100 * nn / dd.rows.length) + '%';
+      if (el && r.n === 1) { var t = document.createElement('div'); t.innerHTML = invRowHtml(r, dd.v[k]); el.parentNode.replaceChild(t.firstChild, el); }
+      else if (el) { var v = dd.v[k] || {}, done = rowDone(r, v); el.className = 'invr' + (done ? ' ' + (v.miss ? 'miss' : v.brk ? 'brk' : 'ok') : ''); var w = el.querySelector('.invw'), sum = (v.ok || 0) + (v.miss || 0) + (v.brk || 0); var txt = sum && sum !== r.n ? (sum > r.n ? 'napočítáno ' + sum + ', víc než v evidenci' : 'zatím ' + sum + ' z ' + r.n) : ''; if (!w && txt) { w = document.createElement('span'); w.className = 'small invw'; el.querySelector('.invt').appendChild(w); } if (w) w.textContent = txt; }
+    }
+    root.onclick = function (e) {
+      var row = e.target.closest('[data-ik]'); if (!row) return;
+      var k = row.getAttribute('data-ik'), dd = draft(), r = dd.rows.filter(function (x) { return x.k === k; })[0];
+      var b = e.target.closest('[data-iv]');
+      if (b) { var w = b.getAttribute('data-iv'), cur = dd.v[k] || {}; dd.v[k] = cur[w] ? {} : (function () { var o = { ok: 0, miss: 0, brk: 0 }; o[w] = 1; return o; })(); saveDraft(dd); upd(k); return; }
+      if (e.target.closest('[data-iall]')) { dd.v[k] = { ok: r.n, miss: 0, brk: 0 }; saveDraft(dd); row.querySelector('[data-in=ok]').value = r.n; row.querySelector('[data-in=miss]').value = 0; row.querySelector('[data-in=brk]').value = 0; upd(k); }
+    };
+    root.querySelectorAll('[data-in]').forEach(function (i) {
+      i.addEventListener('input', function () {
+        var row = i.closest('[data-ik]'), k = row.getAttribute('data-ik'), dd = draft(), o = {};
+        row.querySelectorAll('[data-in]').forEach(function (y) { var n = parseInt(y.value, 10); o[y.getAttribute('data-in')] = isNaN(n) || n < 0 ? 0 : Math.min(n, 100000); });
+        dd.v[k] = o; saveDraft(dd); upd(k);
+      });
+    });
+    root.querySelector('[data-x=pause]').onclick = function () { V.inv = false; App.render(true); UI.toast('Inventarizace je rozpracovaná – pokračovat jde přes tlačítko Inventarizace'); };
+    var fin = function () {
+      var dd = draft(), left = dd.rows.filter(function (r) { return !rowDone(r, dd.v[r.k]); }).length;
+      var bx = UI.open('<h3>Dokončit inventarizaci</h3>' + (left ? '<div class="err" style="margin-bottom:8px">' + left + ' ' + plural(left, 'položka není zkontrolovaná', 'položky nejsou zkontrolované', 'položek není zkontrolovaných') + ' – v záznamu budou jako nezkontrolované.</div>' : '') +
+        '<label class="fl">Poznámka k inventarizaci</label><textarea id="invnote" rows="3" placeholder="nepovinné"></textarea>' +
+        '<div class="acts"><button class="btn" data-x="no">Zpět</button><span class="sp"></span><button class="btn acc" data-x="ok">Dokončit a uložit záznam</button></div>');
+      bx.querySelector('[data-x=no]').onclick = UI.close;
+      bx.querySelector('[data-x=ok]').onclick = function () {
+        var tot = { ok: 0, miss: 0, brk: 0, ev: 0, open: 0 };
+        var rows = dd.rows.map(function (r) { var v = dd.v[r.k] || {}, done = rowDone(r, v); tot.ev += r.n; if (done) { tot.ok += v.ok || 0; tot.miss += v.miss || 0; tot.brk += v.brk || 0; } else tot.open++; return { eqId: r.id, name: r.name, cat: r.cat, loc: r.loc, n: r.n, state: r.state, lent: r.lent, ok: v.ok || 0, miss: v.miss || 0, brk: v.brk || 0, done: done }; });
+        var rec = { id: dd.id, at: Date.now(), started: dd.at, by: Store.me.uid, byName: Store.me.name, cats: dd.cats, rows: rows, tot: tot, note: bx.querySelector('#invnote').value.trim() };
+        Store.put('inventories', U.clone(rec)); saveDraft(null); Log.add('inventarizace', 'dokončena: ' + rows.length + ' položek');
+        UI.close(); V.inv = false; V.invDone = rec.id; App.render(true); window.scrollTo(0, 0);
+      };
+    };
+    root.querySelector('[data-x=fin]').onclick = fin; root.querySelector('[data-x=fin2]').onclick = fin;
+  }
+  function invDoneHtml(r) {
+    var t = r.tot || {};
+    return '<div class="card invdone"><h3>Inventarizace dokončena</h3><div class="small mute">' + U.fmtTs(r.at) + ' · ' + U.esc(r.byName || Q.member(r.by).name) + ' · ' + U.esc((r.cats || []).map(function (c) { return c || 'Bez kategorie'; }).join(', ')) + '</div>' +
+      '<div class="invsum"><span class="ib-ok">OK <b>' + (t.ok || 0) + '</b></span><span class="ib-miss">Chybí <b>' + (t.miss || 0) + '</b></span><span class="ib-brk">Rozbité <b>' + (t.brk || 0) + '</b></span>' + (t.open ? '<span>Nezkontrolováno <b>' + t.open + '</b></span>' : '') + '</div>' +
+      '<div class="row"><button class="btn acc" data-x="ipdf">Stáhnout záznam (PDF)</button><span class="sp"></span><button class="btn ghost" data-x="iclose">Zavřít</button></div></div>';
+  }
+  function invDoc(r) {
+    var e = U.esc, t = r.tot || {}, gs = {}, ord = [];
+    (r.rows || []).forEach(function (x) { var k = x.cat || ''; if (!(k in gs)) { gs[k] = []; ord.push(k); } gs[k].push(x); });
+    var h = '<div class="ph"><h1>Záznam z inventarizace</h1><span class="pl">Artimo</span></div>' +
+      '<div class="pl" style="margin:4px 0 8px;font-size:10pt">Dokončeno <b>' + e(U.fmtTs(r.at)) + '</b> (začato ' + e(U.fmtTs(r.started || r.at)) + ') · provedl(a) <b>' + e(r.byName || Q.member(r.by).name) + '</b><br>Kategorie: ' + e((r.cats || []).map(function (c) { return c || 'Bez kategorie'; }).join(', ')) +
+      ' · položek ' + (r.rows || []).length + ' · v evidenci ' + (t.ev || 0) + ' ks · <b>OK ' + (t.ok || 0) + '</b> · <b class="hl">chybí ' + (t.miss || 0) + '</b> · <b class="hl">rozbité ' + (t.brk || 0) + '</b>' + (t.open ? ' · nezkontrolováno ' + t.open : '') + '</div>' +
+      (r.note ? '<div style="margin-bottom:6px"><b>Poznámka:</b> ' + e(r.note) + '</div>' : '') +
+      '<table class="tl eq"><thead><tr><th>Věc</th><th>Lokace</th><th class="n">Evid.</th><th class="n">OK</th><th class="n">Chybí</th><th class="n">Rozb.</th><th>Výsledek</th></tr></thead>';
+    ord.forEach(function (k) {
+      h += '<tbody><tr class="gh"><td colspan="7">' + e(k || 'Bez kategorie') + ' <span>' + gs[k].length + '</span></td></tr>';
+      gs[k].forEach(function (x) {
+        var sum = x.ok + x.miss + x.brk, res = !x.done ? 'nezkontrolováno' : x.miss || x.brk ? [x.miss ? 'chybí ' + x.miss : '', x.brk ? 'rozbité ' + x.brk : ''].filter(Boolean).join(', ') : sum > x.n ? 'v pořádku, navíc ' + (sum - x.n) : 'v pořádku';
+        h += '<tr' + (!x.done ? ' class="cl"' : '') + '><td class="tt">' + e(x.name) + (x.lent ? '<div class="m">půjčeno: ' + e(x.lent) + '</div>' : '') + '</td><td>' + e(x.loc || '') + '</td><td class="n">' + x.n + '</td><td class="n">' + (x.done ? x.ok : '') + '</td><td class="n' + (x.miss ? ' od' : '') + '">' + (x.done ? x.miss : '') + '</td><td class="n' + (x.brk ? ' od' : '') + '">' + (x.done ? x.brk : '') + '</td><td' + (x.miss || x.brk ? ' class="od"' : '') + '>' + e(res) + '</td></tr>';
+      });
+      h += '</tbody>';
+    });
+    h += '</table><div style="margin-top:14mm;display:flex;gap:20mm;font-size:9pt"><div style="flex:1;border-top:1px solid #333;padding-top:2px">Provedl(a): ' + e(r.byName || Q.member(r.by).name) + '</div><div style="flex:1;border-top:1px solid #333;padding-top:2px">Datum a podpis</div></div>';
+    return Printout.doc('Inventarizace ' + U.fmtTs(r.at) + ' – Artimo', 'A4 portrait', h, 'tasks', 210);
   }
   function printDoc(list, o) {
+    if (o.group === 'loc') list = byLoc(list);
     var e = U.esc, gs = groups(list, o.group), cols = 6 + (o.check ? 1 : 0);
     var pcs = list.reduce(function (s, x) { return s + qty(x); }, 0);
     var h = '<div class="ph"><h1>Vybavení</h1><span class="pl">Artimo · ' + list.length + ' ' + plural(list.length, 'položka', 'položky', 'položek') + ' · ' + pcs + ' ks · vytištěno ' + U.fmt(U.today(), { year: true }) + '</span></div>' +
@@ -4288,7 +4632,7 @@ var Equip = (function () {
       h += '<tbody>' + (g.label ? '<tr class="gh"><td colspan="' + cols + '">' + e(g.label) + ' <span>' + g.items.length + '</span></td></tr>' : '');
       g.items.forEach(function (x) {
         var l = x.loan;
-        h += '<tr>' + (o.check ? '<td class="ck">☐</td>' : '') + '<td class="tt">' + e(x.name) + (o.note && x.note ? '<div class="ds">' + e(x.note) + '</div>' : '') + '</td><td class="n">' + qty(x) + '</td><td>' + e(x.cat || '') + '</td><td>' + e(x.loc || '') + '</td><td class="nw"><i style="background:' + Q.eqState(x.state).c + '"></i>' + e(x.state || '') + '</td><td>' + (l ? e(lentName(l)) + (l.from ? '<div class="m">od ' + e(U.fmt(l.from, { year: true })) + '</div>' : '') : '') + '</td></tr>';
+        h += '<tr>' + (o.check ? '<td class="ck">☐</td>' : '') + '<td class="tt">' + e(x.name) + (o.note && x.note ? '<div class="ds">' + e(x.note) + '</div>' : '') + '</td><td class="n">' + qty(x) + '</td><td>' + e(x.cat || '') + '</td><td>' + e(stockTxt(x)) + (x._part ? '<div class="m">část z celku</div>' : '') + '</td><td class="nw"><i style="background:' + Q.eqState(x.state).c + '"></i>' + e(x.state || '') + '</td><td>' + (l ? e(lentName(l)) + (l.from ? '<div class="m">od ' + e(U.fmt(l.from, { year: true })) + '</div>' : '') : '') + '</td></tr>';
       });
       h += '</tbody>';
     });
@@ -4297,8 +4641,9 @@ var Equip = (function () {
   }
   function exportCsv(list, o) {
     var rows = [['Věc', 'Kusů', 'Kategorie', 'Lokace', 'Stav', 'Půjčeno komu', 'Půjčeno od', 'Poznámka', 'Upraveno']];
+    if (o.group === 'loc') list = byLoc(list);
     groups(list, o.group).forEach(function (g) {
-      g.items.forEach(function (x) { var l = x.loan; rows.push([x.name, qty(x), x.cat || '', x.loc || '', x.state || '', l ? lentName(l) : '', l && l.from ? U.fmt(l.from, { year: true }) : '', x.note || '', x.updatedAt ? U.fmtTs(x.updatedAt) : '']); });
+      g.items.forEach(function (x) { var l = x.loan; rows.push([x.name, qty(x), x.cat || '', stockTxt(x), x.state || '', l ? lentName(l) : '', l && l.from ? U.fmt(l.from, { year: true }) : '', x.note || '', x.updatedAt ? U.fmtTs(x.updatedAt) : '']); });
     });
     Printout.downloadCsv(rows, 'artimo-vybaveni_' + U.today() + '.csv');
     exportCsv.last = rows;
@@ -4329,7 +4674,7 @@ var Equip = (function () {
     if (x.name.length > 200) errs.push('název je moc dlouhý');
     if (!x.cat) x.cat = def.cat || ''; if (!x.loc) x.loc = def.loc || ''; if (!x.state) x.state = def.state || '';
     if (x.qty == null) x.qty = 1;
-    var dup = x.name && all().some(function (y) { return U.norm(y.name) === U.norm(x.name) && (y.loc || '') === x.loc; });
+    var dup = x.name && all().some(function (y) { return U.norm(y.name) === U.norm(x.name) && hasLoc(y, x.loc); });
     return { x: x, errs: errs, dup: dup };
   }
   function parse(text, def) { return String(text || '').split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) { return parseLine(l, def || {}); }); }
@@ -4352,51 +4697,12 @@ var Equip = (function () {
       '',
       'Můj seznam:'].join('\n');
   }
-  var bd = { text: '', cat: '', loc: '', state: '' };
-  function bulkDialog() {
-    if (!mgr()) { UI.toast('Vybavení může měnit jen správce'); return; }
-    if (!bd.state) bd.state = stateNames()[0] || '';
-    var b = UI.open('<h3>Hromadné vložení vybavení</h3><div class="small mute" style="line-height:1.6;margin-bottom:8px">Každá věc na jeden řádek, údaje v hranatých závorkách: <code>Reproduktor JBL [Technika] [Jirny] [V pořádku] [2 ks] [pozn: s kabelem]</code>. Co v řádku chybí, doplní se z výchozích hodnot níže.</div>' +
-      '<textarea id="ebt" class="note-ta" style="min-height:170px" placeholder="Jedna věc na řádek">' + U.esc(bd.text) + '</textarea>' +
-      '<div class="eqfg3"><div><label class="fl">Výchozí kategorie</label><select id="ebc" class="full">' + UI.opts(Q.eqCats(), bd.cat, '—') + '</select></div>' +
-      '<div><label class="fl">Výchozí lokace</label><select id="ebl" class="full">' + UI.opts(Q.eqLocs(), bd.loc, '—') + '</select></div>' +
-      '<div><label class="fl">Výchozí stav</label><select id="ebs" class="full">' + UI.opts(stateNames(), bd.state, '—') + '</select></div></div>' +
-      '<div id="ebp" class="ebprev"></div>' +
-      '<details class="small" style="margin-top:10px"><summary style="cursor:pointer">Návod pro AI (ChatGPT, Claude) – převede libovolný seznam na tyto řádky</summary><textarea class="note-ta" readonly style="min-height:150px;margin-top:6px">' + U.esc(prompt()) + '</textarea><div class="row" style="margin-top:6px"><span class="sp"></span><button class="btn sm" data-x="cp">Zkopírovat návod</button></div></details>' +
-      '<div class="acts"><button class="btn" data-x="no">Zavřít</button><span class="sp"></span><button class="btn acc" data-x="ok" disabled>Přidat</button></div>', { wide: true });
-    var ta = b.querySelector('#ebt'), pv = b.querySelector('#ebp'), ok = b.querySelector('[data-x=ok]'), rows = [];
-    function def() { return { cat: b.querySelector('#ebc').value, loc: b.querySelector('#ebl').value, state: b.querySelector('#ebs').value }; }
-    function upd() {
-      var d = def(); bd.text = ta.value; bd.cat = d.cat; bd.loc = d.loc; bd.state = d.state;
-      rows = parse(ta.value, d);
-      var good = rows.filter(function (r) { return !r.errs.length; }).length, bad = rows.length - good;
-      pv.innerHTML = rows.length ? rows.slice(0, 200).map(function (r) {
-        var x = r.x;
-        return '<div class="ebr' + (r.errs.length ? ' bad' : '') + '"><b>' + U.esc(x.name || '?') + '</b>' + (x.qty !== 1 ? ' <span class="bchip">' + x.qty + ' ks</span>' : '') + [x.cat, x.loc, x.state].filter(Boolean).map(function (v) { return ' <span class="bchip">' + U.esc(v) + '</span>'; }).join('') +
-          (x.note ? ' <span class="mute small">' + U.esc(x.note) + '</span>' : '') + (r.dup ? ' <span class="small" style="color:var(--orange)">už v seznamu</span>' : '') + (r.errs.length ? ' <span class="err small">' + U.esc(r.errs.join(', ')) + '</span>' : '') + '</div>';
-      }).join('') + (bad ? '<div class="small err" style="margin-top:6px">Řádky s chybou se nepřidají. Neznámou kategorii, lokaci nebo stav doplňte v Nastavení → Vybavení.</div>' : '') : '';
-      ok.disabled = !good; ok.textContent = good ? 'Přidat ' + good + ' ' + plural(good, 'věc', 'věci', 'věcí') : 'Přidat';
-    }
-    ta.addEventListener('input', U.debounce(upd, 120));
-    b.querySelectorAll('select').forEach(function (s) { s.onchange = upd; });
-    b.querySelector('[data-x=no]').onclick = UI.close;
-    b.querySelector('[data-x=cp]').onclick = function () { App.copy(prompt()); };
-    ok.onclick = function () {
-      var good = rows.filter(function (r) { return !r.errs.length; });
-      if (!good.length) return;
-      Store.batch(good.map(function (r) { return { op: 'put', col: 'equipment', id: U.uid(), data: { name: r.x.name, cat: r.x.cat, loc: r.x.loc, state: r.x.state, qty: r.x.qty, note: r.x.note, loan: null, loans: [] } }; }));
-      Log.add('vybavení', 'hromadně přidáno ' + good.length);
-      bd.text = ''; UI.close(); UI.toast('Přidáno ' + good.length + ' ' + plural(good.length, 'věc', 'věci', 'věcí'));
-    };
-    upd(); ta.focus();
-  }
-
   /* ---------- nastavení: kategorie, lokace, stavy ---------- */
   var LISTS = [{ k: 'eqCats', f: 'cat', t: 'Kategorie', d: DEFAULT_EQ_CATS }, { k: 'eqLocs', f: 'loc', t: 'Lokace', d: DEFAULT_EQ_LOCS }, { k: 'eqStates', f: 'state', t: 'Stavy', d: DEFAULT_EQ_STATES, color: true }];
   function cur(L) { return U.clone(L.k === 'eqCats' ? Q.eqCats() : L.k === 'eqLocs' ? Q.eqLocs() : Q.eqStates()); }
   function nm(L, v) { return L.color ? v.n : v; }
   function settingsHtml() {
-    var cnt = {}; LISTS.forEach(function (L) { cnt[L.f] = {}; }); all().forEach(function (x) { LISTS.forEach(function (L) { var v = x[L.f]; if (v) cnt[L.f][v] = (cnt[L.f][v] || 0) + 1; }); });
+    var cnt = {}; LISTS.forEach(function (L) { cnt[L.f] = {}; }); all().forEach(function (x) { LISTS.forEach(function (L) { (L.f === 'loc' ? stock(x).map(function (s) { return s.l; }) : [x[L.f]]).forEach(function (v) { if (v) cnt[L.f][v] = (cnt[L.f][v] || 0) + 1; }); }); });
     return '<div class="card span2" id="eqset"><h3>Vybavení</h3><div class="small mute" style="margin-bottom:10px">Kategorie, lokace a stavy pro záložku Vybavení. Přejmenování se propíše i do uložených věcí. Pořadí určuje pořadí skupin.</div><div class="eqsgrid">' +
       LISTS.map(function (L) {
         var l = cur(L);
@@ -4421,7 +4727,11 @@ var Equip = (function () {
           if (v === old) return;
           if (l.some(function (y, j) { return j !== i && U.norm(nm(L, y)) === U.norm(v); })) { UI.toast('Taková hodnota už v seznamu je'); inp.value = old; return; }
           if (L.color) l[i].n = v; else l[i] = v;
-          var ops = all().filter(function (x) { return x[L.f] === old; }).map(function (x) { var d = {}; d[L.f] = v; return { op: 'patch', col: 'equipment', id: x.id, data: d }; });
+          var ops = all().filter(function (x) { return L.f === 'loc' ? hasLoc(x, old) : x[L.f] === old; }).map(function (x) {
+            var d = {};
+            if (L.f === 'loc') { d.loc = x.loc === old ? v : x.loc; if (multi(x)) d.locs = stock(x).map(function (s) { return { l: s.l === old ? v : s.l, n: s.n }; }); } else d[L.f] = v;
+            return { op: 'patch', col: 'equipment', id: x.id, data: d };
+          });
           setL(l, ops); if (ops.length) UI.toast('Přejmenováno i u ' + ops.length + ' ' + plural(ops.length, 'věci', 'věcí', 'věcí'));
         };
         inp.onkeydown = function (e) { if (e.key === 'Enter') inp.blur(); };
@@ -4430,7 +4740,7 @@ var Equip = (function () {
       el.querySelectorAll('[data-eu]').forEach(function (bt) { bt.onclick = function () { var i = +bt.getAttribute('data-eu'), l = cur(L); if (!i) return; var t = l[i - 1]; l[i - 1] = l[i]; l[i] = t; setL(l); }; });
       el.querySelectorAll('[data-ed]').forEach(function (bt) {
         bt.onclick = function () {
-          var i = +bt.getAttribute('data-ed'), l = cur(L), n = nm(L, l[i]), c = all().filter(function (x) { return x[L.f] === n; }).length;
+          var i = +bt.getAttribute('data-ed'), l = cur(L), n = nm(L, l[i]), c = all().filter(function (x) { return L.f === 'loc' ? hasLoc(x, n) : x[L.f] === n; }).length;
           if (l.length <= 1) { UI.toast('Seznam nesmí být prázdný'); return; }
           var go = function () { l.splice(i, 1); setL(l); };
           if (!c) { go(); return; }
@@ -4447,7 +4757,7 @@ var Equip = (function () {
       var df = el.querySelector('[data-edef]'); if (df) df.onclick = function () { var o = {}; o[L.k] = null; Store.setSettings(o); };
     });
   }
-  return { render: render, edit: edit, taskFor: taskFor, taskBox: taskBox, V: V, filtered: filtered, groups: groups, parse: parse, prompt: prompt, printDoc: printDoc, exportCsv: exportCsv, bulkDialog: bulkDialog, printDialog: printDialog, settingsHtml: settingsHtml, bindSettings: bindSettings, lentName: lentName };
+  return { render: render, edit: edit, taskFor: taskFor, taskBox: taskBox, V: V, filtered: filtered, groups: groups, parse: parse, prompt: prompt, printDoc: printDoc, exportCsv: exportCsv, printDialog: printDialog, invDialog: invDialog, invDoc: invDoc, txtDoc: txtDoc, jsonDoc: jsonDoc, stock: stock, stockTxt: stockTxt, draft: draft, aiDialog: aiDialog, composerHtml: composerHtml, EC: EC, settingsHtml: settingsHtml, bindSettings: bindSettings, lentName: lentName };
 })();
 
 /* Kalendář (od 2.7): Kurzy = rozpis kurzů jako tabulka, Akce = tabulka akcí, Týden a Měsíc = kalendář jen pro čtení */
@@ -5442,7 +5752,7 @@ var Backup = (function () {
     });
     out.push('', '==================== VYBAVENÍ ====================');
     U.sortBy(o.equipment || [], function (x) { return (x.cat || '~') + U.norm(x.name || ''); }).forEach(function (x) {
-      out.push('• ' + x.name + (x.qty != null && x.qty !== 1 ? ' (' + x.qty + ' ks)' : '') + ' · ' + [x.cat, x.loc, x.state].filter(Boolean).join(' · ') +
+      out.push('• ' + x.name + (x.qty != null && x.qty !== 1 ? ' (' + x.qty + ' ks)' : '') + ' · ' + [x.cat, Equip.stockTxt(x), x.state].filter(Boolean).join(' · ') +
         (x.loan ? ' · půjčeno: ' + Equip.lentName(x.loan) + (x.loan.from ? ' od ' + d(x.loan.from) : '') : '') + (x.note ? '\n  Poznámka: ' + String(x.note).replace(/\n/g, ' ') : ''));
     });
     var st = o.settings || {};

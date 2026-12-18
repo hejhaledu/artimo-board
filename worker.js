@@ -1,9 +1,9 @@
-// ArtimoBoard API v2.0 · sestaveno 18. 12. 2026 11:50 · created by Martin Hejhal
+// ArtimoBoard API v2.1 · sestaveno 18. 12. 2026 15:10 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '2.0';
-const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment', 'settings'];
+const VERSION = '2.1';
+const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment', 'inventories', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
 const MAX_OPS = 200;
@@ -322,7 +322,9 @@ function checkDoc(col, d) {
     if ('name' in d && (typeof d.name !== 'string' || !d.name.trim() || d.name.length > 200)) fail(400, 'bad_name', 'Věc musí mít název (nejvýš 200 znaků)');
     if ('qty' in d && !(Number.isInteger(d.qty) && d.qty >= 0 && d.qty <= 100000)) fail(400, 'bad_qty', 'Počet kusů musí být celé číslo 0–100000');
     if ('loans' in d && !(Array.isArray(d.loans) && d.loans.length <= 100)) fail(400, 'bad_loans', 'Neplatná historie půjčování');
+    if ('locs' in d && d.locs !== null && !(Array.isArray(d.locs) && d.locs.length <= 50 && d.locs.every(s => s && typeof s.l === 'string' && Number.isInteger(s.n) && s.n >= 0))) fail(400, 'bad_locs', 'Neplatné rozdělení do lokací');
   }
+  if (col === 'inventories' && 'rows' in d && !(Array.isArray(d.rows) && d.rows.length <= 5000)) fail(400, 'bad_rows', 'Neplatný záznam inventarizace');
 }
 async function loadDocs(env, keys) {
   if (!keys.length) return {};
@@ -404,7 +406,7 @@ async function write(req, env, me, c) {
   if (ops.length > MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + MAX_OPS + ' změn');
   ops.forEach(o => {
     if (!COLS.includes(o.col)) fail(403, 'forbidden_col', 'Do ' + o.col + ' zapisovat nelze');
-    if (o.col === 'equipment' && !isMgr(me)) fail(403, 'forbidden', 'Vybavení může měnit jen správce');
+    if ((o.col === 'equipment' || o.col === 'inventories') && !isMgr(me)) fail(403, 'forbidden', 'Vybavení a inventarizaci může měnit jen správce');
     // kurzy, lekce a akce běžným zápisem jen import správce; jinak přes režim úprav rozpisu
     if (PLAN_ALL.includes(o.col) && !(o.imp && me.access === 'admin')) fail(403, 'plan_locked', 'Kurzy a akce se mění jen v Kalendáři v režimu úprav (aktualizujte Board)');
     checkOp(o, me);

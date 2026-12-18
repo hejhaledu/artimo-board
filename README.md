@@ -1,14 +1,22 @@
-# Artimo Board v4.2
+# Artimo Board v4.4
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky, vybavení. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.2 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.0 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.4 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.1 |
 
-## Nasazení 4.2
-Nasazuje Claude: push na GitHub (`index.html`, `sw.js`) a nový `worker.js` 2.0 přes Cloudflare API (vazby DB, FILES a tajné proměnné zůstávají). Ve Workeru je navíc Cron Trigger `0 2 * * *` (UTC, tj. 3:00 v zimě, 4:00 v létě) pro noční zálohu.
+## Nasazení 4.4
+Nasazuje Claude: push na GitHub (`index.html`, `sw.js`) a `worker.js` 2.1 přes Cloudflare API (vazby a Cron Trigger `0 2 * * *` zůstávají).
+
+## 4.4 (18. 12.)
+- **Jedna věc ve víc lokacích**: v detailu věci „Počet kusů a lokace“ – řádky lokace + počet, + Další lokace, celkový součet. V řádku a na kartě značky s počty (SKL 3 · JIR 1), filtr podle lokace najde věc v kterékoli její lokaci, PDF a CSV seskupené podle lokace ukážou věc v každé lokaci zvlášť. Přejmenování lokace v Nastavení se propíše i do rozdělení.
+- **Stáhnout** (místo Tisk): PDF (náhled tisku → Uložit jako PDF), TXT (čitelný seznam), JSON (data s číselníky, lokacemi a historií půjčování), CSV.
+- **Inventarizace** (admin a správce): výběr jedné nebo víc kategorií → obrazovka se všemi věcmi (věc rozdělená do lokací má řádek pro každou lokaci). U jednoho kusu tlačítka OK / NENÍ / ROZBITÉ, u víc kusů počty Je / Není / Rozbité (+ Vše OK) s kontrolou součtu. Průběh se ukládá v zařízení – Přerušit a později Pokračovat. Dokončit uloží záznam (datum a čas, kdo, kategorie, výsledky, poznámka) na server a nabídne PDF záznamu s podpisovým řádkem. Dřívější inventarizace s PDF v okně Inventarizace. Worker 2.1: kolekce `inventories` (zápis jen admin a správce), kontrola `locs`; zálohy je obsahují.
+
+## 4.3 (18. 12.)
+- Vybavení: zadání nové věci formulářem nahoře jako Nový úkol (víc řádků = hromadně, návod pro AI v náhledu), filtry pod tlačítkem vpravo, pohled Karty / Seznam po kategoriích (přetažení karty mění kategorii), lokace a stav jako drobné značky ze tří písmen.
 
 ## 4.2 (18. 12.)
 - **Vybavení** – nová záložka se seznamem věcí Artima. Každá věc má název, kategorii, lokaci, stav, počet kusů a poznámku. Seskupení podle kategorie, lokace nebo stavu, filtry podle stavu, lokace a „Půjčené“, hledání. V řádku drobné značky jako u úkolů: počet kusů, lokace, stav s barevnou tečkou, komu je věc půjčená (→LUC 12. 12.).
