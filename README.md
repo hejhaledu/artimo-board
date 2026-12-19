@@ -1,14 +1,25 @@
-# Artimo Board v4.5
+# Artimo Board v4.6
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky, vybavení. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.5 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.1 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.6 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.2 |
 
-## Nasazení 4.5
-Jen klient (push na GitHub); Worker zůstává 2.1.
+## Nasazení 4.6
+Push na GitHub (`index.html`, `sw.js`) a `worker.js` 2.2 přes Cloudflare API (vazby a Cron zůstávají).
+
+## 4.6 (19. 12.)
+- **Nápověda** (tlačítko ? vpravo nahoře): přes celou obrazovku myšlenková mapa všech oblastí Boardu a jejich funkcí. Klepnutí na oblast ji sbalí, klepnutí na funkci ukáže popis. Rozbalit vše a Tisk / PDF celé nápovědy. Na telefonu jako strom.
+- **Horní menu jako ikony**, název se ukáže při najetí myší.
+- **Priorita**: nové úkoly jsou ve výchozím stavu bez priority (i hromadně); klepnutím na vybranou prioritu se zruší u každého úkolu. V Blocích sloupec Bez priority.
+- **Zadání úkolu**: užší Termín, Priorita a Druh hned vedle sebe; vejde se i na užší obrazovku.
+- **Mapa úkolů**: na užší obrazovce lidé jen vpravo, texty se zkracují podle skutečné šířky – nepřetékají z rámečků.
+- **RSS v Nastavení**: název kanálu, počet (3–20), čí úkoly (tým / člověk), které termíny, zda zahrnout úkoly bez termínu, bez priority, Vnější a Myšlenky, „+3 d“ v názvu a co uvádět v popisu (priorita, termín, kdo, téma, podúkoly, popis, alerty). Náhled odpovídá nastavení. Worker 2.2 čte nastavení ze `settings.rss`.
+- **Vybavení**: pohled Karty přejmenován na Bloky; tlačítko **Vybrat** – hromadná změna kategorie, lokace, stavu, Vráceno, Smazat.
+- Z Přehledu odstraněna věta o ozubeném kole.
+- **Upozornění (notifikace)**: v Můj účet → Upozornění na tomto zařízení → Zapnout. Chodí, když mi někdo pošle alert nebo přidělí úkol (vlastní akce ne), i se zavřeným Boardem; typy jde vypnout, Poslat zkušební. Na iPhonu jen z Boardu přidaného na plochu. Worker 2.2: Web Push (VAPID, šifrování aes128gcm), tabulka `push_subs`, tajný klíč `VAPID_JWK`, API `/api/push/key|sub|unsub|test`; mrtvá zařízení (410) se mažou. Při odhlášení se zařízení odhlásí i z upozornění.
 
 ## 4.5 (19. 12.)
 - **Přehled**: pod zadáním úkolu velký den, datum a čas (číslo a lichost týdne), pod ním 5 **rychlých akcí** – každý si přes ozubené kolo vybere svých 5 z nabídky 37 (výběr se pamatuje pro uživatele v daném zařízení). Vpravo **Rychlý přehled**: alerty pro mě, dlaždice Aktivní úkoly týmu, Moje úkoly, Po termínu, Alerty, které jsem poslal; dnešní lekce, akce a úkoly; nejbližší akce. Pás 7 dní a karty Po termínu, Moje úkoly, Prioritní z Přehledu odstraněny; Stav systému (dříve Alerty) je v Nastavení.

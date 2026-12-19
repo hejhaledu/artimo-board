@@ -1,8 +1,8 @@
-// ArtimoBoard API v2.1 · sestaveno 18. 12. 2026 15:10 · created by Martin Hejhal
+// ArtimoBoard API v2.2 · sestaveno 19. 12. 2026 22:46 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '2.1';
+const VERSION = '2.2';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment', 'inventories', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -45,7 +45,10 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS docs_lesson_date ON docs(json_extract(data, '$.date')) WHERE col = 'lessons'`,
   `CREATE TABLE IF NOT EXISTS changes (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, user_id TEXT,
     lines TEXT NOT NULL, before TEXT, keys TEXT, undone_by INTEGER)`,
-  `CREATE INDEX IF NOT EXISTS changes_kind ON changes(kind, seq)`
+  `CREATE INDEX IF NOT EXISTS changes_kind ON changes(kind, seq)`,
+  `CREATE TABLE IF NOT EXISTS push_subs (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL,
+    prefs TEXT, ua TEXT, created_at INTEGER NOT NULL, last_ok INTEGER, fails INTEGER DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS push_user ON push_subs(user_id)`
 ];
 let schemaReady = false;
 
@@ -108,7 +111,7 @@ async function route(req, env, ctx, c) {
 
   if (p === '/api/status' && m === 'GET') {
     const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM staff').first();
-    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN, files: !!env.FILES, backups: !!env.FILES }, 200, c);
+    return json({ version: VERSION, setup: r.n === 0, alanConfigured: !!env.ALAN_TOKEN, files: !!env.FILES, backups: !!env.FILES, push: !!env.VAPID_JWK }, 200, c);
   }
   if (p === '/api/setup' && m === 'POST') return setup(req, env, c);
   if (p === '/api/login' && m === 'POST') return login(req, env, c);
@@ -128,7 +131,7 @@ async function route(req, env, ctx, c) {
     return json({ ok: true }, 200, c);
   }
   if (p === '/api/sync' && m === 'GET') return sync(env, url, c, me);
-  if (p === '/api/write' && m === 'POST') return write(req, env, me, c);
+  if (p === '/api/write' && m === 'POST') return write(req, env, me, c, ctx);
   if (p === '/api/plan/save' && m === 'POST') return planSave(req, env, me, c);
   if (p === '/api/plan/lock' && m === 'POST') return planLock(req, env, me, c);
   if (p === '/api/plan/history' && m === 'GET') return planHistory(env, url, c);
@@ -400,7 +403,7 @@ function rowsOf(changed) {
   return Object.keys(changed).map(k => { const r = changed[k]; return { col: r.col, id: r.id, data: JSON.stringify(r.data), u: r.u, d: r.d }; });
 }
 
-async function write(req, env, me, c) {
+async function write(req, env, me, c, ctx) {
   const b = await body(req), ops = b.ops;
   if (!Array.isArray(ops) || !ops.length) fail(400, 'no_ops', 'Chybí změny');
   if (ops.length > MAX_OPS) fail(400, 'too_many_ops', 'Najednou nejvýš ' + MAX_OPS + ' změn');
@@ -416,6 +419,8 @@ async function write(req, env, me, c) {
   const rows = rowsOf(r.changed);
   await saveDocs(env, rows);
   await audit(env, r.log.filter(l => l.col !== 'lessons' || l.op === 'delete' || ops.length < 5));
+  // 2.2: notifikace – nový alert pro někoho, nově přidělený úkol (ne sobě)
+  if (env.VAPID_JWK && ctx) { try { const ev = pushEvents(rows, cur, me); if (ev.length) ctx.waitUntil(pushSend(env, ev).catch(e => console.error('push', e))); } catch (e) { console.error('push', e); } }
   return json({ now, skipped: r.skipped, docs: rows.map(r => ({ col: r.col, id: r.id, u: r.u, d: r.d, data: JSON.parse(r.data) })) }, 200, c);
 }
 
@@ -768,6 +773,7 @@ const FILE_MAX = 25 * 1024 * 1024, RSS_N = 5, FID = /^[A-Za-z0-9_-]{1,64}$/;
 async function ext(req, env, c, p, m, url) {
   if (p.startsWith('/rss/') && m === 'GET') return rssFeed(env, p.slice(5).replace(/\.xml$/, ''));
   if (p === '/api/backups' || p.startsWith('/api/backups/')) return backups(req, env, c, p, m);
+  if (p.startsWith('/api/push/')) return push(req, env, c, p, m);
   if (p !== '/api/rss' && !p.startsWith('/api/files/')) return null;
   const me = await session(req, env);
   if (p === '/api/rss') {
@@ -825,31 +831,55 @@ function heat(t, today, now) {
   return u + pr * 15;
 }
 const xe = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// od 2.2: kanál jde přizpůsobit v Nastavení Boardu (settings.rss) – stejná pravidla jako náhled v klientu
+const RSS_DEF = { n: 5, who: '', hz: 0, noDue: true, noPrio: true, kinds: true, tag: true, f: { prio: true, due: true, who: true, topic: true, subs: true, desc: false, alert: false }, title: '' };
+function rssCfg(st) {
+  const c = JSON.parse(JSON.stringify(RSS_DEF)), x = (st && st.rss) || {};
+  Object.keys(x).forEach(k => { if (k === 'f') Object.keys(x.f || {}).forEach(j => { c.f[j] = !!x.f[j]; }); else c[k] = x[k]; });
+  c.n = [3, 5, 10, 15, 20].includes(+c.n) ? +c.n : 5; c.hz = [0, 3, 7, 14].includes(+c.hz) ? +c.hz : 0;
+  return c;
+}
 async function rssFeed(env, tok) {
   const t = await kvGet(env, 'rss_token');
   if (!t || !safeEq(tok, t)) return new Response('Not found', { status: 404 });
   const board = (await kvGet(env, 'rss_board')) || 'https://hejhaledu.github.io/artimo-board/';
   const now = Date.now(), today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date(now));
+  const st = await env.DB.prepare("SELECT data FROM docs WHERE col = 'settings' AND id = 'main' AND deleted = 0").first();
+  let sd = {}; try { sd = st ? JSON.parse(st.data) : {}; } catch (e) { }
+  const c = rssCfg(sd), N = c.n;
   const names = {};
   (await env.DB.prepare('SELECT id, name FROM staff').all()).results.forEach(s => { names[s.id] = s.name; });
+  const dd0 = due => Math.round((Date.parse(due) - Date.parse(today)) / 864e5);
+  const pick = d => {
+    if (d.status === 'done' || d.status === 'cancelled') return false;
+    if (c.who && !(d.assignees || []).includes(c.who)) return false;
+    if (!c.noDue && !d.due) return false;
+    if (!c.noPrio && !d.priority && !(d.ext || d.idea)) return false;
+    if (!c.kinds && (d.ext || d.idea)) return false;
+    if (c.hz && (!d.due || dd0(d.due) > c.hz)) return false;
+    return true;
+  };
   const all = (await env.DB.prepare("SELECT id, data, updated_at FROM docs WHERE col = 'tasks' AND deleted = 0").all()).results
-    .map(r => ({ id: r.id, u: r.updated_at, d: JSON.parse(r.data) })).filter(x => x.d.status !== 'done' && x.d.status !== 'cancelled');
+    .map(r => ({ id: r.id, u: r.updated_at, d: JSON.parse(r.data) })).filter(x => pick(x.d));
   all.forEach(x => { x.s = heat(x.d, today, now); });
   all.sort((a, b) => b.s - a.s || String(a.d.due || '9').localeCompare(String(b.d.due || '9')) || (a.d.createdAt || 0) - (b.d.createdAt || 0));
   const late = all.filter(x => x.d.due && x.d.due < today).length;
   const fd = s => { const [y, mo, d] = s.split('-'); return +d + '. ' + +mo + '. ' + y; };
-  const items = all.slice(0, RSS_N).map(x => {
-    const d = x.d, dd = d.due ? Math.round((Date.parse(today) - Date.parse(d.due)) / 864e5) : null;
-    const tag = dd == null ? '' : dd > 0 ? '+' + dd + ' d · ' : dd === 0 ? 'Dnes · ' : dd === -1 ? 'Zítra · ' : '';
-    const sub = d.subtasks || [];
-    const desc = ['Priorita: ' + (d.priority === 0 ? 'bez' : ['', 'nízká', 'střední', 'vysoká'][d.priority] || 'střední'), d.ext ? 'Vnější' : '', d.idea ? 'Myšlenka' : '',
-      d.due ? 'Termín: ' + fd(d.due) + (d.dueTime ? ' ' + d.dueTime : '') + (dd > 0 ? ' (' + dd + ' ' + (dd === 1 ? 'den' : dd < 5 ? 'dny' : 'dní') + ' po termínu)' : '') : 'Bez termínu',
-      'Kdo: ' + ((d.assignees || []).map(a => names[a] || '?').join(', ') || 'nepřiděleno'),
-      d.topic ? 'Téma: ' + d.topic : '', sub.length ? 'Podúkoly: ' + sub.filter(s => s.d).length + '/' + sub.length : ''].filter(Boolean).join(' · ');
+  const items = all.slice(0, N).map(x => {
+    const d = x.d, dd = d.due ? -dd0(d.due) : null;
+    const tag = !c.tag || dd == null ? '' : dd > 0 ? '+' + dd + ' d · ' : dd === 0 ? 'Dnes · ' : dd === -1 ? 'Zítra · ' : '';
+    const sub = d.subtasks || [], al = d.alerts || [];
+    const desc = [c.f.prio ? 'Priorita: ' + (!d.priority ? 'bez' : ['', 'nízká', 'střední', 'vysoká'][d.priority] || 'střední') : '', d.ext ? 'Vnější' : '', d.idea ? 'Myšlenka' : '',
+      c.f.due ? (d.due ? 'Termín: ' + fd(d.due) + (d.dueTime ? ' ' + d.dueTime : '') + (dd > 0 ? ' (' + dd + ' ' + (dd === 1 ? 'den' : dd < 5 ? 'dny' : 'dní') + ' po termínu)' : '') : 'Bez termínu') : '',
+      c.f.who ? 'Kdo: ' + ((d.assignees || []).map(a => names[a] || '?').join(', ') || 'nepřiděleno') : '',
+      c.f.topic && d.topic ? 'Téma: ' + d.topic : '', c.f.subs && sub.length ? 'Podúkoly: ' + sub.filter(s => s.d).length + '/' + sub.length : '',
+      c.f.alert && al.length ? 'Alert: ' + al.map(a => (names[a.by] || '?') + ' → ' + (names[a.to] || '?')).join(', ') : '',
+      c.f.desc && d.desc ? String(d.desc).replace(/\s+/g, ' ').slice(0, 300) : ''].filter(Boolean).join(' · ');
     return '<item><title>' + xe(tag + d.title) + '</title><link>' + xe(board + '#ukol=' + x.id) + '</link><guid isPermaLink="false">artimo-board-' + xe(x.id) + '</guid><pubDate>' + new Date(x.u).toUTCString() + '</pubDate><description>' + xe(desc) + '</description></item>';
   });
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Artimo Board – nejvíc hoří</title><link>' + xe(board) + '</link>' +
-    '<description>' + xe('Top ' + RSS_N + ' úkolů týmu podle termínu a priority · aktivních ' + all.length + ', po termínu ' + late) + '</description><language>cs</language><ttl>30</ttl><lastBuildDate>' + new Date(now).toUTCString() + '</lastBuildDate>' + items.join('') + '</channel></rss>';
+  const title = String(c.title || '').trim().slice(0, 80) || 'Artimo Board – nejvíc hoří';
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>' + xe(title) + '</title><link>' + xe(board) + '</link>' +
+    '<description>' + xe('Top ' + N + ' úkolů ' + (c.who ? (names[c.who] || '?') : 'týmu') + ' podle termínu a priority · vybraných ' + all.length + ', po termínu ' + late) + '</description><language>cs</language><ttl>30</ttl><lastBuildDate>' + new Date(now).toUTCString() + '</lastBuildDate>' + items.join('') + '</channel></rss>';
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
 }
 
@@ -906,6 +936,105 @@ async function backups(req, env, c, p, m) {
     const h = new Headers(c);
     h.set('Content-Type', 'application/json; charset=utf-8'); h.set('Content-Disposition', 'attachment; filename="artimo-board_server_' + day + '.json"'); h.set('Cache-Control', 'no-store');
     return new Response(o.body, { headers: h });
+  }
+  fail(404, 'not_found', 'Nenalezeno');
+}
+
+/* ---------------- 2.2: notifikace (Web Push, VAPID + aes128gcm) ---------------- */
+const PUSH_SUB = 'https://hejhaledu.github.io/artimo-board/';
+const b64u = buf => { let s = '', a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ub64 = str => { str = String(str).replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const b = atob(str), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+const cat = (...parts) => { const n = parts.reduce((s, p) => s + p.length, 0), o = new Uint8Array(n); let i = 0; parts.forEach(p => { o.set(p, i); i += p.length; }); return o; };
+const TE = new TextEncoder();
+let vapid = null;
+async function vapidKeys(env) {
+  if (vapid) return vapid;
+  const jwk = JSON.parse(env.VAPID_JWK);
+  const priv = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, d: jwk.d, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  vapid = { priv, pub: b64u(cat(new Uint8Array([4]), ub64(jwk.x), ub64(jwk.y))) };
+  return vapid;
+}
+async function vapidAuth(env, endpoint) {
+  const k = await vapidKeys(env), aud = new URL(endpoint).origin;
+  const h = b64u(TE.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), pl = b64u(TE.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: PUSH_SUB })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k.priv, TE.encode(h + '.' + pl));
+  return 'vapid t=' + h + '.' + pl + '.' + b64u(sig) + ', k=' + k.pub;
+}
+async function hkdf(salt, ikm, info, len) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, len * 8));
+}
+// RFC 8291: obsah zašifrovaný pro konkrétní zařízení
+async function pushEncrypt(sub, text) {
+  const ua = ub64(sub.p256dh), auth = ub64(sub.auth);
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(TE.encode('WebPush: info\0'), ua, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, TE.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, TE.encode('Content-Encoding: nonce\0'), 12);
+  const k = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, k, cat(TE.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([65]), asPub, ct);
+}
+async function pushOne(env, sub, msg) {
+  const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: await vapidAuth(env, sub.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' }, body: await pushEncrypt(sub, JSON.stringify(msg)) });
+  if (r.status === 404 || r.status === 410) await env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(sub.id).run();
+  else if (r.ok) await env.DB.prepare('UPDATE push_subs SET last_ok = ?, fails = 0 WHERE id = ?').bind(Date.now(), sub.id).run();
+  else await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
+  return r.status;
+}
+function pushEvents(rows, cur, me) {
+  const ev = [];
+  rows.filter(r => r.col === 'tasks').forEach(r => {
+    let a = {}, b = {};
+    try { a = JSON.parse(r.data); } catch (e) { return; }
+    const old = cur[r.col + '/' + r.id];
+    try { if (old && !old.deleted) b = JSON.parse(old.data); } catch (e) { }
+    if (r.d || a.status === 'done' || a.status === 'cancelled') return;
+    const had = new Set((b.alerts || []).map(x => x.id));
+    (a.alerts || []).forEach(x => { if (!had.has(x.id) && x.to && x.to !== me.id) ev.push({ to: x.to, kind: 'alert', title: '🔔 Alert od ' + me.name, body: a.title + (x.msg ? ' – „' + x.msg + '“' : ''), url: '#ukol=' + r.id, tag: 'alert-' + r.id }); });
+    const was = new Set(b.assignees || []);
+    (a.assignees || []).forEach(u => { if (!was.has(u) && u !== me.id) ev.push({ to: u, kind: 'assign', title: 'Nový úkol pro tebe', body: a.title + ' · od ' + me.name + (a.due ? ' · termín ' + a.due.split('-').reverse().map(Number).slice(0, 2).join('. ') + '.' : ''), url: '#ukol=' + r.id, tag: 'task-' + r.id }); });
+  });
+  return ev.slice(0, 50);
+}
+async function pushSend(env, ev) {
+  await ensureSchema(env);
+  const users = Array.from(new Set(ev.map(e => e.to)));
+  const subs = (await env.DB.prepare('SELECT * FROM push_subs WHERE user_id IN (' + users.map(() => '?').join(',') + ')').bind(...users).all()).results;
+  const jobs = [];
+  ev.forEach(e => subs.filter(s => s.user_id === e.to).forEach(s => {
+    let pr = {}; try { pr = JSON.parse(s.prefs || '{}'); } catch (x) { }
+    if (pr[e.kind] === false) return;
+    jobs.push(pushOne(env, s, { title: e.title, body: e.body, url: e.url, tag: e.tag }).catch(() => 0));
+  }));
+  return Promise.all(jobs);
+}
+async function push(req, env, c, p, m) {
+  const me = await session(req, env);
+  if (!env.VAPID_JWK) fail(503, 'no_push', 'Notifikace nejsou na serveru zapnuté');
+  if (p === '/api/push/key' && m === 'GET') return json({ key: (await vapidKeys(env)).pub }, 200, c);
+  if (p === '/api/push/sub' && m === 'POST') {
+    const b = await body(req), sb = b.sub || {}, k = sb.keys || {};
+    if (!/^https:\/\/[^\s]{10,800}$/.test(sb.endpoint || '') || !/^[A-Za-z0-9_-]{60,120}$/.test(k.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(k.auth || '')) fail(400, 'bad_sub', 'Neplatné přihlášení k notifikacím');
+    const id = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(sb.endpoint)))).slice(0, 32);
+    const prefs = JSON.stringify({ alert: !b.prefs || b.prefs.alert !== false, assign: !b.prefs || b.prefs.assign !== false });
+    await env.DB.prepare('INSERT INTO push_subs (id, user_id, endpoint, p256dh, auth, prefs, ua, created_at, fails) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, prefs = excluded.prefs, ua = excluded.ua, fails = 0')
+      .bind(id, me.id, sb.endpoint, k.p256dh, k.auth, prefs, String(req.headers.get('User-Agent') || '').slice(0, 200), Date.now()).run();
+    return json({ ok: true, id }, 200, c);
+  }
+  if (p === '/api/push/unsub' && m === 'POST') {
+    const b = await body(req);
+    await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?').bind(String(b.endpoint || ''), me.id).run();
+    return json({ ok: true }, 200, c);
+  }
+  if (p === '/api/push/test' && m === 'POST') {
+    const subs = (await env.DB.prepare('SELECT * FROM push_subs WHERE user_id = ?').bind(me.id).all()).results;
+    const st = await Promise.all(subs.map(s => pushOne(env, s, { title: 'Artimo Board', body: 'Zkušební upozornění – notifikace na tomto zařízení fungují.', url: '#prehled', tag: 'test' }).catch(e => String(e.message || e))));
+    return json({ sent: subs.length, status: st }, 200, c);
   }
   fail(404, 'not_found', 'Nenalezeno');
 }

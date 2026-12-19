@@ -1,4 +1,4 @@
-// ArtimoBoard v4.5 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
+// ArtimoBoard v4.6 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
 // Od 2.9: když síť do 4 s neodpoví (slabý signál), otevře se uložená verze stránky a nová se uloží na pozadí.
 var CACHE = 'artimo-board-v3';
 self.addEventListener('install', function (e) {
@@ -25,4 +25,17 @@ self.addEventListener('fetch', function (e) {
     });
   }));
   e.waitUntil(net.catch(function () { }));
+});
+// Od 4.6: notifikace (Web Push) – alert pro mě, nově přidělený úkol
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Artimo Board', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Artimo Board', { body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, icon: 'icon-192.png', badge: 'favicon-32.png', data: { url: d.url || '' }, lang: 'cs' }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var hash = (e.notification.data && e.notification.data.url) || '', base = self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { var c = cs[i]; if (c.url.indexOf(base) === 0 && 'focus' in c) { c.postMessage({ type: 'open', hash: hash }); return c.focus(); } }
+    return self.clients.openWindow(base + hash);
+  }));
 });
