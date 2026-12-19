@@ -1,14 +1,22 @@
-# Artimo Board v4.4
+# Artimo Board v4.5
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky, vybavení. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.4 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.5 |
 | Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.1 |
 
-## Nasazení 4.4
-Nasazuje Claude: push na GitHub (`index.html`, `sw.js`) a `worker.js` 2.1 přes Cloudflare API (vazby a Cron Trigger `0 2 * * *` zůstávají).
+## Nasazení 4.5
+Jen klient (push na GitHub); Worker zůstává 2.1.
+
+## 4.5 (19. 12.)
+- **Přehled**: pod zadáním úkolu velký den, datum a čas (číslo a lichost týdne), pod ním 5 **rychlých akcí** – každý si přes ozubené kolo vybere svých 5 z nabídky 37 (výběr se pamatuje pro uživatele v daném zařízení). Vpravo **Rychlý přehled**: alerty pro mě, dlaždice Aktivní úkoly týmu, Moje úkoly, Po termínu, Alerty, které jsem poslal; dnešní lekce, akce a úkoly; nejbližší akce. Pás 7 dní a karty Po termínu, Moje úkoly, Prioritní z Přehledu odstraněny; Stav systému (dříve Alerty) je v Nastavení.
+- **Úkoly → Timeline** (3. pohled): úkoly podle toho, kdy přibyly – posledních 12 h, 48 h, 7 dní, starší; u každého kdo a kdy ho přidal.
+- **Alerty u úkolů**: v detailu úkolu „Zapnout alert“ pro vybraného člověka (se zprávou). Adresátovi úkol svítí se zvonkem mezi úkoly i na Přehledu, v detailu vidí, kdo a kdy alert zapnul, a vypne ho („Podíval(a) jsem se“). Vypnout může i odesílatel a správce.
+- Bloky bez vlaječek priority (jen barevný bok), modrá u nízké priority výraznější.
+- **Vybavení → Tabulka**: Název, Kategorie, Kusů, Volné, Umístění, Vypůjčeno, Stav; řazení klepnutím na záhlaví.
+- Na telefonu spodní lišta jako ikony.
 
 ## 4.4 (18. 12.)
 - **Jedna věc ve víc lokacích**: v detailu věci „Počet kusů a lokace“ – řádky lokace + počet, + Další lokace, celkový součet. V řádku a na kartě značky s počty (SKL 3 · JIR 1), filtr podle lokace najde věc v kterékoli její lokaci, PDF a CSV seskupené podle lokace ukážou věc v každé lokaci zvlášť. Přejmenování lokace v Nastavení se propíše i do rozdělení.

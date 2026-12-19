@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.4 · sestaveno 18. 12. 2026 15:10 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.5 · sestaveno 19. 12. 2026 13:32 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -1078,6 +1078,103 @@ body.light .eqtg .wt.eloc{color:var(--mute)}
 .invsum .ib-ok b{color:var(--green)}.invsum .ib-miss b{color:var(--red)}.invsum .ib-brk b{color:var(--orange)}
 @media (max-width:760px){.invr{padding:8px}.invb{width:100%}.invb button{flex:1;min-width:0;height:40px}.invn{width:100%}.invn label{flex:1}.invn input{width:100%;height:40px}.dlgrid,.invcats{grid-template-columns:1fr}}
 body.light .invr{background:#fff}
+/* 4.5 Přehled: hodiny, rychlé akce, rychlý přehled */
+.ovmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 0 16px;align-items:stretch}
+.ovleft{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ovclock{padding:20px 24px}
+.ovday{color:var(--gold);font-weight:700;font-size:14px;letter-spacing:.3px}
+.ovdate{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:2px}
+.ovtime{display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.ovtime b{font-size:72px;font-weight:800;line-height:.95;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.ovtime span{font-size:12px;color:var(--mute);line-height:1.35;padding-bottom:6px}
+.ovqa h3{margin:0}
+.ovqa .ibtn svg{width:16px;height:16px}
+.qagrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.qab{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:92px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.qai{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:rgba(110,139,255,.18);color:#AFC0FF;flex:none}
+.qab:first-child .qai{background:var(--gold);color:#3A2408}
+.qai svg{width:17px;height:17px}
+.qal{font-size:12.5px;font-weight:700;line-height:1.2}
+.qahint{margin-top:10px}
+.ovquick{display:flex;flex-direction:column;gap:10px}
+.ovquick h3{margin:0 0 2px}
+.qalert{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--field);cursor:pointer;margin-bottom:6px}
+.qalert.me{border-color:rgba(245,211,168,.75);background:linear-gradient(90deg,rgba(245,211,168,.16),rgba(245,211,168,.05))}
+.qalert b{font-size:13.5px}
+.qalb{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:var(--gold);color:#3A2408;flex:none}
+.qalb svg{width:16px;height:16px}
+.qalert>div{flex:1;min-width:0}
+.qalo{font-size:12px;font-weight:700;color:var(--gold)}
+.ovtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ovtile{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);text-align:left;cursor:pointer}
+.ovtile b{font-size:30px;line-height:1.1;font-weight:800}
+.ovtile.red b{color:var(--red)}
+.ovtoday{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.ovti{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--field);border:1px solid var(--line);border-left:3px solid var(--acc);cursor:pointer;font-size:13px}
+.ovti b{color:var(--gold);font-size:12.5px}
+.ovti.k-task{border-left-color:var(--red)}.ovti.k-task b{color:var(--red)}
+.ovti.k-ev{border-left-color:var(--gold)}
+.ovti.cancel span:nth-child(2){text-decoration:line-through;color:var(--mute)}
+.ovti span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovnext{margin-top:auto;padding-top:6px}
+.qapick{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qagroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.qagh{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.qao{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;margin-bottom:6px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.qao .qai{width:24px;height:24px;border-radius:7px}.qao .qai svg{width:14px;height:14px}
+.qao span:nth-child(2){flex:1;min-width:0}
+.qao.on{border-color:var(--gold);background:rgba(245,211,168,.12)}
+.qao.on .qai{background:var(--gold);color:#3A2408}
+.qan{color:var(--gold);font-size:11px}
+@media (max-width:1100px){.ovmain{grid-template-columns:1fr}.qagroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .ovclock{padding:16px}.ovdate{font-size:24px}.ovtime b{font-size:52px}
+  .qagrid{gap:6px}.qab{min-height:0;padding:8px 4px;align-items:center;gap:6px;text-align:center}
+  .qab .qal{font-size:10px;font-weight:600;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;overflow-wrap:anywhere}
+  .qahint{display:none}.qagroups{grid-template-columns:1fr}
+  .ovtile b{font-size:24px}.ovti{grid-template-columns:44px minmax(0,1fr)}.ovti span:nth-child(3){display:none}
+}
+/* 4.5 Timeline úkolů */
+.tlrow{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center}
+.tlwho{display:flex;align-items:center;gap:8px;min-width:0}
+.tlwho>div{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.tlwho b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlwho span{font-size:11px;color:var(--mute)}
+.tlrow .trow{margin-bottom:6px}
+.grp.tl .grp-h{margin-top:14px}
+@media (max-width:760px){.tlrow{grid-template-columns:1fr;gap:2px}.tlwho .av{width:18px;height:18px;font-size:8px}.tlwho>div{flex-direction:row;gap:6px;align-items:baseline}}
+/* 4.5 alerty u úkolů */
+.trow.alerted{border-color:rgba(245,211,168,.8)!important;}
+.kcard.alerted{border-top-color:rgba(245,211,168,.8);border-right-color:rgba(245,211,168,.8);border-bottom-color:rgba(245,211,168,.8)}
+.trow.alerted,.kcard.alerted{box-shadow:0 0 0 1px rgba(245,211,168,.35),0 0 18px rgba(245,211,168,.18);background:linear-gradient(90deg,rgba(245,211,168,.13),rgba(245,211,168,.03))}
+.abell{font-size:12px}
+.talert{margin:12px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field)}
+.talert.forme{border-color:rgba(245,211,168,.75);background:linear-gradient(90deg,rgba(245,211,168,.14),rgba(245,211,168,.04))}
+.talert .row{gap:8px;align-items:baseline}
+.alr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.alr-t{flex:1 1 200px;min-width:0;font-size:13px}
+.alr-m{font-size:13px;margin-top:2px}
+.alr.me .btn.acc{background:var(--gold);color:#3A2408;border-color:var(--gold)}
+.alnew{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.alnew select{flex:1 1 150px}.alnew input{flex:2 1 180px}
+/* 4.5 priorita bez vlaječek, výraznější modrá */
+.kcard.p1{border-left-color:#4D7CFF}
+.pd.p1{background:#5B8CFF}
+body.light .kcard.p1{border-left-color:#2F5FE0}body.light .pd.p1{background:#2F5FE0}
+/* 4.5 Vybavení – tabulka */
+.eqtab{padding:0;overflow:auto}
+.eqtab table{width:100%;border-collapse:collapse;font-size:13px}
+.eqtab th{text-align:left;font-size:11px;font-weight:700;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap;user-select:none;position:sticky;top:0;background:var(--solid)}
+.eqtab td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.eqtab tr[data-eq]{cursor:pointer}
+.eqtab .n{text-align:right;width:1%;white-space:nowrap}
+.eqtab td.zero{color:var(--orange);font-weight:700}
+.eqtab td.nm{font-weight:700}
+.tst{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.tst i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+body.light .eqtab th{background:#F3F6FD}
+/* 4.5 spodní lišta na telefonu jako ikony */
+@media (max-width:760px){.bnav a{display:flex;align-items:center;justify-content:center;padding:9px 0}.bnav a svg{width:22px;height:22px;stroke:currentColor}}
+.qai svg,.qalb svg,.ovqa .ibtn svg{stroke:currentColor}
 
 @media (hover:hover){
 .btn:hover{border-color:var(--mute)}
@@ -1109,6 +1206,9 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 .subx:hover{background:var(--line);color:var(--red)}
 .att .an:hover{text-decoration:underline}
 .dlb:hover{border-color:var(--acc)}
+.qab:hover{border-color:var(--acc);background:rgba(110,139,255,.12);transform:translateY(-1px)}
+.ovtile:hover{border-color:var(--acc)}
+.eqtab tr[data-eq]:hover td{background:rgba(255,255,255,.04)}
 }
 
 </style>
@@ -1117,7 +1217,7 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '4.4';
+var APP_VERSION = '4.5';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -1913,6 +2013,12 @@ var Demo = {
     note('Jak založit nový kurz', 'Návody', '# Jak založit nový kurz\n\n1. V Boardu **Kurzy → Nový kurz**\n2. Vygenerovat termíny na pololetí\n3. Zkontrolovat svátky a prázdniny\n4. Vypsat kurz v EOSu\n\n- [x] Board\n- [ ] EOS\n- [ ] Web', true);
     note('Plán na 2. pololetí', 'Plány', '## Cíle\n\n- vyšší účast na practise\n- nový kurz pro mládež\n\n## Otevřené otázky\n\n- [ ] cena Balíčku 10\n- [ ] termín jarního semináře');
     note('Checklist plesu', 'Akce', '- [ ] Sál a catering\n- [ ] Rezervace stolů\n- [ ] Moderátor\n- [ ] Program a vystoupení\n- [ ] Fotograf');
+    // od 4.5: různé časy a autoři úkolů (Timeline) a ukázkové alerty
+    var who = ['u_martin', 'u_lucie', 'u_jana', 'u_martin', 'u_lucie'], hrs = [2, 5, 9, 20, 30, 44, 60, 90, 130, 160, 220, 400, 700];
+    Object.keys(o.tasks).forEach(function (id, i) { var t = o.tasks[id]; t.createdAt = now - hrs[i % hrs.length] * 3600000 - i * 60000; t.createdBy = who[i % who.length]; });
+    var tl = Object.keys(o.tasks).map(function (k) { return o.tasks[k]; }).filter(function (t) { return t.status !== 'done' && t.status !== 'cancelled'; });
+    if (tl[0]) tl[0].alerts = [{ id: 'a_demo1', to: 'u_martin', by: 'u_lucie', at: now - 25 * 60000, msg: 'Mrkni prosím na rozpočet, než to odešlu.' }];
+    if (tl[2]) tl[2].alerts = [{ id: 'a_demo2', to: 'u_jana', by: 'u_martin', at: now - 3 * 3600000, msg: '' }];
     // vybavení (od 4.2)
     function eq(name, cat, loc, state, qty, note, loan) {
       var id = 'q_' + U.uid();
@@ -2096,7 +2202,7 @@ var Tasks = (function () {
   var DEF = { group: 'none', person: phone ? '_me' : '', topic: '', prio: '', sort: 'prio' };
   var st = U.ls('ab_tasks_ui2') || {};
   var IN = false;
-  var V = { sel: {}, selMode: false, q: '', fopen: false, done: false, comp: false, view: ['blocks', 'list', 'map'].indexOf(U.ls('ab_tasks_view3')) >= 0 ? U.ls('ab_tasks_view3') : (phone ? 'list' : 'blocks'), all: false, status: 'open', project: '' };
+  var V = { sel: {}, selMode: false, q: '', fopen: false, done: false, comp: false, view: ['blocks', 'list', 'timeline', 'map'].indexOf(U.ls('ab_tasks_view3')) >= 0 ? U.ls('ab_tasks_view3') : (phone ? 'list' : 'blocks'), all: false, status: 'open', project: '' };
   // od 3.0: výchozí pohled počítač = Bloky, telefon = Seznam (volba se pamatuje v zařízení)
   Object.keys(DEF).forEach(function (k) { V[k] = st.hasOwnProperty(k) ? st[k] : DEF[k]; });
   function save() { var o = {}; Object.keys(DEF).forEach(function (k) { o[k] = V[k]; }); U.ls('ab_tasks_ui2', o); }
@@ -2338,9 +2444,10 @@ var Tasks = (function () {
     var as = t.assignees || [];
     var selm = V.selMode && !V.done && IN;
     var l = t.subtasks || [], sd = l.filter(function (x) { return x.d; }).length;
-    return '<div class="trow r1' + (done ? ' done' : '') + (selm && V.sel[t.id] ? ' picked' : '') + '" data-task="' + t.id + '">' +
+    var am = alertsFor(t);
+    return '<div class="trow r1' + (done ? ' done' : '') + (am.length && !done ? ' alerted' : '') + (selm && V.sel[t.id] ? ' picked' : '') + '" data-task="' + t.id + '">' +
       (selm ? '<input type="checkbox" class="tpick" data-pick="' + t.id + '"' + (V.sel[t.id] ? ' checked' : '') + ' aria-label="Vybrat">' : '') +
-      '<span class="tt">' + U.esc(t.title) +
+      '<span class="tt">' + (am.length && !done ? '<span class="ti abell" title="' + U.esc(alertTip(am)) + '">🔔</span> ' : '') + U.esc(t.title) +
       (t.repeat && !done ? ' <span class="ti" title="Opakuje se ' + Bulk.repLabel(t.repeat) + '">↻</span>' : '') +
       (t.noteId && S.notes[t.noteId] ? ' <span class="ti" title="Připnutá poznámka">📎</span>' : '') +
       (t.eqId && S.equipment[t.eqId] ? ' <span class="ti" title="Vybavení: ' + U.esc(S.equipment[t.eqId].name) + '">🧰</span>' : '') +
@@ -2389,9 +2496,9 @@ var Tasks = (function () {
       return '<div class="kcol" data-col="' + U.esc(c.key) + '"><h4><span>' + U.esc(c.label) + '</span><span>' + c.items.length + '</span></h4>' +
         c.items.map(function (t) {
           var as = t.assignees || [];
-          return '<div class="kcard p' + (t.priority || 0) + '" draggable="' + (Store.canWrite() ? 'true' : 'false') + '" data-task="' + t.id + '"><div class="kt"><span class="tt">' + U.esc(t.title) + '</span>' +
+          return '<div class="kcard p' + (t.priority || 0) + (alertsFor(t).length ? ' alerted' : '') + '" draggable="' + (Store.canWrite() ? 'true' : 'false') + '" data-task="' + t.id + '"><div class="kt"><span class="tt">' + (alertsFor(t).length ? '<span class="abell" title="' + U.esc(alertTip(alertsFor(t))) + '">🔔</span> ' : '') + U.esc(t.title) + '</span>' +
             '<button class="donebtn" data-done="' + t.id + '" title="Hotovo" aria-label="Označit jako hotové"><i>' + IC.check + '</i></button></div>' +
-            '<div class="kmeta">' + dueHtml(t) + (t.topic ? '<span class="topic">' + U.esc(t.topic) + '</span>' : '') + subBadge(t) + kindTags(t) + '<span class="sp"></span>' + (t.priority ? prioIc(t.priority) : '') +
+            '<div class="kmeta">' + dueHtml(t) + (t.topic ? '<span class="topic">' + U.esc(t.topic) + '</span>' : '') + subBadge(t) + kindTags(t) + '<span class="sp"></span>' +
             '<span class="avs">' + (as.length ? as.map(Q.av).join('') : '<span class="av none" title="Nepřiděleno">–</span>') + '</span></div></div>';
         }).join('') + '</div>';
     }).join('') + '</div>';
@@ -2409,7 +2516,7 @@ var Tasks = (function () {
     var mem = Q.members().map(function (m) { return { v: m.id, l: m.name }; });
     if (V.done) list = list.sort(function (a, b) { return (b.doneAt || b.updatedAt || 0) - (a.doneAt || a.updatedAt || 0); });
     var html = '<div class="page-h"><h2>' + (V.done ? 'Hotové úkoly' : 'Úkoly') + '</h2><span class="mute">' + list.length + '</span><span class="sp"></span>' +
-      (V.done ? '<button class="btn" data-act="tprint" title="Tisk a export úkolů">Tisk</button><button class="btn" data-act="active">Zpět na aktivní</button>' : '<div class="seg" data-seg="tview">' + [['blocks', 'Bloky'], ['list', 'Seznam'], ['map', 'Mapa']].map(function (x) { return '<button data-v="' + x[0] + '"' + (V.view === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><button class="btn' + (V.selMode ? ' on' : '') + '" data-act="selm">' + (V.selMode ? 'Konec výběru' : 'Vybrat') + '</button><button class="btn" data-act="showdone">Hotové úkoly</button><button class="btn" data-act="tprint" title="Tisk a export úkolů">Tisk</button><button class="btn acc" data-act="newt">' + (V.comp ? 'Skrýt formulář' : 'Nový úkol') + '</button>') + '</div>' +
+      (V.done ? '<button class="btn" data-act="tprint" title="Tisk a export úkolů">Tisk</button><button class="btn" data-act="active">Zpět na aktivní</button>' : '<div class="seg" data-seg="tview">' + [['blocks', 'Bloky'], ['list', 'Seznam'], ['timeline', 'Timeline'], ['map', 'Mapa']].map(function (x) { return '<button data-v="' + x[0] + '"' + (V.view === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><button class="btn' + (V.selMode ? ' on' : '') + '" data-act="selm">' + (V.selMode ? 'Konec výběru' : 'Vybrat') + '</button><button class="btn" data-act="showdone">Hotové úkoly</button><button class="btn" data-act="tprint" title="Tisk a export úkolů">Tisk</button><button class="btn acc" data-act="newt">' + (V.comp ? 'Skrýt formulář' : 'Nový úkol') + '</button>') + '</div>' +
       (V.comp && !V.done ? composerHtml() : '') +
       '<div class="tbar"><div class="search">' + IC.search + '<input id="tsearch" type="search" placeholder="' + (V.done ? 'Hledat v hotových' : 'Hledat v úkolech') + '" value="' + U.esc(V.q) + '" autocomplete="off"></div>' +
       '<div class="fwrap' + (V.fopen ? ' open' : '') + '" id="fwrap"><button class="ibtn" id="fbtn" title="Filtry a řazení" aria-label="Filtry a řazení">' + IC.filter + (changed() && !V.all ? '<span class="dotf"></span>' : '') + '</button>' +
@@ -2431,6 +2538,7 @@ var Tasks = (function () {
     if (!list.length) html += '<div class="card empty">Žádné úkoly neodpovídají filtru.</div>';
     else if (V.view === 'blocks' && !V.selMode) html += kanbanHtml(list);
     else if (V.view === 'map' && !V.selMode) html += TaskMap.html(list);
+    else if (V.view === 'timeline' && !V.selMode) html += timelineHtml(list);
     else html += groups(list).map(function (g) {
       return '<div class="grp">' + (g.label ? '<div class="grp-h">' + U.esc(g.label) + ' <span class="cnt">' + g.items.length + '</span></div>' : '') + g.items.map(rowHtml).join('') + '</div>';
     }).join('');
@@ -2538,6 +2646,7 @@ var Tasks = (function () {
     root.querySelectorAll('[data-seg=tview] button').forEach(function (b) { b.onclick = function () { V.view = b.getAttribute('data-v'); U.ls('ab_tasks_view3', V.view); App.render(true); }; });
     root.querySelectorAll('[data-ba]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); bulkAct(b.getAttribute('data-ba')); }; });
     root.querySelectorAll('[data-act=tprint]').forEach(function (b) { b.onclick = function () { Printout.tasksDialog(); }; });
+    var tm = root.querySelector('[data-act=tlmore]'); if (tm) tm.onclick = function () { V.tlMore = true; App.render(); };
     var sm = root.querySelector('[data-act=selm]'); if (sm) sm.onclick = function () { V.selMode = !V.selMode; V.sel = {}; App.render(true); };
     [['showdone', function () { V.done = true; V.fopen = false; V.selMode = false; }], ['active', function () { V.done = false; }], ['newt', function () { V.comp = !V.comp; }]].forEach(function (x) {
       var b = root.querySelector('[data-act=' + x[0] + ']'); if (b) b.onclick = function () { x[1](); App.render(true); window.scrollTo(0, 0); if (x[0] === 'newt' && V.comp) { var q = document.getElementById('cq'); if (q) q.focus(); } };
@@ -2616,6 +2725,69 @@ var Tasks = (function () {
   var FILE_MAX = 25 * 1024 * 1024;
   function fSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB'; }
   function fIcon(f) { var t = f.type || '', e = (f.name.split('.').pop() || '').toLowerCase(); return t.indexOf('image/') === 0 ? '🖼' : t === 'application/pdf' || e === 'pdf' ? 'PDF' : /^(xlsx?|csv|ods)$/.test(e) ? 'XLS' : /^(docx?|odt|rtf|txt|md)$/.test(e) ? 'DOC' : /^(pptx?|odp|key)$/.test(e) ? 'PPT' : 'SOU'; }
+  /* ---------- alerty (od 4.5): „podívej se na tento úkol“ pro konkrétního člověka ---------- */
+  function alertsFor(t, uid) { uid = uid || (Store.me && Store.me.uid); return (t.alerts || []).filter(function (a) { return a.to === uid; }); }
+  function alertsBy(t, uid) { uid = uid || (Store.me && Store.me.uid); return (t.alerts || []).filter(function (a) { return a.by === uid; }); }
+  function ago(ts) {
+    var m = Math.round((Date.now() - (ts || 0)) / 60000);
+    if (m < 1) return 'právě teď'; if (m < 60) return 'před ' + m + ' min';
+    var h = Math.round(m / 60); if (h < 24) return 'před ' + h + ' h';
+    var d = Math.round(h / 24); return d === 1 ? 'včera' : 'před ' + d + ' ' + (d < 5 ? 'dny' : 'dny');
+  }
+  function alertTip(l) { return l.map(function (a) { return 'Alert od ' + Q.member(a.by).name + ' · ' + ago(a.at) + (a.msg ? ' · „' + a.msg + '“' : ''); }).join('\n'); }
+  function canOff(a) { var me = Store.me.uid; return Store.canWrite() && (a.to === me || a.by === me || Store.isMgr()); }
+  function alertsHtml(tid, ro) {
+    var t = S.tasks[tid]; if (!t) return '';
+    var me = Store.me.uid, al = U.sortBy(t.alerts || [], function (a) { return (a.to === me ? '0' : '1') + (9e15 - (a.at || 0)); });
+    var mem = Q.members().map(function (m) { return { v: m.id, l: m.id === me ? m.name + ' (já)' : m.name }; });
+    return '<div class="talert' + (al.some(function (a) { return a.to === me; }) ? ' forme' : '') + '"><div class="row nw"><b class="small">🔔 Alert</b><span class="small mute">upozorní člověka, ať se na úkol podívá</span></div>' +
+      al.map(function (a) {
+        return '<div class="alr' + (a.to === me ? ' me' : '') + '"><div class="alr-t"><b>' + U.esc(Q.member(a.by).name) + '</b> zapnul(a) alert pro <b>' + (a.to === me ? 'tebe' : U.esc(Q.member(a.to).name)) + '</b> <span class="mute small">' + ago(a.at) + '</span>' + (a.msg ? '<div class="alr-m">„' + U.esc(a.msg) + '“</div>' : '') + '</div>' +
+          (canOff(a) ? '<button class="btn ' + (a.to === me ? 'acc' : 'ghost') + ' sm" data-aloff="' + a.id + '">' + (a.to === me ? 'Podíval(a) jsem se – vypnout' : 'Vypnout') + '</button>' : '') + '</div>';
+      }).join('') +
+      (ro ? '' : '<div class="alnew"><select id="al-to">' + UI.opts(mem, '', 'Komu poslat alert…') + '</select><input id="al-msg" maxlength="200" placeholder="Zpráva (nepovinná)"><button class="btn sm" data-x="alon">Zapnout alert</button></div>') + '</div>';
+  }
+  function wireAlerts(b, tid, redraw) {
+    b.querySelectorAll('[data-aloff]').forEach(function (x) {
+      x.onclick = function () {
+        var t = S.tasks[tid]; if (!t) return; var id = x.getAttribute('data-aloff');
+        Store.patch('tasks', tid, { alerts: (t.alerts || []).filter(function (a) { return a.id !== id; }) }); UI.toast('Alert vypnut'); redraw();
+      };
+    });
+    var on = b.querySelector('[data-x=alon]'); if (on) on.onclick = function () {
+      var t = S.tasks[tid], to = b.querySelector('#al-to').value, msg = b.querySelector('#al-msg').value.trim().slice(0, 200), me = Store.me.uid;
+      if (!t) return; if (!to) { UI.toast('Vyberte, komu alert poslat'); return; }
+      var l = (t.alerts || []).filter(function (a) { return !(a.to === to && a.by === me); });
+      l.push({ id: U.uid(), to: to, by: me, at: Date.now(), msg: msg });
+      Store.patch('tasks', tid, { alerts: l.slice(-20) }); Log.add('alert', Q.member(to).name + ': ' + t.title);
+      UI.toast('Alert zapnut pro ' + Q.member(to).name); redraw();
+    };
+  }
+  // Timeline (od 4.5): úkoly podle toho, kdy přibyly – kdo a kdy je přidal
+  function whenAdded(ts) {
+    if (!ts) return 'neznámo kdy';
+    var d = new Date(ts), ymd = U.ymd(d), T = U.today(), hm = d.getHours() + ':' + U.pad(d.getMinutes());
+    if (ymd === T) return 'dnes ' + hm;
+    if (ymd === U.addDays(T, -1)) return 'včera ' + hm;
+    if (U.diffDays(ymd, T) < 7) return U.DN[U.dow(ymd)].toLowerCase() + ' ' + d.getDate() + '. ' + (d.getMonth() + 1) + '.';
+    return d.getDate() + '. ' + (d.getMonth() + 1) + '.' + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+  }
+  var TLB = [['h12', 'Posledních 12 hodin', 12], ['h48', 'Posledních 48 hodin', 48], ['d7', 'Posledních 7 dní', 168], ['old', 'Starší', Infinity]];
+  function timelineHtml(list) {
+    var now = Date.now(), b = {};
+    TLB.forEach(function (x) { b[x[0]] = []; });
+    list.slice().sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); }).forEach(function (t) {
+      var h = (now - (t.createdAt || 0)) / 3600000;
+      for (var i = 0; i < TLB.length; i++) if (h <= TLB[i][2]) { b[TLB[i][0]].push(t); break; }
+    });
+    return TLB.map(function (x) {
+      var l = b[x[0]], lim = x[0] === 'old' && !V.tlMore ? 20 : 1e9; if (!l.length) return '';
+      return '<div class="grp tl"><div class="grp-h">' + x[1] + ' <span class="cnt">' + l.length + '</span></div>' + l.slice(0, lim).map(function (t) {
+        var m = Q.member(t.createdBy), via = t.createdVia === 'alan' || t.source === 'alan';
+        return '<div class="tlrow"><div class="tlwho">' + Q.av(t.createdBy) + '<div><b>' + U.esc(m.name || (via ? 'Alan' : '?')) + (via ? ' <span class="ti al" title="Zadáno přes Alana">A</span>' : '') + '</b><span>přidal(a) ' + whenAdded(t.createdAt) + '</span></div></div>' + rowHtml(t) + '</div>';
+      }).join('') + (l.length > lim ? '<button class="btn ghost sm" data-act="tlmore" style="margin:4px 0 0">Zobrazit dalších ' + (l.length - lim) + '</button>' : '') + '</div>';
+    }).join('');
+  }
   function filesHtml(t) {
     if (!Store.filesOn) return '';
     var l = t.files || [];
@@ -2754,6 +2926,7 @@ var Tasks = (function () {
       box.querySelector('#tdet').innerHTML =
         '<div class="row"><span class="mute small">' + (isNew ? 'Nový úkol' : 'Úkol') + '</span><span class="sp"></span><button class="btn ghost sm" data-x="close">Zavřít</button></div>' +
         '<input class="big-in" id="dt-title" placeholder="Název úkolu" value="' + U.esc(t.title) + '"' + (isNew ? ' autofocus' : '') + '>' +
+        (isNew ? '' : '<div id="dt-alwrap">' + alertsHtml(t.id, ro) + '</div>') +
         '<label class="fl">Stav</label><div class="seg" data-seg="status">' + [{ v: 'new', l: 'Aktivní' }, { v: 'done', l: 'Hotovo' }].map(function (x) { return '<button data-v="' + x.v + '"' + (x.v === cur ? ' class="on"' : '') + '>' + x.l + '</button>'; }).join('') + '</div>' +
         '<label class="fl">Priorita</label><div class="pq big" id="dt-prio">' + [[1, 'N', 'Nízká'], [2, 'S', 'Střední'], [3, 'V', 'Vysoká']].map(function (x) { return '<button type="button" class="q' + x[0] + (t.priority === x[0] ? ' on' : '') + '" data-pv="' + x[0] + '" title="' + x[2] + '">' + x[1] + '</button>'; }).join('') + '<span class="mute small" id="dt-prl">' + (t.priority ? prLabel(t.priority) : 'Bez priority') + '</span></div>' +
         '<label class="fl">Druh <span class="mute">– mimo priority, ve vlastním sloupci</span></label><div class="kq big" id="dt-kind">' + KINDS.map(function (x) { return '<button type="button" data-kv="' + x.k + '"' + (t[x.k] ? ' class="on"' : '') + '>' + x.l + '</button>'; }).join('') + '</div>' +
@@ -2794,6 +2967,7 @@ var Tasks = (function () {
         };
       });
       wireSubs(b);
+      if (!isNew) (function aw() { var ab = b.querySelector('#dt-alwrap'); if (!ab) return; wireAlerts(ab, t.id, function () { ab.innerHTML = alertsHtml(t.id, ro); aw(); }); })();
       if (!isNew) (function fw() { var fwb = b.querySelector('#dt-fwrap'); if (!fwb) return; wireFiles(fwb, t.id, function () { fwb.innerHTML = filesHtml(S.tasks[t.id] || t); fw(); }); })();
       b.querySelectorAll('[data-pv]').forEach(function (x) {
         x.onclick = function () {
@@ -2843,7 +3017,7 @@ var Tasks = (function () {
     draw();
     sync(); orig = U.clone(t);
   }
-  return { findMember: findMember, complete: complete, render: render, openTask: openTask, parseQuick: parseQuick, quickAdd: quickAdd, rowHtml: rowHtml, subBadge: subBadge, KINDS: KINDS, kindTags: kindTags, filtered: filtered, groups: groups, sorter: sorter, picked: picked, PR: PR, setDone: setDone, doneClick: doneClick, V: V, C: C, stLabel: stLabel, prLabel: prLabel, composerHtml: composerHtml, bindComposer: bindComposer, attachNote: attachNote };
+  return { findMember: findMember, complete: complete, render: render, openTask: openTask, parseQuick: parseQuick, quickAdd: quickAdd, rowHtml: rowHtml, subBadge: subBadge, KINDS: KINDS, kindTags: kindTags, alertsFor: alertsFor, alertsBy: alertsBy, ago: ago, filtered: filtered, groups: groups, sorter: sorter, picked: picked, PR: PR, setDone: setDone, doneClick: doneClick, V: V, C: C, stLabel: stLabel, prLabel: prLabel, composerHtml: composerHtml, bindComposer: bindComposer, attachNote: attachNote };
 })();
 
 /* Týdenní mřížka (kurzy i kalendář) */
@@ -4105,8 +4279,8 @@ var Equip = (function () {
   var phone = window.matchMedia ? matchMedia('(max-width: 760px)').matches : window.innerWidth < 760;
   var st0 = U.ls('ab_eq_ui2') || {};
   // od 4.3: pohled Karty / Seznam (vždy po kategoriích), filtry schované pod tlačítkem vpravo, zadání nahoře jako u úkolů
-  var V = { q: '', group: 'cat', view: st0.view === 'cards' || st0.view === 'list' ? st0.view : (phone ? 'list' : 'cards'), st: st0.st || '', loc: st0.loc || '', lent: st0.lent || '', fopen: false, comp: false };
-  function saveV() { U.ls('ab_eq_ui2', { view: V.view, st: V.st, loc: V.loc, lent: V.lent }); }
+  var V = { q: '', group: 'cat', view: ['cards', 'list', 'table'].indexOf(st0.view) >= 0 ? st0.view : (phone ? 'list' : 'cards'), st: st0.st || '', loc: st0.loc || '', lent: st0.lent || '', ts: st0.ts || 'cat', td: st0.td || 1, fopen: false, comp: false };
+  function saveV() { U.ls('ab_eq_ui2', { view: V.view, st: V.st, loc: V.loc, lent: V.lent, ts: V.ts, td: V.td }); }
   function changed() { return !!(V.st || V.loc || V.lent); }
   var IC_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
   var GB = [{ v: 'cat', l: 'Kategorie' }, { v: 'loc', l: 'Lokace' }, { v: 'state', l: 'Stav' }];
@@ -4193,6 +4367,25 @@ var Equip = (function () {
       (tk ? ' <span class="ti" title="Otevřené úkoly k věci: ' + tk + '">☑' + (tk > 1 ? tk : '') + '</span>' : '') + '</span>' +
       '<span class="tg">' + tags(x) + '</span></div>';
   }
+  // Tabulka (od 4.5): všechny věci v jedné tabulce, řazení klepnutím na záhlaví sloupce
+  var TCOLS = [['name', 'Název'], ['cat', 'Kategorie'], ['qty', 'Kusů', 'n'], ['free', 'Volné', 'n'], ['loc', 'Umístění'], ['lent', 'Vypůjčeno'], ['state', 'Stav']];
+  function tval(x, k) {
+    if (k === 'qty') return qty(x); if (k === 'free') return x.loan ? 0 : qty(x);
+    if (k === 'loc') return U.norm(stockTxt(x)); if (k === 'lent') return x.loan ? U.norm(lentName(x.loan)) : '';
+    if (k === 'cat') { var i = Q.eqCats().indexOf(x.cat); return (i < 0 ? 99 : 10 + i) + U.norm(x.name); }
+    if (k === 'state') { var j = stateNames().indexOf(x.state); return (j < 0 ? 99 : 10 + j) + U.norm(x.name); }
+    return U.norm(x[k] || '');
+  }
+  function tableHtml(list) {
+    var k = V.ts, d = V.td;
+    var l = list.slice().sort(function (a, b) { var x = tval(a, k), y = tval(b, k); if (x === y) return U.norm(a.name).localeCompare(U.norm(b.name), 'cs'); return (x < y ? -1 : 1) * d; });
+    return '<div class="card eqtab"><table><thead><tr>' + TCOLS.map(function (c) { return '<th data-ts="' + c[0] + '"' + (c[2] ? ' class="n"' : '') + '>' + c[1] + (k === c[0] ? (d > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      l.map(function (x) {
+        var lo = x.loan, st = Q.eqState(x.state);
+        return '<tr data-eq="' + x.id + '"><td class="nm">' + U.esc(x.name) + (x.note ? ' <span class="ti" title="' + U.esc(x.note) + '">✎</span>' : '') + '</td><td>' + U.esc(x.cat || '') + '</td><td class="n">' + qty(x) + '</td><td class="n' + (lo ? ' zero' : '') + '">' + (lo ? 0 : qty(x)) + '</td><td>' + U.esc(stockTxt(x)) + '</td>' +
+          '<td>' + (lo ? U.esc(lentName(lo)) + (lo.from ? ' <span class="mute">od ' + U.fmtShort(lo.from) + '</span>' : '') : '<span class="mute">—</span>') + '</td><td><span class="tst" style="--c:' + st.c + '"><i></i>' + U.esc(x.state || '') + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
   /* ---------- zadání nové věci (od 4.3, jako Nový úkol) ---------- */
   var EC = { text: '', cat: '', loc: '', state: '', qty: '1' };
   function isBulk(t) { return /\n/.test(String(t).trim()) || /\[/.test(t); }
@@ -4262,7 +4455,7 @@ var Equip = (function () {
     var list = filtered(), every = all(), lentN = every.filter(function (x) { return x.loan; }).length;
     var pcs = list.reduce(function (s, x) { return s + qty(x); }, 0);
     var html = '<div class="page-h"><h2>Vybavení</h2><span class="mute">' + list.length + '</span><span class="sp"></span>' +
-      '<div class="seg" data-seg="eqv">' + [['cards', 'Karty'], ['list', 'Seznam']].map(function (g) { return '<button data-v="' + g[0] + '"' + (V.view === g[0] ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" data-seg="eqv">' + [['cards', 'Karty'], ['list', 'Seznam'], ['table', 'Tabulka']].map(function (g) { return '<button data-v="' + g[0] + '"' + (V.view === g[0] ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
       '<button class="btn" data-act="eqprint" title="Stáhnout jako PDF, TXT, JSON nebo CSV">Stáhnout</button>' +
       (mgr() ? '<button class="btn" data-act="eqinv" title="Inventarizace vybraných kategorií">Inventarizace' + (draft() ? ' •' : '') + '</button>' : '') +
       (mgr() ? '<button class="btn acc" data-act="eqnew">' + (V.comp ? 'Skrýt formulář' : 'Nová věc') + '</button>' : '') + '</div>' +
@@ -4281,7 +4474,8 @@ var Equip = (function () {
     else {
       var gs = groups(list, 'cat');
       html += '<div class="small mute eqsum">' + list.length + ' ' + plural(list.length, 'položka', 'položky', 'položek') + ' · ' + pcs + ' ks' + (lentN ? ' · půjčeno ' + lentN : '') + '</div>';
-      if (V.view === 'cards') html += '<div class="kanban eqkan" style="grid-template-columns:repeat(' + gs.length + ',minmax(' + (gs.length > 4 ? 200 : 240) + 'px,1fr))">' + gs.map(function (g) {
+      if (V.view === 'table') html += tableHtml(list);
+      else if (V.view === 'cards') html += '<div class="kanban eqkan" style="grid-template-columns:repeat(' + gs.length + ',minmax(' + (gs.length > 4 ? 200 : 240) + 'px,1fr))">' + gs.map(function (g) {
         return '<div class="kcol" data-ecol="' + U.esc(g.key) + '"><h4><span>' + U.esc(g.label) + '</span><span>' + g.items.length + '</span></h4>' + g.items.map(cardHtml).join('') + '</div>';
       }).join('') + '</div>';
       else html += gs.map(function (g) {
@@ -4299,6 +4493,7 @@ var Equip = (function () {
     a('eqfreset', function () { V.st = V.loc = V.lent = ''; saveV(); App.render(true); });
     a('eqnew', function () { V.comp = !V.comp; App.render(true); if (V.comp) { var q = document.getElementById('eqc'); if (q) q.focus(); } });
     a('eqprint', printDialog);
+    root.querySelectorAll('[data-ts]').forEach(function (h) { h.onclick = function (e) { e.stopPropagation(); var k = h.getAttribute('data-ts'); if (V.ts === k) V.td = -V.td; else { V.ts = k; V.td = 1; } saveV(); App.render(true); }; });
     a('eqinv', invDialog);
     var ip = root.querySelector('[data-x=ipdf]'); if (ip) ip.onclick = function () { Printout.print(invDoc(S.inventories[V.invDone])); };
     var ic = root.querySelector('[data-x=iclose]'); if (ic) ic.onclick = function () { V.invDone = null; App.render(true); };
@@ -5600,22 +5795,6 @@ var Overview = (function () {
       return String(100 - (t.priority * 10 + Math.max(0, 8 - d) * 2)).padStart(3, '0') + (t.due || '9999') + (t.dueTime || '99');
     });
   }
-  // decentní pás příštích 7 dní: lekce, akce, úkoly s termínem
-  function weekStrip(T) {
-    var h = '<div class="wstrip">';
-    for (var i = 0; i < 7; i++) {
-      var d = U.addDays(T, i), hl = Hol.label(d);
-      var les = U.vals(S.lessons).filter(function (l) { return l.date === d && l.status !== 'cancelled' && S.courses[l.courseId] && !S.courses[l.courseId].archived; }).length;
-      var canc = U.vals(S.lessons).filter(function (l) { return l.date === d && l.status === 'cancelled'; }).length;
-      var evs = Q.eventsOn(d).filter(function (e) { return !e.cancelled; });
-      var tk = U.vals(S.tasks).filter(function (t) { return Q.active(t) && t.due === d; }).length;
-      h += '<div class="wsd' + (i === 0 ? ' today' : '') + (hl ? ' hol' : '') + '" data-wd="' + d + '" title="' + U.esc(U.fmt(d, { long: true }) + (hl ? ' · ' + hl : '')) + '">' +
-        '<div class="wsh"><b>' + U.DN[U.dow(d)] + '</b> ' + U.parse(d).getDate() + '.</div>' +
-        '<div class="wsb">' + (evs.length ? evs.slice(0, 2).map(function (e) { return '<div class="wse"><span class="dot" style="background:' + (e.color || '#F5D3A8') + '"></span>' + U.esc(e.title) + '</div>'; }).join('') + (evs.length > 2 ? '<div class="wsm">+' + (evs.length - 2) + '</div>' : '') : '') +
-        '<div class="wsn">' + (les ? '<span title="Lekce">' + les + ' lekcí</span>' : '') + (canc ? '<span class="x" title="Nekoná se">−' + canc + '</span>' : '') + (tk ? '<span title="Úkoly s termínem">☐ ' + tk + '</span>' : '') + (!les && !tk && !evs.length ? '<span class="mute">' + (hl ? 'volno' : '—') + '</span>' : '') + '</div></div></div>';
-    }
-    return h + '</div>';
-  }
   function storageUse() {
     var n = 0;
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { return null; }
@@ -5647,42 +5826,182 @@ var Overview = (function () {
     if (kb !== null) a(kb > 4000 ? 2 : kb > 3000 ? 1 : 0, 'Úložiště prohlížeče', kb + ' kB z cca 5 000 kB' + (kb > 3000 ? ' – blíží se plné, sdílí ho všechny aplikace na github.io.' : '.'));
     return out.sort(function (x, y) { return y.lvl - x.lvl; });
   }
+  /* ---------- rychlé akce (od 4.5): každý si vybere 5 z nabídky ---------- */
+  var P = {
+    plus: 'M12 5v14M5 12h14', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+    sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    pulse: 'M3 12h4l3-8 4 16 3-8h4', cols: 'M4 4h5v16H4zM15 4h5v10h-5z', map: 'M5 12h4M15 6h4M15 18h4M9 12c3 0 3-6 6-6M9 12c3 0 3 6 6 6',
+    nodue: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M10 14l4 4M14 14l-4 4', nouser: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a7 7 0 0 1 12-5M16 16l5 5M21 16l-5 5',
+    done: 'M5 12.5l4.5 4.5L19 7.5', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z',
+    print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4', send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
+    cal: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4', grid: 'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16', rows: 'M4 6h16M4 12h16M4 18h16',
+    star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', day: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M10 15h4',
+    note: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', noteplus: 'M6 3h9l4 4v14H6zM14 3v5h5M12 11v7M8.5 14.5h7', box: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10',
+    boxplus: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4M12 11v10M18 14v6M15 17h6', table: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', hand: 'M7 11V6a2 2 0 0 1 4 0v4M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v7a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2',
+    out2: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4M12 11v10M16 16h6M19 13l3 3-3 3', check: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+    moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', dl: 'M12 4v11M7 10l5 5 5-5M4 20h16', key: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M17 11v3M20 11v4',
+    gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+    rss: 'M5 19a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16', log: 'M4 5h16v14H4zM7 9l3 3-3 3M12 15h5'
+  };
+  function ic(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (P[k] || P.plus) + '"/></svg>'; }
+  function go(hash, pre) { if (pre) pre(); if (location.hash === '#' + hash) App.render(true); else location.hash = '#' + hash; window.scrollTo(0, 0); }
+  function tv(o) { var V = Tasks.V; V.done = false; V.all = false; V.selMode = false; Object.keys(o).forEach(function (k) { V[k] = o[k]; }); if (o.view) U.ls('ab_tasks_view3', o.view); }
+  function pl(m) { Plan.V.mode = m; var x = U.ls('ab_plan_ui3') || {}; x.mode = m; U.ls('ab_plan_ui3', x); }
+  var QA = [
+    ['Úkoly', 'newtask', 'Nový úkol', 'plus', function () { var q = document.getElementById('cq'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } else Tasks.openTask(null, { assignees: [Store.me.uid] }); }],
+    ['Úkoly', 'mytasks', 'Moje úkoly', 'user', function () { go('ukoly', function () { tv({ person: '_me', view: 'list' }); }); }],
+    ['Úkoly', 'overdue', 'Po termínu', 'clock', function () { go('ukoly', function () { tv({ person: '', view: 'list', group: 'due' }); }); }],
+    ['Úkoly', 'todayt', 'Dnes a zítra', 'sun', function () { go('ukoly', function () { tv({ view: 'list', group: 'due' }); }); }],
+    ['Úkoly', 'timeline', 'Timeline úkolů', 'pulse', function () { go('ukoly', function () { tv({ view: 'timeline' }); }); }],
+    ['Úkoly', 'blocks', 'Bloky úkolů', 'cols', function () { go('ukoly', function () { tv({ view: 'blocks' }); }); }],
+    ['Úkoly', 'map', 'Mapa úkolů', 'map', function () { go('ukoly', function () { tv({ view: 'map' }); }); }],
+    ['Úkoly', 'nodue', 'Bez termínu', 'nodue', function () { go('ukoly', function () { tv({ view: 'list', group: 'due', person: '' }); }); }],
+    ['Úkoly', 'unass', 'Nepřiřazené', 'nouser', function () { go('ukoly', function () { tv({ view: 'list', person: '_none' }); }); }],
+    ['Úkoly', 'kinds', 'Vnější a Myšlenky', 'bulb', function () { go('ukoly', function () { tv({ view: 'blocks', group: 'none', person: '' }); }); }],
+    ['Úkoly', 'donet', 'Hotové úkoly', 'done', function () { go('ukoly', function () { tv({}); Tasks.V.done = true; }); }],
+    ['Úkoly', 'tprint', 'Tisk úkolů', 'print', function () { Printout.tasksDialog(); }],
+    ['Alerty', 'alme', 'Alerty pro mě', 'bell', function () { alertList(true); }],
+    ['Alerty', 'alsent', 'Alerty, které jsem poslal', 'send', function () { alertList(false); }],
+    ['Kalendář', 'calweek', 'Týden', 'cal', function () { go('kalendar', function () { pl('week'); }); }],
+    ['Kalendář', 'calmonth', 'Měsíc', 'grid', function () { go('kalendar', function () { pl('month'); }); }],
+    ['Kalendář', 'courses', 'Rozpis kurzů', 'rows', function () { go('kalendar', function () { pl('kurzy'); }); }],
+    ['Kalendář', 'events', 'Akce', 'star', function () { go('kalendar', function () { pl('akce'); }); }],
+    ['Kalendář', 'todayp', 'Dnešní program', 'day', function () { Cal.dayModal(U.today()); }],
+    ['Kalendář', 'calprint', 'Tisk kalendáře', 'print', function () { Printout.dialog(); }],
+    ['Poznámky', 'newnote', 'Nová poznámka', 'noteplus', function () { go('poznamky'); setTimeout(function () { Notes.edit(null); }, 0); }],
+    ['Poznámky', 'notes', 'Poznámky', 'note', function () { go('poznamky'); }],
+    ['Vybavení', 'equip', 'Vybavení', 'box', function () { go('vybaveni', function () { Equip.V.inv = false; }); }],
+    ['Vybavení', 'eqtable', 'Vybavení – tabulka', 'table', function () { go('vybaveni', function () { Equip.V.inv = false; Equip.V.view = 'table'; }); }],
+    ['Vybavení', 'eqnew', 'Nová věc', 'boxplus', function () { go('vybaveni', function () { Equip.V.inv = false; Equip.V.comp = true; }); }, 'mgr'],
+    ['Vybavení', 'eqlent', 'Půjčené věci', 'out2', function () { go('vybaveni', function () { Equip.V.inv = false; Equip.V.lent = 'yes'; Equip.V.st = ''; Equip.V.loc = ''; }); }],
+    ['Vybavení', 'eqmine', 'Moje výpůjčky', 'hand', function () { myLends(); }],
+    ['Vybavení', 'eqinv', 'Inventarizace', 'check', function () { go('vybaveni', function () { Equip.V.inv = false; }); setTimeout(Equip.invDialog, 0); }, 'mgr'],
+    ['Ostatní', 'search', 'Hledat v Boardu', 'search', function () { Search.show(); }],
+    ['Ostatní', 'week', 'Souhrn týdne', 'chart', function () { Summary.open(); }],
+    ['Ostatní', 'full', 'Celá obrazovka', 'full', function () { App.toggleFull(); }],
+    ['Ostatní', 'theme', 'Světlý / tmavý vzhled', 'moon', function () { App.setTheme(document.body.classList.contains('light') ? 'dark' : 'light'); }],
+    ['Ostatní', 'backup', 'Stáhnout zálohu', 'dl', function () { Backup.download(); }],
+    ['Ostatní', 'pw', 'Můj účet a heslo', 'key', function () { Settings.changePw(); }],
+    ['Ostatní', 'settings', 'Nastavení', 'gear', function () { go('nastaveni'); }, 'mgr'],
+    ['Ostatní', 'rss', 'RSS „Nejvíc hoří“', 'rss', function () { go('nastaveni'); setTimeout(function () { var r = document.getElementById('rssCard'); if (r) r.scrollIntoView({ block: 'start' }); }, 50); }, 'mgr'],
+    ['Ostatní', 'log', 'Log aplikace', 'log', function () { App.showLog(); }]
+  ].map(function (a) { return { g: a[0], id: a[1], l: a[2], ic: a[3], fn: a[4], mgr: a[5] === 'mgr' }; });
+  var QA_DEF = ['newtask', 'mytasks', 'timeline', 'todayp', 'equip'];
+  function qaAvail() { return QA.filter(function (a) { return !a.mgr || Store.isMgr(); }); }
+  function qaById(id) { for (var i = 0; i < QA.length; i++) if (QA[i].id === id) return QA[i]; return null; }
+  function qaKey() { return 'ab_qa_' + (Store.me ? Store.me.uid : ''); }
+  function qaMine() { var l = U.ls(qaKey()); l = Array.isArray(l) ? l : QA_DEF; return l.map(qaById).filter(function (a) { return a && (!a.mgr || Store.isMgr()); }).slice(0, 5); }
+  function qaBtn(a) { return '<button class="qab" data-qa="' + a.id + '" title="' + U.esc(a.l) + '"><span class="qai">' + ic(a.ic) + '</span><span class="qal">' + U.esc(a.l) + '</span></button>'; }
+  function qaDialog() {
+    var sel = qaMine().map(function (a) { return a.id; }), groups = [];
+    qaAvail().forEach(function (a) { var g = groups.filter(function (x) { return x.g === a.g; })[0]; if (!g) groups.push(g = { g: a.g, l: [] }); g.l.push(a); });
+    var b = UI.open('<h3>Vyber si svých 5 rychlých akcí</h3><div class="small mute" style="margin-bottom:10px">Klepnutím akci přidáš nebo odebereš. Pořadí odpovídá pořadí výběru. Výběr se pamatuje pro tebe v tomto zařízení.</div>' +
+      '<div class="qapick" id="qapick"></div><div class="qagroups">' + groups.map(function (g) {
+        return '<div class="qag"><div class="qagh">' + g.g + '</div>' + g.l.map(function (a) { return '<button class="qao" data-qo="' + a.id + '"><span class="qai">' + ic(a.ic) + '</span><span>' + U.esc(a.l) + '</span><b class="qan"></b></button>'; }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="acts"><button class="btn" data-x="def">Výchozí</button><span class="sp"></span><button class="btn" data-x="no">Zrušit</button><button class="btn acc" data-x="ok">Uložit</button></div>', { wide: true });
+    function upd() {
+      b.querySelector('#qapick').innerHTML = '<span class="small mute">Na Přehledu uvidíš (' + sel.length + '/5):</span> ' + (sel.length ? sel.map(function (id, i) { return '<span class="bchip">' + (i + 1) + '. ' + U.esc(qaById(id).l) + '</span>'; }).join(' ') : '<span class="small">nic</span>');
+      b.querySelectorAll('[data-qo]').forEach(function (x) { var i = sel.indexOf(x.getAttribute('data-qo')); x.classList.toggle('on', i >= 0); x.querySelector('.qan').textContent = i >= 0 ? (i + 1) + '.' : ''; });
+    }
+    b.querySelectorAll('[data-qo]').forEach(function (x) {
+      x.onclick = function () { var id = x.getAttribute('data-qo'), i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length >= 5) { UI.toast('Vybrat jde 5 akcí – nejdřív nějakou odeber'); return; } else sel.push(id); upd(); };
+    });
+    b.querySelector('[data-x=def]').onclick = function () { sel = QA_DEF.slice(); upd(); };
+    b.querySelector('[data-x=no]').onclick = UI.close;
+    b.querySelector('[data-x=ok]').onclick = function () { U.ls(qaKey(), sel); UI.close(); App.render(true); };
+    upd();
+  }
+  function alertList(forMe) {
+    var me = Store.me.uid, rows = [];
+    U.vals(S.tasks).filter(Q.active).forEach(function (t) { (forMe ? Tasks.alertsFor(t) : Tasks.alertsBy(t)).forEach(function (a) { rows.push({ t: t, a: a }); }); });
+    rows.sort(function (x, y) { return (y.a.at || 0) - (x.a.at || 0); });
+    var b = UI.open('<h3>' + (forMe ? 'Alerty pro mě' : 'Alerty, které jsem poslal') + ' <span class="cnt">' + rows.length + '</span></h3>' +
+      (rows.length ? rows.map(function (r) { return '<div class="qalert" data-atask="' + r.t.id + '"><span class="qalb">' + ic('bell') + '</span><div><div class="small">' + (forMe ? 'od ' + U.esc(Q.member(r.a.by).name) : 'pro ' + U.esc(Q.member(r.a.to).name)) + ' · ' + Tasks.ago(r.a.at) + '</div><b>' + U.esc(r.t.title) + '</b>' + (r.a.msg ? '<div class="small mute">„' + U.esc(r.a.msg) + '“</div>' : '') + '</div></div>'; }).join('') : '<div class="empty">' + (forMe ? 'Nikdo ti teď alert neposlal.' : 'Žádný tvůj alert nečeká.') + '</div>') +
+      '<div class="acts"><span class="sp"></span><button class="btn" data-x="no">Zavřít</button></div>');
+    b.querySelector('[data-x=no]').onclick = UI.close;
+    b.querySelectorAll('[data-atask]').forEach(function (x) { x.onclick = function () { UI.close(true); Tasks.openTask(x.getAttribute('data-atask')); }; });
+  }
+  function myLends() {
+    var me = Store.me.uid, l = U.vals(S.equipment).filter(function (x) { return x.loan && x.loan.to === me; });
+    var b = UI.open('<h3>Moje výpůjčky <span class="cnt">' + l.length + '</span></h3>' + (l.length ? l.map(function (x) { return '<div class="qalert" data-aeq="' + x.id + '"><span class="qalb">' + ic('box') + '</span><div><b>' + U.esc(x.name) + '</b><div class="small mute">' + U.esc([x.cat, Equip.stockTxt(x)].filter(Boolean).join(' · ')) + (x.loan.from ? ' · od ' + U.fmt(x.loan.from, { year: true }) : '') + '</div></div></div>'; }).join('') : '<div class="empty">Nic vypůjčeného nemáš.</div>') +
+      '<div class="acts"><span class="sp"></span><button class="btn" data-x="no">Zavřít</button></div>');
+    b.querySelector('[data-x=no]').onclick = UI.close;
+    b.querySelectorAll('[data-aeq]').forEach(function (x) { x.onclick = function () { UI.close(true); Equip.edit(x.getAttribute('data-aeq')); }; });
+  }
+  /* ---------- hlavní obrazovka Přehledu (od 4.5) ---------- */
+  var DNL = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+  var MG = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+  function isoWeek(d) { var x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - n); var y = new Date(Date.UTC(x.getUTCFullYear(), 0, 1)); return Math.ceil(((x - y) / 864e5 + 1) / 7); }
+  function clockTime() { var d = new Date(); return d.getHours() + ':' + U.pad(d.getMinutes()); }
+  function tickClock() { var e = document.getElementById('ovtime'); if (e) { var t = clockTime(); if (e.textContent !== t) e.textContent = t; } }
+  setInterval(tickClock, 10000);
+  function clockHtml(T) {
+    var d = U.parse(T), w = isoWeek(d), hl = Hol.label(T);
+    return '<div class="card ovclock"><div class="ovday">' + DNL[d.getDay()] + (hl ? ' · ' + U.esc(hl) : '') + '</div><div class="ovdate">' + d.getDate() + '. ' + MG[d.getMonth()] + ' ' + d.getFullYear() + '</div>' +
+      '<div class="ovtime"><b id="ovtime">' + clockTime() + '</b><span>' + w + '. týden<br>' + (w % 2 ? 'lichý' : 'sudý') + ' týden</span></div></div>';
+  }
+  function tile(id, label, n, sub, cls) { return '<button class="ovtile' + (cls ? ' ' + cls : '') + '" data-tile="' + id + '"><span class="small">' + label + '</span><b>' + n + '</b><span class="small mute">' + sub + '</span></button>'; }
+  function quickHtml(T, open) {
+    var me = Store.me.uid, now = Date.now();
+    var alMe = [], alBy = [];
+    open.forEach(function (t) { Tasks.alertsFor(t).forEach(function (a) { alMe.push({ t: t, a: a }); }); Tasks.alertsBy(t).forEach(function (a) { alBy.push({ t: t, a: a }); }); });
+    alMe.sort(function (x, y) { return (y.a.at || 0) - (x.a.at || 0); });
+    var mine = open.filter(function (t) { return (t.assignees || []).indexOf(me) >= 0; });
+    var over = open.filter(function (t) { return Q.dueClass(t) === 'over'; }), overMine = over.filter(function (t) { return (t.assignees || []).indexOf(me) >= 0; }).length;
+    var new48 = open.filter(function (t) { return now - (t.createdAt || 0) < 48 * 3600000; }).length;
+    var dnes = mine.filter(function (t) { return t.due === T; }).length, zitra = mine.filter(function (t) { return t.due === U.addDays(T, 1); }).length;
+    var waitFor = alBy.map(function (x) { return Q.member(x.a.to).name; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var today = [];
+    U.vals(S.lessons).forEach(function (l) { if (l.date !== T || !S.courses[l.courseId] || S.courses[l.courseId].archived) return; var c = Q.course(l.courseId); today.push({ k: 'lekce', t: l.start || '', title: c.name + (c.place ? ' · ' + c.place : ''), cancel: l.status === 'cancelled' }); });
+    Q.eventsOn(T).forEach(function (e) { today.push({ k: 'akce', t: e.from === T ? (e.start || '') : '', title: e.title + (e.place ? ' · ' + e.place : ''), cancel: !!e.cancelled }); });
+    open.forEach(function (t) { if (t.due === T) today.push({ k: 'úkol', t: t.dueTime || '', title: t.title, task: t.id, who: (t.assignees || []).map(function (a) { return Q.member(a).name; }).join(', ') }); });
+    today.sort(function (a, b) { return (a.t || '99') < (b.t || '99') ? -1 : (a.t || '99') > (b.t || '99') ? 1 : 0; });
+    var nextEv = U.sortBy(U.vals(S.events).filter(function (e) { return !e.cancelled && e.from > T; }), function (e) { return e.from; })[0];
+    return '<div class="card ovquick"><h3>Rychlý přehled</h3>' +
+      alMe.slice(0, 3).map(function (x) { return '<div class="qalert me" data-atask="' + x.t.id + '"><span class="qalb">' + ic('bell') + '</span><div><div class="small">Alert pro tebe · od ' + U.esc(Q.member(x.a.by).name) + ' · ' + Tasks.ago(x.a.at) + '</div><b>' + U.esc(x.t.title) + '</b>' + (x.a.msg ? '<div class="small">„' + U.esc(x.a.msg) + '“</div>' : '') + '</div><span class="qalo">Otevřít</span></div>'; }).join('') +
+      (alMe.length > 3 ? '<a href="#" class="small" data-tile="alme">a další alerty (' + (alMe.length - 3) + ')</a>' : '') +
+      '<div class="ovtiles">' + tile('all', 'Aktivní úkoly týmu', open.length, new48 + ' ' + (new48 === 1 ? 'nový' : 'nových') + ' za 48 h') + tile('mine', 'Moje úkoly', mine.length, dnes + ' dnes, ' + zitra + ' zítra') +
+      tile('over', 'Po termínu', over.length, 'z toho ' + overMine + ' moje', over.length ? 'red' : '') + tile('alsent', 'Alerty, které jsem poslal', alBy.length, alBy.length ? 'čeká na ' + U.esc(waitFor.slice(0, 2).join(', ')) + (waitFor.length > 2 ? '…' : '') : 'žádný nečeká') + '</div>' +
+      '<div class="ovtoday"><div class="small mute">Dnes</div>' + (today.length ? today.slice(0, 8).map(function (x) {
+        return '<div class="ovti k-' + (x.k === 'úkol' ? 'task' : x.k === 'akce' ? 'ev' : 'les') + (x.cancel ? ' cancel' : '') + '"' + (x.task ? ' data-atask="' + x.task + '"' : ' data-today') + '><b>' + (x.t || (x.k === 'úkol' ? 'Dnes' : '')) + '</b><span>' + U.esc(x.title) + '</span><span class="small mute">' + x.k + (x.who ? ' · ' + U.esc(x.who) : '') + (x.cancel ? ' · nekoná se' : '') + '</span></div>';
+      }).join('') + (today.length > 8 ? '<a href="#" class="small" data-today>a další (' + (today.length - 8) + ')</a>' : '') : '<div class="small mute">Dnes nic naplánovaného.</div>') + '</div>' +
+      (nextEv ? '<div class="small mute ovnext">Nejbližší akce: <b>' + U.esc(nextEv.title) + '</b> · ' + U.fmtRel(nextEv.from) + '</div>' : '') + '</div>';
+  }
   function render(root) {
     var T = U.today(), me = Store.me.uid, open = U.vals(S.tasks).filter(Q.active);
-    function byPrio(a) { return U.sortBy(a, function (t) { return (9 - t.priority) + (t.due || '9999') + (t.dueTime || '99'); }); }
-    var over = U.sortBy(open.filter(function (t) { return Q.dueClass(t) === 'over'; }), function (t) { return (t.due || '') + (t.dueTime || ''); });
-    var mine = byPrio(open.filter(function (t) { return (t.assignees || []).indexOf(me) >= 0 && Q.dueClass(t) !== 'over'; }));
-    var prio = prioritni(open, T);
-    var html = '<div class="datehead"><h2>' + U.fmt(T, { long: true, year: true }) + '</h2>' + (Hol.label(T) ? '<span class="hol">' + U.esc(Hol.label(T)) + '</span>' : '') +
-      '<span class="sp"></span><button class="btn' + (U.dow(T) === 1 ? ' acc' : '') + '" data-act="week">Souhrn týdne</button></div>';
-    html += Tasks.composerHtml() + weekStrip(T) + '<div class="grid-ov">';
-    function tcard(title, list, empty, limit, id) {
-      limit = limit || 8;
-      return '<div class="card"' + (id ? ' id="' + id + '"' : '') + '><h3>' + title + ' <span class="cnt">' + list.length + '</span></h3>' +
-        (list.length ? list.slice(0, limit).map(Tasks.rowHtml).join('') + (list.length > limit ? '<a href="#ukoly" class="small">a další ' + (list.length - limit) + ' v Úkolech</a>' : '') : '<div class="empty">' + empty + '</div>') + '</div>';
-    }
-    if (over.length) html += tcard('<span style="color:var(--red)">Po termínu</span>', over, '', 8, 'ov-over');
-    html += tcard('Moje úkoly', mine, 'Žádné aktivní úkoly.', 8, 'ov-mine');
-    html += tcard('Prioritní úkoly', prio, 'Nic s vysokou prioritou ani blízkým termínem.', 8, 'ov-prio');
-    if (Store.isMgr()) {
-      var al = alerts(), bad = al.filter(function (x) { return x.lvl; }).length;
-      html += '<div class="card" id="ov-alerts"><h3>Alerty <span class="cnt">' + (bad || '') + '</span></h3>' + al.map(function (x) {
-        return '<div class="alrt l' + x.lvl + '"><span class="adot"></span><div><b>' + x.title + '</b><div class="small">' + U.esc(x.text) + '</div></div></div>';
-      }).join('') + '<div class="row" style="margin-top:8px"><button class="btn" data-act="log">Log</button><button class="btn" data-act="refresh">Obnovit</button></div></div>';
-    }
-    html += '</div>';
+    var qa = qaMine();
+    var html = Tasks.composerHtml() +
+      '<div class="ovmain"><div class="ovleft">' + clockHtml(T) +
+      '<div class="card ovqa"><div class="row nw"><h3>Rychlé akce</h3><span class="sp"></span><button class="ibtn sm" data-act="qaset" title="Vybrat rychlé akce" aria-label="Vybrat rychlé akce">' + ic('gear') + '</button></div>' +
+      '<div class="qagrid">' + qa.map(qaBtn).join('') + '</div><div class="small mute qahint">Každý si přes ozubené kolo vybere 5 svých z nabídky ' + qaAvail().length + ' akcí.</div></div></div>' +
+      quickHtml(T, open) + '</div>';
     root.innerHTML = html;
     Tasks.bindComposer(root);
-    root.querySelectorAll('[data-wd]').forEach(function (x) { x.onclick = function () { Cal.dayModal(x.getAttribute('data-wd')); }; });
-    root.querySelector('[data-act=week]').onclick = function () { Summary.open(); };
-    var lg = root.querySelector('[data-act=log]'); if (lg) lg.onclick = function () { App.showLog(); };
-    var rf = root.querySelector('[data-act=refresh]'); if (rf) rf.onclick = function () { if (Store.mode === 'live') Store.refresh().then(function () { App.render(true); }); else App.render(true); };
+    root.querySelector('[data-act=qaset]').onclick = qaDialog;
+    var TILE = { all: function () { go('ukoly', function () { tv({ person: '', view: Tasks.V.view === 'map' ? 'list' : Tasks.V.view }); }); }, mine: qaById('mytasks').fn, over: qaById('overdue').fn, alsent: function () { alertList(false); }, alme: function () { alertList(true); } };
     root.onclick = function (e) {
+      var q = e.target.closest('[data-qa]'); if (q) { var a = qaById(q.getAttribute('data-qa')); if (a) a.fn(); return; }
+      var tl = e.target.closest('[data-tile]'); if (tl) { e.preventDefault(); TILE[tl.getAttribute('data-tile')](); return; }
+      var at = e.target.closest('[data-atask]'); if (at) { Tasks.openTask(at.getAttribute('data-atask')); return; }
+      if (e.target.closest('[data-today]')) { e.preventDefault(); Cal.dayModal(T); return; }
       var cb = e.target.closest('[data-done]'); if (cb) { e.stopPropagation(); Tasks.doneClick(cb); return; }
       var t = e.target.closest('[data-task]'); if (t && !t.classList.contains('leaving')) { Tasks.openTask(t.getAttribute('data-task')); return; }
     };
   }
-  return { render: render, alerts: alerts, prioritni: prioritni };
+  // od 4.5 v Nastavení (dříve karta Alerty na Přehledu)
+  function sysCard() {
+    var al = alerts(), bad = al.filter(function (x) { return x.lvl; }).length;
+    return '<div class="card" id="ov-alerts"><h3>Stav systému <span class="cnt">' + (bad || '') + '</span></h3>' + al.map(function (x) {
+      return '<div class="alrt l' + x.lvl + '"><span class="adot"></span><div><b>' + x.title + '</b><div class="small">' + U.esc(x.text) + '</div></div></div>';
+    }).join('') + '<div class="row" style="margin-top:8px"><button class="btn" data-act="log">Log</button><button class="btn" data-act="refresh">Obnovit</button></div></div>';
+  }
+  function bindSys(root) {
+    var lg = root.querySelector('#ov-alerts [data-act=log]'); if (lg) lg.onclick = function () { App.showLog(); };
+    var rf = root.querySelector('#ov-alerts [data-act=refresh]'); if (rf) rf.onclick = function () { if (Store.mode === 'live') Store.refresh().then(function () { App.render(true); }); else App.render(true); };
+  }
+  return { sysCard: sysCard, bindSys: bindSys, render: render, alerts: alerts, prioritni: prioritni, QA: QA, qaDialog: qaDialog, qaMine: qaMine, alertList: alertList, isoWeek: isoWeek };
 })();
 
 /* Záloha – vše, co Board obsahuje, jako JSON (pro obnovu) a TXT (ke čtení) */
@@ -5840,6 +6159,7 @@ var Settings = (function () {
       '<div class="tplgrid">' + EV_KINDS.map(function (k) {
         return '<div><label class="fl">' + k.l + '</label><textarea class="note-ta tpl-ta" data-tpl="' + k.v + '" placeholder="např. Objednat medaile [Lucie] [vysoká] [-21]"' + (mgr ? '' : ' readonly') + '>' + U.esc(tt[k.v] || '') + '</textarea><div class="small tplchk" data-tplchk="' + k.v + '"></div></div>';
       }).join('') + '</div>' + (mgr ? '<div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn acc sm" data-act="tplsave">Uložit šablony</button></div>' : '') + '</div>';
+    if (mgr) html += Overview.sysCard();
     if (mgr) html += rssCard();
     // svátky
     var off = S.settings.holidaysOff || [];
@@ -5875,6 +6195,7 @@ var Settings = (function () {
     if (admin) alanCard(root.querySelector('#alanCard'));
     Equip.bindSettings(root);
     var bkc = root.querySelector('#bkCard'); if (bkc) bkCard(bkc);
+    Overview.bindSys(root);
   }
 
   /* ---------- Alan: stav, nastavení a pokyny (jen správce) ---------- */
@@ -6190,6 +6511,9 @@ var Settings = (function () {
 
 /* Artimo Board – hlavní řízení */
 var App = (function () {
+  // ikony spodní lišty na telefonu (od 4.5)
+  var NI = { prehled: 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5', ukoly: 'M4 4h16v16H4zM8 12l3 3 5-6', kalendar: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4', poznamky: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5', vybaveni: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10', nastaveni: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
+  function nic(id) { return '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + NI[id] + '"/></svg>'; }
   var ROUTES = [
     { id: 'prehled', label: 'Přehled', view: function (r) { Overview.render(r); } },
     { id: 'ukoly', label: 'Úkoly', view: function (r) { Tasks.render(r); } },
@@ -6249,7 +6573,7 @@ var App = (function () {
     var r = route(), over = Q.overdue().length, mineOver = Q.overdue().filter(function (t) { return (t.assignees || []).indexOf(Store.me.uid) >= 0; }).length;
     var b = function (x) { return x.id === 'ukoly' && over ? '<span class="badge" title="Po termínu">' + over + '</span>' : ''; };
     document.getElementById('tabs').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + '>' + x.label + b(x) + '</a>'; }).join('');
-    document.getElementById('bnav').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + '>' + x.label + b(x) + '</a>'; }).join('');
+    document.getElementById('bnav').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + ' title="' + x.label + '" aria-label="' + x.label + '">' + nic(x.id) + b(x) + '</a>'; }).join('');
     document.title = (mineOver ? '(' + mineOver + ') ' : '') + 'Artimo Board';
     sync();
   }
@@ -6426,7 +6750,7 @@ var App = (function () {
   function checkSetup() {
     Store.status().then(function (s) { if (s.setup) setupScreen(); else loginScreen(); }, function (e) { loginScreen(errText(e)); });
   }
-  return { boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy, setTheme: setTheme, themeSeg: themeSeg, bindThemeSeg: bindThemeSeg };
+  return { toggleFull: toggleFull, boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy, setTheme: setTheme, themeSeg: themeSeg, bindThemeSeg: bindThemeSeg };
 })();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
