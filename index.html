@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.6 · sestaveno 19. 12. 2026 22:46 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.7 · sestaveno 20. 12. 2026 12:03 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex">
 <title>Artimo Board</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
-<style>
+<style id="abcss">
 :root{
   --bg:#05072B; --bg2:#0A0F4A; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09); --solid:#0E1250;
   --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.16); --field:rgba(255,255,255,.06);
@@ -909,7 +909,7 @@ body.light #gtheme .th-moon{display:block}
 @media (max-width:440px){#logout .lo-t{display:none}#logout .lo-i{display:block}#logout{padding:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center}}
 /* 3.2: záhlaví se na středních šířkách nezalamuje */
 @media (max-width:1180px) and (min-width:761px){.hclock .hd{display:none}}
-@media (max-width:1180px) and (min-width:761px){.top .who .uname,.top .demo-flag{display:none}}
+@media (max-width:1180px) and (min-width:761px){.top .demo-flag{display:none}}
 @media (max-width:1060px) and (min-width:761px){.tabs a{padding-left:9px;padding-right:9px}}
 @media (max-width:900px) and (min-width:761px){#logout .lo-t{display:none}#logout .lo-i{display:block}#logout{padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center}.brand .wm,.brand .sub{font-size:14px;letter-spacing:2px}.tabs{gap:2px}.tabs a{padding-left:7px;padding-right:7px;font-size:13px}.top .who{gap:6px}.top-in{gap:10px}}
 @media (max-width:820px) and (min-width:761px){.tabs a{padding-left:6px;padding-right:6px;font-size:12.5px}.brand .wm,.brand .sub{font-size:13px;letter-spacing:1.6px}.top .hsrch{width:30px;height:30px}.hclock{font-size:12.5px}}
@@ -1092,7 +1092,6 @@ body.light .invr{background:#fff}
 .qagrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
 .qab{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:92px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .qai{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:rgba(110,139,255,.18);color:#AFC0FF;flex:none}
-.qab:first-child .qai{background:var(--gold);color:#3A2408}
 .qai svg{width:17px;height:17px}
 .qal{font-size:12.5px;font-weight:700;line-height:1.2}
 .qahint{margin-top:10px}
@@ -1229,6 +1228,55 @@ body.light .hanode,body.light .hf{background:#fff}
 }
 .rssgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:0 12px}@media (max-width:900px){.rssgrid{grid-template-columns:1fr}}
 
+/* ---------- 4.7: záhlaví, osobní nastavení, sbalitelné Nastavení, lidé a zařízení ---------- */
+.top .who .uname{cursor:default;font-weight:600;margin:0 2px 0 -2px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.top #gme svg{width:18px;height:18px;stroke:currentColor}
+@media (max-width:760px){.top .fsbtn{display:none}}
+.set-grid{align-items:start;grid-template-columns:minmax(0,1fr)!important}
+.set-grid>.card{grid-column:auto!important}
+.card.coll>h3{cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:8px}
+.card.coll>h3::after{content:'';flex:none;margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.card.coll>h3 .sp+*{margin-left:0}
+.card.coll.shut>h3::after{transform:rotate(-45deg)}
+.card.coll.shut>*:not(h3){display:none}
+.card.coll.shut>h3{margin-bottom:0}
+.card.coll.shut{padding-top:13px;padding-bottom:13px}
+.mehead{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--field);margin:4px 0 6px}
+.mehead .av{width:34px;height:34px;font-size:13px}
+.mesec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.mesec h4{margin:0 0 10px;font-size:14px}
+.schgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.schb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-size:12px;color:var(--text);text-align:center;line-height:1.2}
+.schb.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.schsw{display:inline-block;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);flex:none}
+.schsw.sm{width:12px;height:12px;vertical-align:-1px}
+.meqa{display:flex;flex-wrap:wrap;gap:6px}
+.qtrow{flex-wrap:wrap;gap:8px;align-items:center}
+.qtsel{padding:5px 8px}
+@media (max-width:560px){.schgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pplist{display:flex;flex-direction:column;gap:10px}
+.pp{border:1px solid var(--line);border-radius:14px;background:var(--field);padding:12px}
+.pph{display:flex;align-items:center;gap:10px}
+.ppgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.ppgrid>div{background:rgba(0,0,20,.18);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.ppgrid label{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.ppgrid b{display:block;font-size:13px}
+.ppgrid small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.ppcol{display:flex!important;align-items:center;gap:6px}
+.ppcol i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.ppqa{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ppqa .qai{width:24px;height:24px;border-radius:7px}.ppqa .qai svg{width:13px;height:13px;stroke:currentColor}
+.ppdev{margin-top:10px}
+.ppdh{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}
+.ppd{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.ppdi{width:30px;height:30px;border-radius:9px;background:rgba(110,139,255,.14);color:#AFC0FF;display:flex;align-items:center;justify-content:center;flex:none}
+.ppdi svg{width:16px;height:16px}
+.ppbell{display:inline-flex;vertical-align:-3px;color:var(--gold)}.ppbell svg{width:15px;height:15px}
+@media (max-width:900px){.ppgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.light .ppgrid>div{background:#F6F7FC}
+body.light .ppdi{background:#E8ECFF;color:#3146B8}
+body.light .schsw{border-color:rgba(0,0,0,.15)}
+
 @media (hover:hover){
 .btn:hover{border-color:var(--mute)}
 .btn.acc:hover{filter:brightness(1.05)}
@@ -1271,7 +1319,7 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '4.6';
+var APP_VERSION = '4.7';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -1446,7 +1494,7 @@ var JOB_ROLES = [{ v: 'vedeni', l: 'Vedení' }, { v: 'manazer', l: 'Manažer' },
 var Store = (function () {
   var mode = null, me = null, listeners = [], offline = false, failing = false, lastSync = 0, since = 0;
   var queue = [], flushing = false, pollTimer = null, token = null, retryTimer = null, fails = 0, storageWarned = false, serverVersion = null;
-  var MIN_WORKER = '2.1';
+  var MIN_WORKER = '2.3';
   var K = { token: 'ab_token', me: 'ab_me', cache: 'ab_cache_v1', queue: 'ab_queue_v1', demo: 'ab_demo_v1', api: 'ab_api' };
   // od 2.9: každá karta prohlížeče má vlastní frontu (jinak by si dvě karty offline navzájem přepsaly neodeslané změny);
   // fronty zavřených karet (bez „tepu“ déle než 150 s, nebo hned po zavření) převezme další spuštěná karta
@@ -1661,6 +1709,7 @@ var Store = (function () {
       var t = mergeDocs(r.docs, r.full);
       mergeStaff(r.staff);
       S.alan = r.alan || {};
+      if (window.Prefs) Prefs.server(r.prefs);
       since = r.now; lastSync = Date.now(); failing = false; saveCache();
       if (r.full || Object.keys(t).length || (r.staff || []).length) emit('all'); else emit('sync');
     }, function (e) {
@@ -1689,6 +1738,26 @@ var Store = (function () {
   }
 
   /* ---------- ukázkový režim ---------- */
+  // ukázková data pro správu lidí
+  function demoPeople() {
+    var now = Date.now(), M = 60000, ua = {
+      mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15',
+      ip: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+      ipad: 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+      win: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
+      and: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' };
+    var out = {}, ids = Object.keys(S.members).sort(function (a, b) { return (b === me.uid) - (a === me.uid); });
+    ids.forEach(function (id, i) {
+      var s = [], p = [];
+      if (i === 0) { s = [{ sid: 'a1a1a1a1a1a1a1a1', ua: ua.mac, created_at: now - 30 * 864e5, last_seen: now - 2 * M, current: true, push: false }, { sid: 'b2b2b2b2b2b2b2b2', ua: ua.ip, created_at: now - 12 * 864e5, last_seen: now - 40 * M, push: true }, { sid: 'c3c3c3c3c3c3c3c3', ua: ua.ipad, created_at: now - 50 * 864e5, last_seen: now - 6 * 864e5, push: false }]; }
+      else if (i === 1) { s = [{ sid: 'd4d4d4d4d4d4d4d4', ua: ua.ip, created_at: now - 9 * 864e5, last_seen: now - 3 * 3600000, push: true }, { sid: 'e5e5e5e5e5e5e5e5', ua: ua.win, created_at: now - 20 * 864e5, last_seen: now - 26 * 3600000, push: false }]; }
+      else if (i === 2) { s = [{ sid: 'f6f6f6f6f6f6f6f6', ua: ua.and, created_at: now - 4 * 864e5, last_seen: now - 2 * 864e5, push: false }]; }
+      s.forEach(function (x) { if (x.push) p.push({ sid: x.sid, ua: x.ua, created_at: x.created_at, last_ok: x.last_seen }); });
+      out[id] = { sessions: s, push: p, prefs: i === 0 ? { qa: ['newtask', 'mytasks', 'timeline', 'todayp', 'equip'], scheme: 'blue', look: 'dark', push: { alert: true, assign: true }, quiet: { on: true, from: '22:00', to: '07:00' } } : i === 1 ? { qa: ['newtask', 'mytasks', 'overdue'], scheme: 'purple', look: 'dark', push: { alert: true, assign: false } } : {},
+        changes7: [34, 12, 3, 0, 0][i] || 0, lastChange: s.length ? s[0].last_seen : null, lastSeen: s.length ? s[0].last_seen : null };
+    });
+    return { now: now, people: out };
+  }
   function demoSave() { var o = { settings: S.settings, members: S.members }; DOC_COLS.forEach(function (c) { o[c] = S[c]; }); U.ls(K.demo, o); }
   function demoLoad(reset) {
     var o = reset ? null : U.ls(K.demo);
@@ -1767,6 +1836,10 @@ var Store = (function () {
     pushSub: function (sub, prefs) { return req('POST', '/api/push/sub', { sub: sub, prefs: prefs }); },
     pushUnsub: function (ep) { return req('POST', '/api/push/unsub', { endpoint: ep }); },
     pushTest: function () { return req('POST', '/api/push/test', {}); },
+    // od 4.7: osobní nastavení a správa lidí (Worker 2.3)
+    prefsPut: function (p) { return req('PUT', '/api/me/prefs', { prefs: p }); },
+    people: function () { return mode === 'demo' ? Promise.resolve(demoPeople()) : req('GET', '/api/admin/people'); },
+    peopleLogout: function (uid, sid) { return mode === 'demo' ? Promise.resolve({ ok: true }) : req('POST', '/api/admin/people/logout', sid ? { user: uid, sid: sid } : { user: uid, all: true }); },
     get rssOn() { return mode === 'live' && !!serverVersion && !verLt(serverVersion, '1.8'); },
     fileUpload: function (tid, fid, blob, name) { return freq('PUT', '/api/files/' + tid + '/' + fid + '?name=' + encodeURIComponent(name), blob, blob.type || 'application/octet-stream').then(function (r) { return r.json(); }); },
     fileGet: function (tid, fid) { return freq('GET', '/api/files/' + tid + '/' + fid).then(function (r) { return r.blob(); }); },
@@ -2793,7 +2866,7 @@ var Tasks = (function () {
     var m = Math.round((Date.now() - (ts || 0)) / 60000);
     if (m < 1) return 'právě teď'; if (m < 60) return 'před ' + m + ' min';
     var h = Math.round(m / 60); if (h < 24) return 'před ' + h + ' h';
-    var d = Math.round(h / 24); return d === 1 ? 'včera' : 'před ' + d + ' ' + (d < 5 ? 'dny' : 'dny');
+    var d = Math.round(h / 24); return d === 1 ? 'včera' : 'před ' + d + ' ' + (d < 5 ? 'dny' : 'dní');
   }
   function alertTip(l) { return l.map(function (a) { return 'Alert od ' + Q.member(a.by).name + ' · ' + ago(a.at) + (a.msg ? ' · „' + a.msg + '“' : ''); }).join('\n'); }
   function canOff(a) { var me = Store.me.uid; return Store.canWrite() && (a.to === me || a.by === me || Store.isMgr()); }
@@ -4340,7 +4413,7 @@ var Equip = (function () {
   var phone = window.matchMedia ? matchMedia('(max-width: 760px)').matches : window.innerWidth < 760;
   var st0 = U.ls('ab_eq_ui2') || {};
   // od 4.3: pohled Karty / Seznam (vždy po kategoriích), filtry schované pod tlačítkem vpravo, zadání nahoře jako u úkolů
-  var V = { q: '', group: 'cat', view: ['cards', 'list', 'table'].indexOf(st0.view) >= 0 ? st0.view : (phone ? 'list' : 'cards'), st: st0.st || '', loc: st0.loc || '', lent: st0.lent || '', ts: st0.ts || 'cat', td: st0.td || 1, fopen: false, comp: false, selMode: false, sel: {} };
+  var V = { q: '', group: 'cat', view: ['cards', 'list', 'table'].indexOf(st0.view) >= 0 ? st0.view : (phone ? 'list' : 'cards'), st: st0.st || '', loc: st0.loc || '', lent: st0.lent || '', ts: st0.ts || 'cat', td: st0.td || 1, fopen: false, comp: false, selMode: false, sel: {}, all: false };
   function saveV() { U.ls('ab_eq_ui2', { view: V.view, st: V.st, loc: V.loc, lent: V.lent, ts: V.ts, td: V.td }); }
   function changed() { return !!(V.st || V.loc || V.lent); }
   var IC_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
@@ -4379,6 +4452,8 @@ var Equip = (function () {
   function filtered() {
     var q = U.norm(V.q.trim());
     return all().filter(function (x) {
+      // od 4.7: All = všechny věci bez filtrů (hledání platí dál)
+      if (V.all) return !q || U.norm([x.name, x.note, x.cat, stockTxt(x), x.state, lentName(x.loan)].join(' ')).indexOf(q) >= 0;
       if (V.st && x.state !== V.st) return false;
       if (V.loc && !hasLoc(x, V.loc)) return false;
       if (V.lent === 'yes' && !x.loan) return false;
@@ -4451,6 +4526,8 @@ var Equip = (function () {
   function picked() { return Object.keys(V.sel).filter(function (k) { return V.sel[k] && S.equipment[k]; }); }
   function bindSel(root, list) {
     var a = root.querySelector('[data-act=eqsel]'); if (a) a.onclick = function () { V.selMode = !V.selMode; V.sel = {}; App.render(true); };
+    var ea = root.querySelector('#eqall'); if (ea) ea.onclick = function () { V.all = !V.all; App.render(true); };
+    var eo = root.querySelector('#eqalloff'); if (eo) eo.onclick = function (e) { e.preventDefault(); V.all = false; App.render(true); };
     var bar = root.querySelector('.bulkbar'); if (!bar) return;
     var ids = picked(), done = function (msg) { V.sel = {}; App.render(true); UI.toast(msg); };
     bar.querySelectorAll('[data-eb]').forEach(function (b) {
@@ -4560,13 +4637,15 @@ var Equip = (function () {
       (V.invDone && S.inventories[V.invDone] ? invDoneHtml(S.inventories[V.invDone]) : '') +
       (V.comp && mgr() ? composerHtml() : '') +
       '<div class="tbar"><div class="search">' + IC_SEARCH + '<input id="eqq" type="search" placeholder="Hledat ve vybavení" value="' + U.esc(V.q) + '" autocomplete="off"></div>' +
-      '<div class="fwrap' + (V.fopen ? ' open' : '') + '" id="eqfw"><button class="ibtn" id="eqfb" title="Filtry" aria-label="Filtry">' + IC_FILTER + (changed() ? '<span class="dotf"></span>' : '') + '</button>' +
+      '<div class="fwrap' + (V.fopen ? ' open' : '') + '" id="eqfw"><button class="ibtn" id="eqfb" title="Filtry" aria-label="Filtry">' + IC_FILTER + (changed() && !V.all ? '<span class="dotf"></span>' : '') + '</button>' +
       '<div class="fpanel"><div class="fin"><div class="fgrid2">' +
       '<div><label>Stav</label><select id="eqf-st">' + UI.opts(stateNames(), V.st, 'Všechny') + '</select></div>' +
       '<div><label>Lokace</label><select id="eqf-loc">' + UI.opts(Q.eqLocs(), V.loc, 'Všude') + '</select></div>' +
       '<div class="full2"><label>Půjčení</label><select id="eqf-lent">' + UI.opts([{ v: 'yes', l: 'Jen půjčené' + (lentN ? ' (' + lentN + ')' : '') }, { v: 'no', l: 'Jen nepůjčené' }], V.lent, 'Všechny') + '</select></div>' +
       (changed() ? '<div class="full2"><button class="btn" data-act="eqfreset">Výchozí filtry</button></div>' : '') +
-      '</div></div></div></div></div>';
+      '</div></div></div></div>' +
+      '<button class="btn allbtn' + (V.all ? ' on' : '') + '" id="eqall" title="Zobrazit úplně všechny věci bez filtrů">All</button></div>' +
+      (V.all && changed() ? '<div class="allnote small">Zobrazeny všechny věci bez filtrů. <a href="#" id="eqalloff">Zpět na filtry</a></div>' : '');
     if (!every.length) html += '<div class="card empty">Zatím tu nic není.' + (mgr() ? ' Přidejte první věc tlačítkem <b>Nová věc</b> – víc věcí najednou, každou na nový řádek.' : '') + '</div>';
     else if (!list.length) html += '<div class="card empty">Žádná věc neodpovídá filtru.</div>';
     else {
@@ -5568,16 +5647,31 @@ var TaskMap = (function () {
     root.querySelectorAll('[data-mz]').forEach(function (b) { b.onclick = function () { var z = b.getAttribute('data-mz'); if (z === 'fit') { view.vb = full.slice(); set(); } else zoom(z === 'in' ? 0.75 : 1.33); }; });
     function pt(e) { var r = svg.getBoundingClientRect(), v = view.vb, s = Math.max(v[2] / r.width, v[3] / r.height); var ox = (r.width * s - v[2]) / 2, oy = (r.height * s - v[3]) / 2; return [v[0] - ox + (e.clientX - r.left) * s, v[1] - oy + (e.clientY - r.top) * s, s]; }
     svg.addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) < 4) return; e.preventDefault(); var p = pt(e); zoom(e.deltaY > 0 ? 1.12 : 0.89, p[0], p[1]); }, { passive: false });
-    var drag = null, moved = false;
-    svg.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, vb: view.vb.slice(), s: pt(e)[2] }; moved = false; });
+    var drag = null, moved = false, pts = {}, pinch = null;
+    // od 4.7: přiblížení a oddálení dvěma prsty (telefon, iPad)
+    function np() { return Object.keys(pts).length; }
+    function two() { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    svg.addEventListener('pointerdown', function (e) {
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (np() >= 2) { var t = two(), c = pt({ clientX: t.x, clientY: t.y }); pinch = { d: t.d, x: t.x, y: t.y, vb: view.vb.slice(), c: c }; drag = null; moved = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { } return; }
+      drag = { x: e.clientX, y: e.clientY, vb: view.vb.slice(), s: pt(e)[2] }; moved = false;
+    });
     svg.addEventListener('pointermove', function (e) {
+      if (pts[e.pointerId]) pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (pinch && np() >= 2) {
+        e.preventDefault();
+        var t = two(), pv = pinch.vb, nw = Math.min(Math.max(pv[2] * pinch.d / t.d, full[2] / 8), full[2] * 2), k = nw / pv[2], c = pinch.c, sc = c[2] * k;
+        view.vb = [c[0] - (c[0] - pv[0]) * k - (t.x - pinch.x) * sc, c[1] - (c[1] - pv[1]) * k - (t.y - pinch.y) * sc, nw, pv[3] * k]; set();
+        return;
+      }
       if (!drag) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
       moved = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { }
       view.vb = [drag.vb[0] - dx * drag.s, drag.vb[1] - dy * drag.s, drag.vb[2], drag.vb[3]]; set();
     });
-    var end = function () { drag = null; };
+    var end = function (e) { delete pts[e.pointerId]; if (np() < 2) pinch = null; if (!np()) drag = null; else if (!pinch) drag = null; };
+    ['gesturestart', 'gesturechange'].forEach(function (n) { svg.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     svg.addEventListener('click', function (e) {
       if (moved) { moved = false; return; }
@@ -5915,7 +6009,8 @@ var Push = (function () {
   function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function ios() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
-  function prefs() { var p = U.ls('ab_push_prefs'); return p && typeof p === 'object' ? p : { alert: true, assign: true }; }
+  // od 4.7: druhy upozornění jsou v osobním nastavení (platí pro všechna zařízení)
+  function prefs() { return window.Prefs ? Prefs.get('push') : { alert: true, assign: true }; }
   function u8(b) { b = String(b).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; var s = atob(b), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function ready() { return navigator.serviceWorker.ready; }
   // getRegistration místo ready: bez service workeru (http, první načtení) se nečeká donekonečna
@@ -5924,7 +6019,7 @@ var Push = (function () {
     return navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; }).catch(function () { return null; });
   }
   function on(p) {
-    p = p || prefs(); U.ls('ab_push_prefs', p);
+    p = p || prefs();
     return Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Upozornění jsou v prohlížeči zakázaná – povolte je v nastavení webu.' : 'Upozornění nebyla povolena.');
       return Store.pushKey();
@@ -5939,7 +6034,7 @@ var Push = (function () {
     current().then(function (s) { if (s) Store.pushSub(s.toJSON(), prefs()).catch(function () { }); });
   }
   function card(box) {
-    var head = '<h3 style="margin-top:20px">Upozornění na tomto zařízení</h3>';
+    var head = '<label class="fl" style="margin-top:0">Na tomto zařízení</label>';
     if (Store.mode !== 'live') { box.innerHTML = head + '<div class="small mute">V ukázce upozornění nefungují.</div>'; return; }
     if (!Store.pushOn) { box.innerHTML = head + '<div class="small mute">Server upozornění zatím nepodporuje.</div>'; return; }
     if (ios() && !standalone()) { box.innerHTML = head + '<div class="small">Na iPhonu a iPadu fungují upozornění jen z Boardu přidaného na plochu: v Safari klepněte na <b>Sdílet → Přidat na plochu</b>, otevřete Board z plochy a tady je zapněte.</div>'; return; }
@@ -5947,17 +6042,176 @@ var Push = (function () {
     current().then(function (s) {
       var p = prefs(), onNow = !!s && Notification.permission === 'granted';
       box.innerHTML = head + '<div class="small mute" style="margin-bottom:8px">' + (onNow ? 'Zapnuto – upozornění chodí i se zavřeným Boardem.' : Notification.permission === 'denied' ? 'Upozornění jsou v prohlížeči zakázaná. Povolte je v nastavení webu (ikona zámku vedle adresy).' : 'Vypnuto.') + '</div>' +
-        '<div class="pinc"><label class="row"><input type="checkbox" data-pp="alert"' + (p.alert !== false ? ' checked' : '') + '> Alert pro mě</label><label class="row"><input type="checkbox" data-pp="assign"' + (p.assign !== false ? ' checked' : '') + '> Úkol přidělený mně</label></div>' +
-        '<div class="row" style="margin-top:8px">' + (onNow ? '<button class="btn sm" data-px="test">Poslat zkušební</button><button class="btn ghost sm" data-px="off">Vypnout</button>' : '<button class="btn acc sm" data-px="on">Zapnout upozornění</button>') + '</div>';
-      function rp() { var o = {}; box.querySelectorAll('[data-pp]').forEach(function (c) { o[c.getAttribute('data-pp')] = c.checked; }); return o; }
-      box.querySelectorAll('[data-pp]').forEach(function (c) { c.onchange = function () { var o = rp(); U.ls('ab_push_prefs', o); if (onNow) Store.pushSub(s.toJSON(), o).then(function () { UI.toast('Uloženo'); }, function (e) { UI.toast(e.message); }); }; });
+        '<div class="row">' + (onNow ? '<button class="btn sm" data-px="test">Poslat zkušební</button><button class="btn ghost sm" data-px="off">Vypnout</button>' : '<button class="btn acc sm" data-px="on">Zapnout upozornění</button>') + '</div>';
       var b = function (k, fn) { var x = box.querySelector('[data-px=' + k + ']'); if (x) x.onclick = function () { x.disabled = true; fn().then(function () { card(box); }, function (e) { UI.toast(e.message || String(e)); x.disabled = false; }); }; };
-      b('on', function () { return on(rp()).then(function () { UI.toast('Upozornění zapnuta'); }); });
+      b('on', function () { return on(prefs()).then(function () { UI.toast('Upozornění zapnuta'); }); });
       b('off', function () { return off().then(function () { UI.toast('Upozornění vypnuta'); }); });
       b('test', function () { return Store.pushTest().then(function (r) { UI.toast(r.sent ? 'Odesláno – mělo by přijít za pár sekund' : 'Žádné zařízení není přihlášené'); }); });
     });
   }
   return { supported: supported, on: on, off: off, sync: sync, card: card, current: current };
+})();
+
+/* Osobní nastavení (od 4.7): rychlé akce, barevné schéma, vzhled, druhy upozornění a noční klid.
+   Ukládá se na server (Worker 2.3, /api/me/prefs) a platí na všech zařízeních, kde je člověk přihlášený.
+   Barvu člověka a heslo mění jen administrátor. */
+var Theme = (function () {
+  var SCH = [
+    { v: 'blue', l: 'Modrá', sw: ['#05072B', '#6E8BFF'] },
+    { v: 'black', l: 'Černá', sw: ['#0B0B0D', '#C9A15F'] },
+    { v: 'green', l: 'Vojenská zelená', sw: ['#12160D', '#9AAA62'] },
+    { v: 'purple', l: 'Fialová', sw: ['#150828', '#A67BFF'] },
+    { v: 'beige', l: 'Béžová', sw: ['#F3EBDF', '#A87C52'] }
+  ];
+  // h = cílový odstín (null = ponechat), s = násobek sytosti, l = násobek jasu tmavých barev
+  var MAP = {
+    black: { d: { h: null, s: 0.05, l: 0.72 }, a: { h: 38, s: 0.5, l: 0.84 } },
+    green: { d: { h: 82, s: 0.4, l: 0.9 }, a: { h: 76, s: 0.38, l: 0.84 } },
+    purple: { d: { h: 272, s: 1, l: 1 }, a: { h: 268, s: 0.95, l: 1 } },
+    beige: { d: { h: 32, s: 0.36, l: 0.95 }, a: { h: 27, s: 0.5, l: 0.8 } }
+  };
+  // významové barvy se nepřebarvují (modrá a fialová pro štítky, modré priority)
+  var KEEP = { '116,192,252': 1, '177,151,252': 1, '77,124,255': 1, '91,140,255': 1 };
+  var orig = null, cache = {}, cur = 'blue';
+  function hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d) { s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    return [h, s, l];
+  }
+  function rgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    if (!s) { var v = Math.round(l * 255); return [v, v, v]; }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    function f(t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+    return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)];
+  }
+  function conv(r, g, b, m) {
+    if (KEEP[r + ',' + g + ',' + b]) return null;
+    var x = hsl(r, g, b);
+    if (x[0] < 200 || x[0] > 270 || x[1] < 0.12) return null;
+    var acc = x[1] > 0.55 && x[2] > 0.45 && x[2] < 0.9, t = acc ? m.a : m.d;
+    var h = t.h == null ? x[0] : t.h + (x[0] - 232) * 0.4, s = Math.min(1, x[1] * t.s), l = x[2] < 0.55 || acc ? x[2] * t.l : x[2];
+    return rgb(h, s, l);
+  }
+  function hex2(n) { return (n < 16 ? '0' : '') + n.toString(16); }
+  function transform(css, m) {
+    return css.replace(/#([0-9a-fA-F]{6})\b|(rgba?\()\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g, function (all, hx, fn, r, g, b) {
+      var c = hx ? conv(parseInt(hx.slice(0, 2), 16), parseInt(hx.slice(2, 4), 16), parseInt(hx.slice(4, 6), 16), m) : conv(+r, +g, +b, m);
+      if (!c) return all;
+      return hx ? '#' + hex2(c[0]) + hex2(c[1]) + hex2(c[2]) : fn + c[0] + ',' + c[1] + ',' + c[2];
+    });
+  }
+  function valid(v) { return SCH.some(function (x) { return x.v === v; }); }
+  function apply(v) {
+    v = valid(v) ? v : 'blue';
+    var st = document.getElementById('abcss') || document.querySelector('style'); if (!st) return;
+    if (orig === null) orig = st.textContent;
+    if (v !== cur) st.textContent = v === 'blue' ? orig : (cache[v] || (cache[v] = transform(orig, MAP[v])));
+    cur = v;
+    document.documentElement.setAttribute('data-scheme', v);
+    U.ls('ab_scheme', v);
+    meta();
+  }
+  // barva lišty prohlížeče a stavového řádku podle schématu
+  function meta() {
+    var m = document.querySelector('meta[name=theme-color]'); if (!m) return;
+    var light = document.body && document.body.classList.contains('light');
+    m.setAttribute('content', light ? (cur === 'beige' ? '#F7F1E8' : '#FFFFFF') : ({ blue: '#03041C', black: '#0A0A0B', green: '#0E110A', purple: '#0D0620', beige: '#17110B' })[cur]);
+  }
+  return { SCH: SCH, apply: apply, meta: meta, get cur() { return cur; }, label: function (v) { for (var i = 0; i < SCH.length; i++) if (SCH[i].v === v) return SCH[i].l; return SCH[0].l; }, transform: transform, MAP: MAP };
+})();
+
+var Prefs = (function () {
+  var DEF = { qa: null, scheme: 'blue', look: null, push: { alert: true, assign: true }, quiet: { on: false, from: '22:00', to: '07:00' } };
+  var d = {}, u = 0, pend = 0, dirty = null;
+  function key() { return 'ab_prefs_' + (Store.mode === 'demo' ? 'demo_' : '') + (Store.me ? Store.me.uid : ''); }
+  function save() { U.ls(key(), { data: d, u: u, dirty: dirty }); }
+  function has(k) { return d[k] !== undefined && d[k] !== null; }
+  function get(k) { return has(k) ? U.clone(d[k]) : U.clone(DEF[k]); }
+  function apply() {
+    Theme.apply(get('scheme'));
+    if (has('look') && U.ls('ab_theme') !== d.look) { U.ls('ab_theme', d.look); App.applyTheme(); }
+  }
+  // po přihlášení: nejdřív uložená kopie v zařízení, server ji pak případně přepíše
+  function load() {
+    var o = U.ls(key()) || {}; d = o.data || {}; u = o.u || 0; dirty = o.dirty || null; pend = 0;
+    // přenos z 4.6: rychlé akce uložené jen v zařízení
+    if (!has('qa')) { var old = U.ls('ab_qa_' + (Store.me ? Store.me.uid : '')); if (Array.isArray(old)) { d.qa = old; dirty = merge(dirty, { qa: old }); } }
+    if (!has('look') && U.ls('ab_theme')) d.look = U.ls('ab_theme');
+    save(); apply();
+  }
+  function merge(a, b) { var o = a ? U.clone(a) : {}; Object.keys(b).forEach(function (k) { o[k] = b[k]; }); return o; }
+  function send(p) {
+    if (Store.mode !== 'live') return;
+    pend++;
+    Store.prefsPut(p).then(function (r) {
+      pend--; if (dirty) { Object.keys(p).forEach(function (k) { if (JSON.stringify(dirty[k]) === JSON.stringify(p[k])) delete dirty[k]; }); if (!Object.keys(dirty).length) dirty = null; }
+      if (r && r.u >= u && !pend) { d = r.prefs || {}; u = r.u; }
+      save();
+    }, function (e) {
+      pend--; dirty = merge(dirty, p); save();
+      if (!e.network) UI.toast('Osobní nastavení se neuložilo: ' + e.message);
+    });
+  }
+  function set(p) {
+    Object.keys(p).forEach(function (k) { d[k] = U.clone(p[k]); });
+    save(); apply(); send(p);
+    if (window.App && App.render) App.render(true);
+  }
+  // data ze synchronizace (pole prefs v /api/sync)
+  function server(p) {
+    if (Store.mode !== 'live') return;
+    if (dirty && !pend) { var x = dirty; send(x); return; }
+    if (!p || pend || p.u <= u) return;
+    var ch = JSON.stringify(p.data) !== JSON.stringify(d);
+    d = p.data || {}; u = p.u; save();
+    if (ch) { apply(); if (window.App && App.render) App.render(true); }
+  }
+  return { DEF: DEF, get: get, has: has, set: set, load: load, server: server };
+})();
+
+/* Okno osobního nastavení – ikona panáčka v záhlaví */
+var Me = (function () {
+  var PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>';
+  function swatch(s) { return '<span class="schsw" style="background:linear-gradient(135deg,' + s.sw[0] + ' 0 55%,' + s.sw[1] + ' 55% 100%)"></span>'; }
+  function hm(v) { return '<select class="qtsel">' + Array.apply(null, Array(48)).map(function (_, i) { var t = U.pad(Math.floor(i / 2)) + ':' + (i % 2 ? '30' : '00'); return '<option' + (t === v ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>'; }
+  function body() {
+    var m = Q.member(Store.me.uid), sc = Prefs.get('scheme'), pu = Prefs.get('push'), qt = Prefs.get('quiet'), qa = Overview.qaMine();
+    return '<h3>Osobní nastavení</h3>' +
+      '<div class="mehead">' + Q.av(Store.me.uid) + '<div><b>' + U.esc(m.name || Store.me.name) + '</b><div class="small mute">' + U.esc(Store.accessLabel(Store.me.access)) + ' · platí na všech zařízeních, kde jsi přihlášený</div></div></div>' +
+      '<div class="mesec"><h4>Vzhled</h4>' + App.themeSeg() +
+      '<label class="fl">Barevné schéma</label><div class="schgrid">' + Theme.SCH.map(function (s) { return '<button class="schb' + (s.v === sc ? ' on' : '') + '" data-sch="' + s.v + '">' + swatch(s) + '<span>' + s.l + '</span></button>'; }).join('') + '</div></div>' +
+      '<div class="mesec"><h4>Rychlé akce na Přehledu</h4><div class="meqa">' + qa.map(function (a, i) { return '<span class="bchip">' + (i + 1) + '. ' + U.esc(a.l) + '</span>'; }).join(' ') + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm" data-me="qa">Vybrat rychlé akce</button></div></div>' +
+      '<div class="mesec"><h4>Upozornění</h4><div id="pushCard"></div>' +
+      '<label class="fl">Co mi chodí (na všech zařízeních)</label><div class="pinc"><label class="row"><input type="checkbox" data-pp="alert"' + (pu.alert !== false ? ' checked' : '') + '> Alert pro mě</label><label class="row"><input type="checkbox" data-pp="assign"' + (pu.assign !== false ? ' checked' : '') + '> Úkol přidělený mně</label></div>' +
+      '<label class="fl">Noční klid</label><div class="row qtrow"><label class="row"><input type="checkbox" id="qton"' + (qt.on ? ' checked' : '') + '> Nic neposílat od</label><span id="qtf">' + hm(qt.from) + '</span><span>do</span><span id="qtt">' + hm(qt.to) + '</span></div>' +
+      '<div class="small mute" style="margin-top:4px">Co přijde během nočního klidu, se už nepošle – v Boardu to uvidíš normálně.</div></div>' +
+      '<div class="small mute" style="margin-top:14px">Barvu a heslo mění administrátor.</div>' +
+      '<div class="acts"><span class="sp"></span><button class="btn acc" data-x="no">Zavřít</button></div>';
+  }
+  function open() {
+    var b = UI.open(body(), { wide: true });
+    App.bindThemeSeg(b);
+    Push.card(b.querySelector('#pushCard'));
+    b.querySelector('[data-x=no]').onclick = UI.close;
+    b.querySelectorAll('[data-sch]').forEach(function (x) {
+      x.onclick = function () {
+        var v = x.getAttribute('data-sch'), p = { scheme: v };
+        // béžová je ve výchozím stavu světlá
+        if (v === 'beige' && Prefs.get('scheme') !== 'beige') { p.look = 'light'; U.ls('ab_theme', 'light'); App.applyTheme(); }
+        Prefs.set(p);
+        b.querySelectorAll('[data-sch]').forEach(function (y) { y.classList.toggle('on', y === x); });
+        b.querySelectorAll('[data-seg=theme] button').forEach(function (y) { y.classList.toggle('on', y.getAttribute('data-v') === (U.ls('ab_theme') || 'dark')); });
+      };
+    });
+    b.querySelector('[data-me=qa]').onclick = function () { UI.close(); Overview.qaDialog(open); };
+    b.querySelectorAll('[data-pp]').forEach(function (c) { c.onchange = function () { var o = {}; b.querySelectorAll('[data-pp]').forEach(function (y) { o[y.getAttribute('data-pp')] = y.checked; }); Prefs.set({ push: o }); UI.toast('Uloženo'); }; });
+    function qsave() { Prefs.set({ quiet: { on: b.querySelector('#qton').checked, from: b.querySelector('#qtf select').value, to: b.querySelector('#qtt select').value } }); UI.toast('Uloženo'); }
+    b.querySelectorAll('#qton, #qtf select, #qtt select').forEach(function (x) { x.onchange = qsave; });
+  }
+  return { open: open, PERSON: PERSON };
 })();
 
 /* Nápověda (od 4.6): přes celou obrazovku myšlenková mapa všech oblastí Boardu a jejich funkcí.
@@ -5967,7 +6221,7 @@ var Help = (function () {
     ['Přehled', 'Úvodní obrazovka s tím nejdůležitějším na dnešek.', [
       ['Zadání úkolu', 'Pole Nový úkol nahoře. Enter úkol přidá. Vedle se vybere Kdo, Termín, Priorita (výchozí bez priority), Druh (Vnější, Myšlenka) a Téma. Víc řádků najednou = hromadné zadání.'],
       ['Datum a čas', 'Velký den, datum a čas s číslem týdne a údajem, zda je lichý nebo sudý.'],
-      ['Rychlé akce', '5 tlačítek pro nejčastější činnosti. Ozubeným kolem si každý vybere svých 5 z nabídky (úkoly, alerty, kalendář, poznámky, vybavení, ostatní). Výběr se pamatuje v zařízení.'],
+      ['Rychlé akce', '5 tlačítek pro nejčastější činnosti. Každý si je vybere v osobním nastavení (ikona panáčka) z nabídky úkolů, alertů, kalendáře, poznámek, vybavení a dalších. Výběr platí na všech zařízeních.'],
       ['Rychlý přehled', 'Alerty, které mi někdo poslal, počty úkolů (aktivní, moje, po termínu, alerty, které jsem poslal), dnešní lekce, akce a úkoly a nejbližší akce. Dlaždice se dají rozkliknout.']
     ]],
     ['Úkoly', 'Všechny úkoly týmu – zadávání, třídění, filtry a hromadné úpravy.', [
@@ -6004,7 +6258,8 @@ var Help = (function () {
       ['Inventarizace', 'Výběr kategorií → u každé věci OK / NENÍ / ROZBITÉ, u víc kusů počty. Jde přerušit a pokračovat. Na konci záznam s datem, časem a kdo ji provedl, ke stažení v PDF.']
     ]],
     ['Nastavení', 'Správa Boardu (vidí správce, část jen administrátor).', [
-      ['Uživatelé a role', 'Administrátor, správce, člen, návštěvník – kdo co smí vidět a měnit.'],
+      ['Lidé a zařízení', 'Administrátor vidí u každého barvu, roli, rychlé akce, schéma, aktivitu, upozornění a zařízení, kde je přihlášený. Může ho odhlásit z jednoho nebo ze všech zařízení. Role: administrátor, správce, člen, návštěvník.'],
+      ['Sbalené sekce', 'Všechny části Nastavení jsou na začátku sbalené – klepnutím na nadpis se rozbalí.'],
       ['Témata a šablony', 'Témata úkolů, složky poznámek, šablony úkolů k akcím, návod pro hromadné zadání.'],
       ['Vybavení – číselníky', 'Kategorie, lokace a stavy (s barvou). Přejmenování se propíše i do věcí.'],
       ['RSS „Nejvíc hoří“', 'Odkaz pro čtečku RSS s nejnaléhavějšími úkoly. Jde nastavit počet, čí úkoly, které termíny a co se má v položkách ukazovat.'],
@@ -6015,9 +6270,9 @@ var Help = (function () {
     ['Ostatní', 'Funkce dostupné odkudkoli.', [
       ['Hledat (Ctrl+K)', 'Hledání napříč úkoly, akcemi, kurzy, poznámkami a vybavením.'],
       ['Klávesové zkratky', 'F celá obrazovka, N nový úkol, M mapa úkolů, C týdenní kalendář.'],
-      ['Vzhled', 'Přepínač světlého a tmavého režimu v záhlaví.'],
-      ['Můj účet', 'Klepnutím na své jméno se mění heslo a vzhled.'],
-      ['Upozornění', 'V Můj účet se na každém zařízení zapnou upozornění: přijde, když ti někdo pošle alert nebo přidělí úkol – i se zavřeným Boardem. Na iPhonu jen z Boardu přidaného na plochu.'],
+      ['Vzhled a schéma', 'Sluníčko v záhlaví přepíná světlý a tmavý režim. Barevné schéma (modrá, černá, vojenská zelená, fialová, béžová) se volí v osobním nastavení a platí na všech zařízeních.'],
+      ['Osobní nastavení', 'Ikona panáčka v záhlaví: vzhled, barevné schéma, rychlé akce, upozornění a noční klid. Barvu a heslo mění jen administrátor.'],
+      ['Upozornění', 'V osobním nastavení se na každém zařízení zapnou upozornění: přijde, když ti někdo pošle alert nebo přidělí úkol – i se zavřeným Boardem. Co chodí a noční klid platí pro všechna zařízení. Na iPhonu jen z Boardu přidaného na plochu.'],
       ['Telefon', 'Na telefonu je menu dole jako ikony. Board jde přidat na plochu jako aplikaci.']
     ]]
   ];
@@ -6050,9 +6305,11 @@ var Help = (function () {
   function draw() { box.querySelector('#hbody').innerHTML = mapHtml(); requestAnimationFrame(lines); }
   function open() {
     if (box) return;
+    // od 4.7: na začátku vždy vše sbalené
+    closed = {}; opened = {}; D.forEach(function (a, i) { closed[i] = true; });
     box = document.createElement('div'); box.className = 'help'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Nápověda');
-    box.innerHTML = '<div class="help-h"><b>Nápověda</b><span class="mute small help-sub">Mapa všech oblastí Boardu. Klepnutím na oblast ji sbalíš, klepnutím na funkci uvidíš popis.</span><span class="sp"></span>' +
-      '<button class="btn sm" data-hx="exp">Rozbalit vše</button><button class="btn sm" data-hx="col">Sbalit popisy</button><button class="btn sm" data-hx="pdf">Tisk / PDF</button><button class="btn sm acc" data-hx="close">Zavřít</button></div><div class="help-b" id="hbody"></div>';
+    box.innerHTML = '<div class="help-h"><b>Nápověda</b><span class="mute small help-sub">Mapa všech oblastí Boardu. Klepnutím na oblast ji rozbalíš, klepnutím na funkci uvidíš popis.</span><span class="sp"></span>' +
+      '<button class="btn sm" data-hx="exp">Rozbalit vše</button><button class="btn sm" data-hx="col">Sbalit vše</button><button class="btn sm" data-hx="pdf">Tisk / PDF</button><button class="btn sm acc" data-hx="close">Zavřít</button></div><div class="help-b" id="hbody"></div>';
     document.body.appendChild(box); document.body.classList.add('noscroll');
     draw();
     box.onclick = function (e) {
@@ -6060,7 +6317,7 @@ var Help = (function () {
       if (x) { var k = x.getAttribute('data-hx');
         if (k === 'close') close();
         else if (k === 'exp') { closed = {}; D.forEach(function (a, i) { a[2].forEach(function (f, j) { opened[i + '.' + j] = true; }); }); draw(); }
-        else if (k === 'col') { opened = {}; draw(); }
+        else if (k === 'col') { opened = {}; D.forEach(function (a, i) { closed[i] = true; }); draw(); }
         else if (k === 'pdf') Printout.print(printDoc());
         return; }
       var a = e.target.closest('[data-ha]'); if (a) { var i = a.getAttribute('data-ha'); closed[i] = !closed[i]; a.parentNode.classList.toggle('closed', !!closed[i]); lines(); return; }
@@ -6182,7 +6439,7 @@ var Overview = (function () {
     ['Ostatní', 'full', 'Celá obrazovka', 'full', function () { App.toggleFull(); }],
     ['Ostatní', 'theme', 'Světlý / tmavý vzhled', 'moon', function () { App.setTheme(document.body.classList.contains('light') ? 'dark' : 'light'); }],
     ['Ostatní', 'backup', 'Stáhnout zálohu', 'dl', function () { Backup.download(); }],
-    ['Ostatní', 'pw', 'Můj účet a heslo', 'key', function () { Settings.changePw(); }],
+    ['Ostatní', 'pw', 'Osobní nastavení', 'user', function () { Me.open(); }],
     ['Ostatní', 'settings', 'Nastavení', 'gear', function () { go('nastaveni'); }, 'mgr'],
     ['Ostatní', 'rss', 'RSS „Nejvíc hoří“', 'rss', function () { go('nastaveni'); setTimeout(function () { var r = document.getElementById('rssCard'); if (r) r.scrollIntoView({ block: 'start' }); }, 50); }, 'mgr'],
     ['Ostatní', 'log', 'Log aplikace', 'log', function () { App.showLog(); }]
@@ -6190,13 +6447,13 @@ var Overview = (function () {
   var QA_DEF = ['newtask', 'mytasks', 'timeline', 'todayp', 'equip'];
   function qaAvail() { return QA.filter(function (a) { return !a.mgr || Store.isMgr(); }); }
   function qaById(id) { for (var i = 0; i < QA.length; i++) if (QA[i].id === id) return QA[i]; return null; }
-  function qaKey() { return 'ab_qa_' + (Store.me ? Store.me.uid : ''); }
-  function qaMine() { var l = U.ls(qaKey()); l = Array.isArray(l) ? l : QA_DEF; return l.map(qaById).filter(function (a) { return a && (!a.mgr || Store.isMgr()); }).slice(0, 5); }
+  // od 4.7: výběr je v osobním nastavení a platí na všech zařízeních
+  function qaMine() { var l = window.Prefs ? Prefs.get('qa') : null; l = Array.isArray(l) ? l : QA_DEF; return l.map(qaById).filter(function (a) { return a && (!a.mgr || Store.isMgr()); }).slice(0, 5); }
   function qaBtn(a) { return '<button class="qab" data-qa="' + a.id + '" title="' + U.esc(a.l) + '"><span class="qai">' + ic(a.ic) + '</span><span class="qal">' + U.esc(a.l) + '</span></button>'; }
-  function qaDialog() {
+  function qaDialog(back) {
     var sel = qaMine().map(function (a) { return a.id; }), groups = [];
     qaAvail().forEach(function (a) { var g = groups.filter(function (x) { return x.g === a.g; })[0]; if (!g) groups.push(g = { g: a.g, l: [] }); g.l.push(a); });
-    var b = UI.open('<h3>Vyber si svých 5 rychlých akcí</h3><div class="small mute" style="margin-bottom:10px">Klepnutím akci přidáš nebo odebereš. Pořadí odpovídá pořadí výběru. Výběr se pamatuje pro tebe v tomto zařízení.</div>' +
+    var b = UI.open('<h3>Vyber si svých 5 rychlých akcí</h3><div class="small mute" style="margin-bottom:10px">Klepnutím akci přidáš nebo odebereš. Pořadí odpovídá pořadí výběru. Výběr platí pro tebe na všech zařízeních.</div>' +
       '<div class="qapick" id="qapick"></div><div class="qagroups">' + groups.map(function (g) {
         return '<div class="qag"><div class="qagh">' + g.g + '</div>' + g.l.map(function (a) { return '<button class="qao" data-qo="' + a.id + '"><span class="qai">' + ic(a.ic) + '</span><span>' + U.esc(a.l) + '</span><b class="qan"></b></button>'; }).join('') + '</div>';
       }).join('') + '</div>' +
@@ -6209,8 +6466,8 @@ var Overview = (function () {
       x.onclick = function () { var id = x.getAttribute('data-qo'), i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length >= 5) { UI.toast('Vybrat jde 5 akcí – nejdřív nějakou odeber'); return; } else sel.push(id); upd(); };
     });
     b.querySelector('[data-x=def]').onclick = function () { sel = QA_DEF.slice(); upd(); };
-    b.querySelector('[data-x=no]').onclick = UI.close;
-    b.querySelector('[data-x=ok]').onclick = function () { U.ls(qaKey(), sel); UI.close(); App.render(true); };
+    b.querySelector('[data-x=no]').onclick = function () { UI.close(); if (back) back(); };
+    b.querySelector('[data-x=ok]').onclick = function () { Prefs.set({ qa: sel }); UI.close(); App.render(true); if (back) back(); };
     upd();
   }
   function alertList(forMe) {
@@ -6274,12 +6531,11 @@ var Overview = (function () {
     var qa = qaMine();
     var html = Tasks.composerHtml() +
       '<div class="ovmain"><div class="ovleft">' + clockHtml(T) +
-      '<div class="card ovqa"><div class="row nw"><h3>Rychlé akce</h3><span class="sp"></span><button class="ibtn sm" data-act="qaset" title="Vybrat rychlé akce" aria-label="Vybrat rychlé akce">' + ic('gear') + '</button></div>' +
+      '<div class="card ovqa">' +
       '<div class="qagrid">' + qa.map(qaBtn).join('') + '</div></div></div>' +
       quickHtml(T, open) + '</div>';
     root.innerHTML = html;
     Tasks.bindComposer(root);
-    root.querySelector('[data-act=qaset]').onclick = qaDialog;
     var TILE = { all: function () { go('ukoly', function () { tv({ person: '', view: Tasks.V.view === 'map' ? 'list' : Tasks.V.view }); }); }, mine: qaById('mytasks').fn, over: qaById('overdue').fn, alsent: function () { alertList(false); }, alme: function () { alertList(true); } };
     root.onclick = function (e) {
       var q = e.target.closest('[data-qa]'); if (q) { var a = qaById(q.getAttribute('data-qa')); if (a) a.fn(); return; }
@@ -6301,7 +6557,7 @@ var Overview = (function () {
     var lg = root.querySelector('#ov-alerts [data-act=log]'); if (lg) lg.onclick = function () { App.showLog(); };
     var rf = root.querySelector('#ov-alerts [data-act=refresh]'); if (rf) rf.onclick = function () { if (Store.mode === 'live') Store.refresh().then(function () { App.render(true); }); else App.render(true); };
   }
-  return { sysCard: sysCard, bindSys: bindSys, render: render, alerts: alerts, prioritni: prioritni, QA: QA, qaDialog: qaDialog, qaMine: qaMine, alertList: alertList, isoWeek: isoWeek };
+  return { ic: ic, sysCard: sysCard, bindSys: bindSys, render: render, alerts: alerts, prioritni: prioritni, QA: QA, qaDialog: qaDialog, qaMine: qaMine, alertList: alertList, isoWeek: isoWeek };
 })();
 
 /* Záloha – vše, co Board obsahuje, jako JSON (pro obnovu) a TXT (ke čtení) */
@@ -6427,6 +6683,91 @@ var Backup = (function () {
   return { download: download, downloadDone: downloadDone, doneOnly: doneOnly, json: json, txt: txt };
 })();
 
+/* Správa lidí (od 4.7, jen administrátor): u každého barva, schéma, rychlé akce, aktivita,
+   upozornění a zařízení, kde je přihlášený; odhlášení z jednoho nebo ze všech zařízení (Worker 2.3). */
+var People = (function () {
+  var IC = {
+    phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
+    tablet: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
+    pc: 'M3 4h18v12H3zM8 20h8M12 16v4',
+    bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0'
+  };
+  function svg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + IC[k] + '"/></svg>'; }
+  function dev(ua) {
+    ua = ua || '';
+    if (!ua) return { n: 'Neznámé zařízení', k: 'pc' };
+    var os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Macintosh|Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Zařízení';
+    var br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\/|FxiOS/.test(ua) ? 'Firefox' : /Chrome\/|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /iPhone|iPad/.test(ua) ? 'z plochy' : '';
+    return { n: os + (br ? ' · ' + br : ''), k: os === 'iPhone' || (os === 'Android' && /Mobile/.test(ua)) ? 'phone' : os === 'iPad' || os === 'Android' ? 'tablet' : 'pc' };
+  }
+  function when(ts) { return ts ? Tasks.ago(ts) : 'nikdy'; }
+  function qaHtml(p) {
+    var l = Array.isArray(p.qa) ? p.qa : null;
+    var a = (l || ['newtask', 'mytasks', 'timeline', 'todayp', 'equip']).map(function (id) { for (var i = 0; i < Overview.QA.length; i++) if (Overview.QA[i].id === id) return Overview.QA[i]; return null; }).filter(Boolean);
+    return '<div class="ppqa">' + a.map(function (x) { return '<span class="qai" title="' + U.esc(x.l) + '">' + Overview.ic(x.ic) + '</span>'; }).join('') + (l ? '' : '<span class="small mute">výchozí</span>') + '</div>';
+  }
+  function look(p) { return { dark: 'tmavý', light: 'světlý', auto: 'podle systému' }[p.look] || 'tmavý'; }
+  function pushTxt(o) {
+    var p = o.prefs || {}, pu = p.push || { alert: true, assign: true }, q = p.quiet, n = o.sessions.filter(function (s) { return s.push; }).length + o.push.filter(function (x) { return !o.sessions.some(function (s) { return s.sid === x.sid; }); }).length;
+    var kinds = [pu.alert !== false ? 'alerty' : '', pu.assign !== false ? 'přidělené úkoly' : ''].filter(Boolean).join(' a ') || 'nic (vypnuto)';
+    return '<b>' + (n ? 'zapnuto na ' + n + ' ' + (n === 1 ? 'zařízení' : 'zařízeních') : 'nikde nezapnuto') + '</b><small>' + (n ? 'chodí ' + kinds : '&nbsp;') + (q && q.on ? ' · noční klid ' + q.from + '–' + q.to : '') + '</small>';
+  }
+  function row(m, o, edit) {
+    var meId = Store.me.uid, p = o.prefs || {}, sc = Theme.SCH.filter(function (x) { return x.v === (p.scheme || 'blue'); })[0];
+    var orphan = o.push.filter(function (x) { return !o.sessions.some(function (s) { return s.sid === x.sid; }); });
+    return '<div class="pp"' + (m.active === false ? ' style="opacity:.5"' : '') + '>' +
+      '<div class="pph">' + Q.av(m.id) + '<div class="grow"><b>' + U.esc(m.name) + '</b> <code title="Přihlašovací jméno">' + U.esc(m.username || '') + '</code>' + (m.id === meId ? ' <span class="mute small">(vy)</span>' : '') + (m.active === false ? ' <span class="mute small">(deaktivován)</span>' : '') +
+      '<div class="small mute">' + U.esc(Store.accessLabel(m.access)) + (m.telegram_id ? ' · Telegram ✓' : ' · bez Telegramu') + '</div></div>' +
+      '<button class="btn xs" data-um="' + m.id + '">Upravit</button></div>' +
+      '<div class="ppgrid">' +
+      '<div><label>Aktivita</label><b>' + (o.lastSeen ? 'aktivní ' + when(o.lastSeen) : 'zatím bez záznamu') + '</b><small>' + o.changes7 + ' změn za 7 dní' + (o.lastChange ? ' · poslední ' + when(o.lastChange) : '') + '</small></div>' +
+      '<div><label>Barva a vzhled</label><b class="ppcol"><i style="background:' + U.esc(m.color || '#C0C4E8') + '"></i>' + U.esc((m.color || '').toUpperCase()) + '</b><small><i class="schsw sm" style="background:linear-gradient(135deg,' + sc.sw[0] + ' 0 55%,' + sc.sw[1] + ' 55% 100%)"></i> ' + sc.l + ' · ' + look(p) + '</small></div>' +
+      '<div><label>Rychlé akce</label>' + qaHtml(p) + '</div>' +
+      '<div><label>Upozornění</label>' + pushTxt(o) + '</div></div>' +
+      '<div class="ppdev"><div class="ppdh"><b>Přihlášen na ' + o.sessions.length + ' ' + (o.sessions.length === 1 ? 'zařízení' : 'zařízeních') + '</b><span class="sp"></span>' +
+      (o.sessions.length || orphan.length ? '<button class="btn danger xs" data-lo="' + m.id + '" data-all="1">Odhlásit ze všech</button>' : '') + '</div>' +
+      o.sessions.map(function (s) {
+        var d = dev(s.ua);
+        return '<div class="ppd"><span class="ppdi">' + svg(d.k) + '</span><div class="grow"><b>' + U.esc(d.n) + '</b>' + (s.current ? ' <span class="bchip">toto zařízení</span>' : '') + (s.push ? ' <span class="ppbell" title="Upozornění zapnuta">' + svg('bell') + '</span>' : '') +
+          '<div class="small mute">naposledy ' + when(s.last_seen || s.created_at) + ' · přihlášen ' + U.fmt(U.ymd(new Date(s.created_at))) + '</div></div>' +
+          '<button class="btn xs" data-lo="' + m.id + '" data-sid="' + s.sid + '"' + (s.current ? ' data-cur="1"' : '') + '>Odhlásit</button></div>';
+      }).join('') +
+      (orphan.length ? '<div class="small mute" style="margin-top:6px">+ upozornění na ' + orphan.length + ' ' + (orphan.length === 1 ? 'zařízení' : 'zařízeních') + ' z dřívějšího přihlášení (zmizí po Odhlásit ze všech)</div>' : '') +
+      '</div></div>';
+  }
+  var last = null;
+  function card(box, edit) {
+    function draw() {
+      if (last) paint(last);
+      Store.people().then(function (r) { last = r; paint(r); }, function (e) { if (box.isConnected && !last) box.innerHTML = '<h3>Lidé a zařízení</h3><div class="err">' + U.esc(e.network ? 'Bez připojení k serveru.' : e.message) + '</div>'; });
+    }
+    function paint(r) {
+        if (!box.isConnected) return;
+        var list = Q.members(true);
+        box.innerHTML = '<h3>Lidé a zařízení <span class="cnt">' + list.length + '</span></h3>' +
+          '<div class="small mute" style="margin-bottom:10px">U každého vidíš barvu, vzhled, rychlé akce, aktivitu, upozornění a zařízení, kde je přihlášený. Odhlášením zařízení se na něm vypnou i upozornění. Heslo a barvu mění jen administrátor (Upravit).</div>' +
+          '<div class="pplist">' + list.map(function (m) { return row(m, r.people[m.id] || { sessions: [], push: [], prefs: {}, changes7: 0 }, edit); }).join('') + '</div>' +
+          '<div class="row" style="margin-top:12px"><button class="btn acc sm" data-act="nu">Přidat uživatele</button><button class="btn ghost sm" data-act="pplre">Obnovit</button></div>';
+        box.querySelectorAll('[data-um]').forEach(function (b) { b.onclick = function () { edit(b.getAttribute('data-um')); }; });
+        box.querySelector('[data-act=nu]').onclick = function () { edit(null); };
+        box.querySelector('[data-act=pplre]').onclick = draw;
+        box.querySelectorAll('[data-lo]').forEach(function (b) {
+          b.onclick = function () {
+            var uid = b.getAttribute('data-lo'), sid = b.getAttribute('data-sid'), m = Q.member(uid), self = uid === Store.me.uid && (!sid || b.getAttribute('data-cur'));
+            var msg = sid ? 'Odhlásit <b>' + U.esc(m.name) + '</b> z tohoto zařízení? Vypnou se na něm i upozornění.' : 'Odhlásit <b>' + U.esc(m.name) + '</b> ze všech zařízení? Vypnou se i všechna jeho upozornění.';
+            UI.confirm(sid ? 'Odhlásit zařízení' : 'Odhlásit ze všech zařízení', msg + (self ? '<br><br><b>Odhlásíš tím i sebe na tomto zařízení.</b>' : ''), 'Odhlásit', true).then(function (ok) {
+              if (!ok) return;
+              if (Store.mode === 'demo') { UI.toast('V ukázce se nikdo neodhlásí'); return; }
+              Store.peopleLogout(uid, sid).then(function () { UI.toast('Odhlášeno'); if (self) Store.logout(); else draw(); }, function (e) { UI.toast(e.message); });
+            });
+          };
+        });
+    }
+    draw();
+  }
+  return { card: card, dev: dev };
+})();
+
 /* Nastavení */
 var Settings = (function () {
   var V = { year: +U.today().slice(0, 4) };
@@ -6438,14 +6779,34 @@ var Settings = (function () {
       '<div class="row"><input id="add_' + key + '" class="grow" placeholder="Přidat"><button class="btn sm" data-add="' + key + '">Přidat</button>' +
       (JSON.stringify(items) !== JSON.stringify(defaults) ? '<button class="btn ghost sm" data-def="' + key + '">Výchozí</button>' : '') + '</div></div>';
   }
+  /* od 4.7: všechny sekce Nastavení jdou sbalit; po spuštění Boardu jsou vždy sbalené (rozbalení platí do zavření) */
+  var openCk = {};
+  function ckOf(card) {
+    if (!card.getAttribute('data-ck')) { var h = card.querySelector('h3'); card.setAttribute('data-ck', h ? U.norm(h.childNodes[0] ? h.childNodes[0].textContent : h.textContent).trim().slice(0, 40) : ''); }
+    return card.getAttribute('data-ck');
+  }
+  function coll(root) {
+    var cards = root.querySelectorAll('.set-grid > .card');
+    cards.forEach(function (c) {
+      var k = ckOf(c); if (window.__abTestOpenAll && openCk[k] === undefined) openCk[k] = true; c.classList.add('coll'); c.classList.toggle('shut', !openCk[k]);
+      c.addEventListener('click', function (e) {
+        var h = e.target.closest('h3'); if (!h || h.parentNode !== c || e.target.closest('button,select,input,a,label')) return;
+        openCk[k] = !openCk[k]; c.classList.toggle('shut', !openCk[k]);
+      });
+    });
+    root.querySelectorAll('[data-coll]').forEach(function (b) {
+      b.onclick = function () { var o = b.getAttribute('data-coll') === 'open'; cards.forEach(function (c) { openCk[ckOf(c)] = o; c.classList.toggle('shut', !o); }); };
+    });
+  }
   function render(root) {
-    var admin = Store.isAdmin(), mgr = Store.isMgr(), html = '<div class="page-h"><h2>Nastavení</h2></div><div class="set-grid">';
-    // uživatelé
-    html += '<div class="card"><h3>Uživatelé</h3><div class="ulist">' + Q.members(true).map(function (m) {
+    var admin = Store.isAdmin(), mgr = Store.isMgr(), html = '<div class="page-h"><h2>Nastavení</h2><span class="sp"></span><button class="btn sm" data-coll="open">Rozbalit vše</button><button class="btn sm" data-coll="shut">Sbalit vše</button></div><div class="set-grid">';
+    // uživatelé – administrátor má správu lidí se zařízeními (od 4.7)
+    if (admin) html += '<div class="card span2" id="pplCard" data-ck="lide"><h3>Lidé a zařízení <span class="cnt">' + Q.members(true).length + '</span></h3><div class="mute small">Načítám</div></div>';
+    else html += '<div class="card" data-ck="lide"><h3>Uživatelé</h3><div class="ulist">' + Q.members(true).map(function (m) {
       return '<div class="u"' + (m.active === false ? ' style="opacity:.45"' : '') + '>' + Q.av(m.id) + '<div class="grow"><b>' + U.esc(m.name) + '</b> <code title="Přihlašovací jméno">' + U.esc(m.username || '') + '</code>' + (m.id === Store.me.uid ? ' <span class="mute small">(vy)</span>' : '') + (m.active === false ? ' <span class="mute small">(deaktivován)</span>' : '') +
         '<div class="small mute">' + jobLabel(m.role) + ' · ' + Store.accessLabel(m.access) + (m.telegram_id ? ' · Telegram ✓' : ' · bez Telegramu') + '</div></div>' +
         (admin ? '<button class="btn xs" data-um="' + m.id + '">Upravit</button>' : '') + '</div>';
-    }).join('') + '</div><div class="row" style="margin-top:12px">' + (admin ? '<button class="btn acc sm" data-act="nu">Přidat uživatele</button>' : '') + '<button class="btn sm" data-act="pw">Změnit moje heslo</button></div></div>';
+    }).join('') + '</div><div class="small mute" style="margin-top:10px">Uživatele a hesla spravuje administrátor.</div></div>';
     if (admin) html += '<div class="card span2" id="alanCard"><h3>Alan</h3><div class="mute small">Načítám nastavení Alana</div></div>';
     html += listEditor('Témata úkolů', 'topics', Q.topics(), DEFAULT_TOPICS, 'Pevný seznam pro filtrování. Kromě témat jde u úkolu psát i volné štítky.');
     html += listEditor('Složky poznámek', 'folders', Q.folders(), DEFAULT_FOLDERS);
@@ -6486,12 +6847,12 @@ var Settings = (function () {
       html += '<div class="card"><h3>Hotové úkoly <span class="cnt">' + nd + '</span></h3><div class="small mute" style="margin-bottom:12px">Hotové úkoly vidí všichni v Úkolech → Hotové úkoly a mohou je vrátit do aktivních. Tady je správce může zazálohovat (.json + .txt) a natrvalo smazat.</div>' +
         '<div class="row"><button class="btn" data-act="donebak"' + (nd ? '' : ' disabled') + '>Zálohovat hotové</button><button class="btn danger" data-act="donedel"' + (nd ? '' : ' disabled') + '>Smazat hotové navždy</button></div></div>';
     }
-    html += '<div class="card"><h3>Vzhled</h3><div class="small mute" style="margin-bottom:12px">Platí pro toto zařízení. Ostatní si vzhled nastaví klepnutím na své jméno v hlavičce.</div>' + App.themeSeg() + '</div>';
     html += '<div class="card"><h3>Log</h3><div class="small mute" style="margin-bottom:12px">Záznam spuštění, přihlášení, synchronizace a chyb v tomto prohlížeči (posledních 200). Verze aplikace ' + APP_VERSION + (Store.serverVersion ? ', serveru ' + U.esc(Store.serverVersion) : '') + '.</div><button class="btn sm" data-act="log">Zobrazit log</button></div>';
     html += '</div>';
     root.innerHTML = html;
+    coll(root);
     bind(root, admin);
-    App.bindThemeSeg(root);
+    var pc = root.querySelector('#pplCard'); if (pc) People.card(pc, editUser);
     if (admin) alanCard(root.querySelector('#alanCard'));
     Equip.bindSettings(root);
     var bkc = root.querySelector('#bkCard'); if (bkc) bkCard(bkc);
@@ -6744,7 +7105,6 @@ var Settings = (function () {
     });
     a('reset', function () { UI.confirm('Obnovit ukázková data', 'Vaše změny v ukázkovém režimu se zahodí.', 'Obnovit', true).then(function (ok) { if (ok) Store.resetDemo(); }); });
     a('nu', function () { editUser(null); });
-    a('pw', changePw);
     root.querySelectorAll('[data-um]').forEach(function (b) { b.onclick = function () { editUser(b.getAttribute('data-um')); }; });
     var imp = root.querySelector('#imp');
     if (imp) imp.onchange = function () {
@@ -6823,23 +7183,7 @@ var Settings = (function () {
       });
     };
   }
-  function changePw() {
-    var b = UI.open('<h3>Můj účet</h3><label class="fl">Vzhled v tomto zařízení</label>' + App.themeSeg() + '<h3 style="margin-top:20px">Změnit heslo</h3><label class="fl">Současné heslo</label><input type="password" id="p0" class="full" autofocus autocomplete="current-password">' +
-      '<label class="fl">Nové heslo</label><input type="password" id="p1" class="full" autocomplete="new-password"><label class="fl">Nové heslo znovu</label><input type="password" id="p2" class="full" autocomplete="new-password">' +
-      '<div class="err" id="perr"></div><div class="acts"><button class="btn" data-x="no">Zavřít</button><button class="btn acc" data-x="ok">Změnit heslo</button></div><div id="pushCard"></div>');
-    App.bindThemeSeg(b);
-    Push.card(b.querySelector('#pushCard'));
-    b.querySelector('[data-x=no]').onclick = UI.close;
-    b.querySelector('[data-x=ok]').onclick = function () {
-      var p0 = b.querySelector('#p0').value, p1 = b.querySelector('#p1').value, p2 = b.querySelector('#p2').value, err = b.querySelector('#perr');
-      if (Store.mode !== 'live') { err.textContent = 'V ukázce se heslo nemění.'; return; }
-      if (p1.length < 6) { err.textContent = 'Nové heslo musí mít alespoň 6 znaků.'; return; }
-      if (p1 !== p2) { err.textContent = 'Hesla se neshodují.'; return; }
-      Store.changePassword(p0, p1).then(function () { UI.close(); UI.toast('Heslo změněno'); },
-        function (e) { err.textContent = e.network ? 'Bez připojení k serveru.' : (e.message || String(e)); });
-    };
-  }
-  return { render: render, changePw: changePw, hottest: hottest, heat: heat, rssCfg: rssCfg };
+  return { render: render, hottest: hottest, heat: heat, rssCfg: rssCfg };
 })();
 
 /* Artimo Board – hlavní řízení */
@@ -6868,9 +7212,9 @@ var App = (function () {
   function shell() {
     document.getElementById('app').innerHTML =
       '<header class="top"><div class="top-in"><div class="brand" data-home>' + logo() + '<span class="sub">BOARD</span></div>' +
-      '<nav class="tabs" id="tabs"></nav><span class="sp"></span><div class="who"><span class="hclock" id="hclock" aria-live="off"></span><button class="ibtn hsrch" id="gsearch" title="Hledat (Ctrl+K)" aria-label="Hledat"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ibtn hsrch" id="gtheme" title="Světlý / tmavý režim" aria-label="Přepnout světlý a tmavý režim"><svg class="th-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="th-moon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button class="ibtn hsrch fsbtn" id="gfull" title="Celá obrazovka (F)" aria-label="Celá obrazovka"><b>F</b></button><span id="syncdot" class="sync" title="Uloženo" style="cursor:pointer"></span>' +
+      '<nav class="tabs" id="tabs"></nav><span class="sp"></span><div class="who"><span id="syncdot" class="sync" title="Uloženo" style="cursor:pointer"></span>' +
       (Store.mode === 'demo' ? '<span class="demo-flag">UKÁZKA</span>' : '') +
-      '<span class="uname" id="uname" title="Můj účet: vzhled a heslo" style="cursor:pointer">' + U.esc(Store.me.name) + '</span><button class="btn sm" id="logout" title="' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '"><span class="lo-t">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</span><svg class="lo-i" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 17l5-5-5-5M19 12H9"/></svg></button><button class="ibtn hsrch" id="ghelp" title="Nápověda – mapa Boardu" aria-label="Nápověda"><b>?</b></button></div></div></header>' +
+      '<span class="uname" id="uname">' + U.esc(Store.me.name) + '</span><button class="ibtn hsrch" id="gsearch" title="Hledat (Ctrl+K)" aria-label="Hledat"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ibtn hsrch" id="gtheme" title="Světlý / tmavý režim" aria-label="Přepnout světlý a tmavý režim"><svg class="th-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="th-moon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button class="ibtn hsrch fsbtn" id="gfull" title="Celá obrazovka (F)" aria-label="Celá obrazovka"><b>F</b></button><button class="ibtn hsrch" id="gme" title="Osobní nastavení" aria-label="Osobní nastavení">' + Me.PERSON + '</button><button class="btn sm" id="logout" title="' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '"><span class="lo-t">' + (Store.mode === 'demo' ? 'Ukončit ukázku' : 'Odhlásit') + '</span><svg class="lo-i" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 17l5-5-5-5M19 12H9"/></svg></button><button class="ibtn hsrch" id="ghelp" title="Nápověda – mapa Boardu" aria-label="Nápověda"><b>?</b></button></div></div></header>' +
       '<div id="oldsrv"></div><main id="main"></main><footer>ArtimoBoard, created by Martin Hejhal, 2026, v' + APP_VERSION + '</footer><nav class="bnav" id="bnav"></nav>';
     document.querySelector('[data-home]').onclick = function () { location.hash = '#prehled'; };
     document.getElementById('logout').onclick = function () { if (typeof Push !== 'undefined' && Store.mode === 'live') { var done = false, go = function () { if (!done) { done = true; Store.logout(); } }; Push.off().catch(function () { }).then(go); setTimeout(go, 2000); } else Store.logout(); };
@@ -6879,7 +7223,7 @@ var App = (function () {
     var gf = document.getElementById('gfull');
     if (!fsOk()) gf.style.display = 'none'; else gf.onclick = toggleFull;
     document.getElementById('gtheme').onclick = function () { setTheme(document.body.classList.contains('light') ? 'dark' : 'light'); };
-    document.getElementById('uname').onclick = function () { Settings.changePw(); };
+    document.getElementById('gme').onclick = function () { Me.open(); };
     document.getElementById('syncdot').onclick = function () { if (Store.mode === 'live') Store.refresh(); };
     tick();
   }
@@ -6904,11 +7248,11 @@ var App = (function () {
   }
   setInterval(tick, 10000);
   function nav() {
-    var r = route(), over = Q.overdue().length, mineOver = Q.overdue().filter(function (t) { return (t.assignees || []).indexOf(Store.me.uid) >= 0; }).length;
+    var r = route(), over = Q.overdue().length;
     var b = function (x) { return x.id === 'ukoly' && over ? '<span class="badge" title="Po termínu">' + over + '</span>' : ''; };
     document.getElementById('tabs').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + ' data-tip="' + x.label + '" aria-label="' + x.label + '">' + nic(x.id) + b(x) + '</a>'; }).join('');
     document.getElementById('bnav').innerHTML = routes().map(function (x) { return '<a href="#' + x.id + '"' + (x === r ? ' class="on"' : '') + ' title="' + x.label + '" aria-label="' + x.label + '">' + nic(x.id) + b(x) + '</a>'; }).join('');
-    document.title = (mineOver ? '(' + mineOver + ') ' : '') + 'Artimo Board';
+    document.title = 'Artimo Board';
     sync();
   }
   function oldServer() {
@@ -6950,7 +7294,11 @@ var App = (function () {
 
   var wired = false;
   function start() {
-    started = true; clearTimeout(bootTimer); shell(); oldServer(); render(true);
+    started = true; clearTimeout(bootTimer);
+    Prefs.load();
+    // od 4.7: administrátor má úkoly i vybavení po otevření na All
+    if (Store.isAdmin() && !window.__abTestNoAll) { Tasks.V.all = true; Equip.V.all = true; }
+    shell(); oldServer(); render(true);
     Log.add('start', 'přihlášen ' + (Store.me ? Store.me.name : '?') + ' · režim ' + Store.mode + ' · ' + (navigator.onLine ? 'online' : 'offline'));
     if (wired) return; wired = true;
     window.addEventListener('hashchange', function () {
@@ -7039,9 +7387,9 @@ var App = (function () {
   function applyTheme() {
     var t = theme(), light = t === 'light' || (t === 'auto' && mqLight && mqLight.matches);
     document.body.classList.toggle('light', light); document.documentElement.classList.toggle('light', light);
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', light ? '#FFFFFF' : '#03041C');
+    if (window.Theme) Theme.meta();
   }
-  function setTheme(t) { U.ls('ab_theme', t); applyTheme(); Log.add('vzhled', t); }
+  function setTheme(t) { U.ls('ab_theme', t); applyTheme(); Log.add('vzhled', t); if (Store.me && window.Prefs) Prefs.set({ look: t }); }
   function themeSeg() {
     var t = theme();
     return '<div class="seg theme-seg" data-seg="theme">' + [['dark', 'Tmavý'], ['light', 'Světlý'], ['auto', 'Podle systému']].map(function (x) { return '<button data-v="' + x[0] + '"' + (t === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
@@ -7069,6 +7417,7 @@ var App = (function () {
     document.getElementById('cpl').onclick = function () { copy(Log.text()); };
   }
   function boot() {
+    Theme.apply(U.ls('ab_scheme'));
     applyTheme();
     Log.add('start', 'ArtimoBoard ' + APP_VERSION + ' · ' + (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'z plochy' : 'prohlížeč') + ' · ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120));
     if (/[?&]demo=1/.test(location.search)) { Store.startDemo().then(start); return; }
@@ -7085,7 +7434,7 @@ var App = (function () {
   function checkSetup() {
     Store.status().then(function (s) { if (s.setup) setupScreen(); else loginScreen(); }, function (e) { loginScreen(errText(e)); });
   }
-  return { toggleFull: toggleFull, boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy, setTheme: setTheme, themeSeg: themeSeg, bindThemeSeg: bindThemeSeg };
+  return { toggleFull: toggleFull, boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy, setTheme: setTheme, applyTheme: applyTheme, themeSeg: themeSeg, bindThemeSeg: bindThemeSeg };
 })();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

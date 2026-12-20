@@ -4,8 +4,21 @@ Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky, vybaven�
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.6 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.2 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.7 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.3 |
+
+## Nasazení 4.7
+Klient (`index.html`, `sw.js`) na GitHub Pages a Worker 2.3 (`worker.js`) v Cloudflare. Worker si při prvním požadavku sám založí tabulky `sess_info` a `user_prefs`. Klient 4.7 vyžaduje Worker 2.3.
+
+## 4.7 (20. 12.)
+- **Záhlaví** na všech zařízeních: tečka připojení · (na PC jméno, neklikací) · Hledat · Světlý režim · (na PC F) · **panáček** · Odhlásit · Nápověda. Čas ze záhlaví zmizel, z názvu karty počet „(2)“.
+- **Osobní nastavení** (panáček): vzhled, **barevné schéma** (modrá, černá, vojenská zelená, fialová, béžová – každé tmavé i světlé, béžová výchozí světlá), rychlé akce, upozornění na tomto zařízení, co chodí a **noční klid**. Ukládá se na server a platí na všech zařízeních (Worker 2.3, `/api/me/prefs`, pole `prefs` v synchronizaci). Rychlé akce na Přehledu bez nadpisu a ozubeného kola, všechny stejné.
+- **Heslo a barvu mění jen administrátor** (server `/api/me/password` jen pro admina). Když si admin změní heslo sám, zůstane přihlášený na tomto zařízení.
+- **Lidé a zařízení** (Nastavení, jen admin): u každého barva, schéma a vzhled, rychlé akce, aktivita (naposledy aktivní, změny za 7 dní), upozornění (na kolika zařízeních, co chodí, noční klid) a seznam zařízení (iPhone, Mac…, naposledy, přihlášen od, zvonek = upozornění). Odhlásit jedno zařízení nebo všechna – s nimi se vypnou i upozornění. Server: `sess_info` (prohlížeč, poslední aktivita), `/api/admin/people`, `/api/admin/people/logout`.
+- **Nastavení**: všechny sekce sbalitelné, po spuštění vždy sbalené; Rozbalit vše / Sbalit vše.
+- **Nápověda**: na začátku vždy vše sbalené.
+- Administrátor má **Úkoly i Vybavení po otevření na All** (Vybavení má nově tlačítko All).
+- **Mapa úkolů**: přiblížení a oddálení dvěma prsty na telefonu a iPadu.
 
 ## Nasazení 4.6
 Push na GitHub (`index.html`, `sw.js`) a `worker.js` 2.2 přes Cloudflare API (vazby a Cron zůstávají).
