@@ -1,4 +1,4 @@
-// ArtimoBoard v4.7 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
+// ArtimoBoard v4.8 – start bez internetu. Ukládá jen vlastní stránku, data řeší aplikace sama.
 // Od 2.9: když síť do 4 s neodpoví (slabý signál), otevře se uložená verze stránky a nová se uloží na pozadí.
 var CACHE = 'artimo-board-v3';
 self.addEventListener('install', function (e) {
@@ -11,7 +11,8 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  var net = fetch(e.request).then(function (n) {
+  // od 4.8: stránku vždy ověřit u serveru (304 je malé) – nová verze se projeví hned, ne až po vypršení mezipaměti prohlížeče
+  var net = (e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request)).then(function (n) {
     if (n.ok) { var cp = n.clone(); caches.open(CACHE).then(function (c) { return c.put(e.request, cp); }).catch(function () { }); }
     return n;
   });

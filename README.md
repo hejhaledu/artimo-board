@@ -1,11 +1,22 @@
-# Artimo Board v4.6
+# Artimo Board v4.8
 
 Board pro vedení Artima: úkoly, kurzy a lekce, kalendář, poznámky, vybavení. Aplikace na GitHub Pages, server a databáze na Cloudflare. Alan je volitelný doplněk.
 
 | Část | Kde běží | Soubor | Verze |
 |---|---|---|---|
-| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.7 |
-| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.3 |
+| Aplikace | GitHub Pages – https://hejhaledu.github.io/artimo-board/ | `index.html`, `sw.js`, ikony, `manifest.webmanifest` | 4.8 |
+| Server | Cloudflare Worker `artimo-board-api` + D1 `artimo-board` | `worker.js` | 2.4 |
+
+## Nasazení 4.8
+Klient (`index.html`, `sw.js`) na GitHub Pages a Worker 2.4 (`worker.js`) v Cloudflare. Databáze se nemění (žádná migrace). Klient 4.8 funguje i s Workerem 2.3 a naopak.
+Návrat k předchozí verzi: Worker 2.3 a klient 4.7 jsou v repozitáři v commitu `50d72da`; záloha dat před auditem je v R2 `manual/pre-audit-4.7-2026-12-21.json`.
+
+## 4.8 (21. 12.) – technický audit
+- **Zaseknuté spojení**: každý požadavek má časový limit (zápis 30 s, stažení 25–60 s, přílohy 60 s, nahrávání bez limitu). Dřív mohlo spojení bez odpovědi (slabý signál, přepnutí Wi-Fi/mobilních dat) zastavit odesílání i stahování až do obnovení stránky; teď se po limitu zkusí znovu samo.
+- **Nová verze hned**: service worker ověřuje stránku u serveru bez mezipaměti prohlížeče, nová verze se projeví při dalším otevření (dřív až po vypršení mezipaměti GitHub Pages).
+- Service worker i na `localhost` (testy spuštění bez internetu).
+- Worker 2.4: noční úklid (prošlá přihlášení, záznamy zařízení bez přihlášení, staré neúspěšné pokusy o přihlášení, upozornění selhávající 20× a víc) – výsledek v `backup_last.cleanup`; přihlášení trvá stejně dlouho pro existující i neexistující jméno; přílohy se posílají se `Content-Security-Policy: sandbox` a `X-Content-Type-Options: nosniff`, odpovědi API a RSS s `nosniff`.
+- Z repozitáře odstraněny nepoužívané soubory z doby Firebase (`config.js`, `firestore.rules`).
 
 ## Nasazení 4.7
 Klient (`index.html`, `sw.js`) na GitHub Pages a Worker 2.3 (`worker.js`) v Cloudflare. Worker si při prvním požadavku sám založí tabulky `sess_info` a `user_prefs`. Klient 4.7 vyžaduje Worker 2.3.

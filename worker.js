@@ -1,8 +1,8 @@
-// ArtimoBoard API v2.3 · sestaveno 20. 12. 2026 12:03 · created by Martin Hejhal
+// ArtimoBoard API v2.4 · sestaveno 21. 12. 2026 12:44 · created by Martin Hejhal
 // Cloudflare Worker + D1 (binding DB). Proměnné: ALLOWED_ORIGIN (text), SETUP_KEY (secret), ALAN_TOKEN (secret).
 // Tabulky se založí samy při prvním požadavku.
 
-const VERSION = '2.3';
+const VERSION = '2.4';
 const COLS = ['tasks', 'courses', 'lessons', 'events', 'notes', 'equipment', 'inventories', 'settings'];
 const PBKDF2_ITER = 10000; // kvůli limitu procesoru na bezplatném tarifu; počet se ukládá u hesla
 const SESSION_DAYS = 90;
@@ -88,7 +88,7 @@ function cors(req, env) {
   return h;
 }
 function json(o, status, headers) {
-  return new Response(typeof o === 'string' ? o : JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}) });
+  return new Response(typeof o === 'string' ? o : JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, headers || {}) });
 }
 async function body(req) {
   const t = await req.text();
@@ -199,6 +199,7 @@ function safeEq(a, b) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) r |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return r === 0;
 }
+const DUMMY_PW = 'pbkdf2$' + PBKDF2_ITER + '$00000000000000000000000000000000$' + '0'.repeat(64);
 function validPw(pw) { if (typeof pw !== 'string' || pw.length < 6) fail(400, 'weak_password', 'Heslo musí mít alespoň 6 znaků'); }
 function validUsername(u) {
   u = String(u || '').trim().toLowerCase();
@@ -271,7 +272,9 @@ async function login(req, env, c) {
   const f = await env.DB.prepare('SELECT n, first_at FROM login_fail WHERE username = ?').bind(username).first();
   if (f && f.n >= 10 && now - f.first_at < 15 * 60000) fail(429, 'too_many', 'Příliš mnoho pokusů, zkuste to za 15 minut');
   const u = await env.DB.prepare('SELECT * FROM staff WHERE username = ?').bind(username).first();
-  if (!u || !u.active || !(await checkPw(String(b.password || ''), u.pw))) {
+  // od 2.4: i neexistující účet projde výpočtem hesla – podle doby odpovědi nejde zjistit, která jména existují
+  const okPw = await checkPw(String(b.password || ''), u ? u.pw : DUMMY_PW);
+  if (!u || !u.active || !okPw) {
     if (!f || now - f.first_at >= 15 * 60000) await env.DB.prepare('INSERT OR REPLACE INTO login_fail (username, n, first_at) VALUES (?, 1, ?)').bind(username, now).run();
     else await env.DB.prepare('UPDATE login_fail SET n = n + 1 WHERE username = ?').bind(username).run();
     fail(401, 'bad_login', 'Špatné jméno nebo heslo');
@@ -837,6 +840,8 @@ async function ext(req, env, c, p, m, url) {
     if (!o) fail(404, 'not_found', 'Soubor nenalezen');
     const h = new Headers(c); o.writeHttpMetadata(h);
     h.set('Cache-Control', 'private, max-age=3600'); h.set('Access-Control-Expose-Headers', 'Content-Type, Content-Disposition');
+    // od 2.4: příloha se nikdy nespustí jako stránka nebo skript (nahrát může kdokoli z týmu cokoli)
+    h.set('X-Content-Type-Options', 'nosniff'); h.set('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'");
     return new Response(o.body, { headers: h });
   }
   if (me.access === 'guest') fail(403, 'read_only', 'Návštěvník může Board jen prohlížet');
@@ -920,7 +925,7 @@ async function rssFeed(env, tok) {
   const title = String(c.title || '').trim().slice(0, 80) || 'Artimo Board – nejvíc hoří';
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>' + xe(title) + '</title><link>' + xe(board) + '</link>' +
     '<description>' + xe('Top ' + N + ' úkolů ' + (c.who ? (names[c.who] || '?') : 'týmu') + ' podle termínu a priority · vybraných ' + all.length + ', po termínu ' + late) + '</description><language>cs</language><ttl>30</ttl><lastBuildDate>' + new Date(now).toUTCString() + '</lastBuildDate>' + items.join('') + '</channel></rss>';
-  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
 }
 
 /* ---------------- 2.0: noční záloha databáze do R2 ---------------- */
@@ -953,8 +958,19 @@ async function nightly(env) {
   const old = l.objects.map(o => o.key).filter(k => BK_RE.test(k.slice(7, -5))).sort().slice(0, -BK_KEEP);
   if (old.length) await env.FILES.delete(old);
   const info = { at: now, day, size: out.length, counts: cnt };
+  try { info.cleanup = await maintenance(env, now); } catch (e) { info.cleanupErr = String((e && e.message) || e); }
   await kvSet(env, 'backup_last', info);
   return info;
+}
+// od 2.4: noční úklid – prošlá přihlášení (dřív se mazala jen při přihlášení někoho jiného), záznamy zařízení bez přihlášení,
+// staré neúspěšné pokusy o přihlášení a upozornění, která opakovaně selhávají
+async function maintenance(env, now) {
+  const r = await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
+    env.DB.prepare('DELETE FROM sess_info WHERE token_hash NOT IN (SELECT token_hash FROM sessions)'),
+    env.DB.prepare('DELETE FROM login_fail WHERE first_at < ?').bind(now - 86400000),
+    env.DB.prepare('DELETE FROM push_subs WHERE fails >= 20')]);
+  return { sessions: r[0].meta.changes, devices: r[1].meta.changes, loginFail: r[2].meta.changes, push: r[3].meta.changes };
 }
 async function backups(req, env, c, p, m) {
   const me = await session(req, env);

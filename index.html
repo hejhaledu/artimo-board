@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.7 · sestaveno 20. 12. 2026 12:03 -->
+<!-- ArtimoBoard, created by Martin Hejhal, 2026, v4.8 · sestaveno 21. 12. 2026 12:44 -->
 <html lang="cs">
 <head>
 <meta charset="utf-8">
@@ -1319,7 +1319,7 @@ body.light .dd.multi .ddm button:hover{background:#E3EAFB}
 <div id="app"></div>
 <div class="toasts" id="toasts"></div>
 <script>
-var APP_VERSION = '4.7';
+var APP_VERSION = '4.8';
 var BOARD_API_URL = 'https://artimo-board-api.martinhejhal-ai.workers.dev';
 
 /* Artimo Board – pomocné funkce */
@@ -1534,9 +1534,18 @@ var Store = (function () {
 
   var filesOn = false, pushOn = false;
   // od 3.5: přílohy úkolů (R2 přes Worker) – binární požadavky s přihlášením
+  // od 4.8: každý požadavek má časový limit – zaseknuté spojení (slabý signál, změna sítě) jinak drželo
+  // frontu změn i stahování donekonečna; po vypršení se bere jako výpadek sítě a zkusí se znovu
+  function tfetch(url, opt, ms) {
+    if (!ms || !window.AbortController) return fetch(url, opt);
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, ms);
+    opt.signal = ac.signal;
+    return fetch(url, opt).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
   function freq(method, path, blob, type) {
     var h = {}; if (token) h.Authorization = 'Bearer ' + token; if (type) h['Content-Type'] = type;
-    return fetch(api() + path, { method: method, headers: h, body: blob || undefined, cache: 'no-store' }).then(function (r) {
+    // nahrávání příloh bez limitu (velký soubor na pomalé síti), ostatní 60 s
+    return tfetch(api() + path, { method: method, headers: h, body: blob || undefined, cache: 'no-store' }, method === 'PUT' ? 0 : 60000).then(function (r) {
       if (r.ok) return r;
       return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } var e = new Error((j && j.message) || ('Chyba serveru ' + r.status)); e.status = r.status; throw e; });
     }, function () { var x = new Error('Bez připojení k serveru'); x.network = true; throw x; });
@@ -1563,7 +1572,8 @@ var Store = (function () {
   function req(method, path, b) {
     var h = { 'Content-Type': 'application/json' };
     if (token) h.Authorization = 'Bearer ' + token;
-    return fetch(api() + path, { method: method, headers: h, body: b ? JSON.stringify(b) : undefined, cache: 'no-store' }).then(function (r) {
+    var ms = path.indexOf('/api/sync?since=0') === 0 ? 60000 : path.indexOf('/api/plan/') === 0 ? 45000 : path === '/api/write' ? 30000 : 25000;
+    return tfetch(api() + path, { method: method, headers: h, body: b ? JSON.stringify(b) : undefined, cache: 'no-store' }, ms).then(function (r) {
       return r.text().then(function (t) {
         var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { }
         if (!r.ok) { var e = new Error((j && j.message) || ('Chyba serveru ' + r.status)); e.status = r.status; e.code = j && j.error; throw e; }
@@ -7437,7 +7447,7 @@ var App = (function () {
   return { toggleFull: toggleFull, boot: boot, render: render, route: route, dragEnd: dragEnd, relogin: relogin, showLog: showLog, copy: copy, setTheme: setTheme, applyTheme: applyTheme, themeSeg: themeSeg, bindThemeSeg: bindThemeSeg };
 })();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
   navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'open' && e.data.hash) location.hash = e.data.hash; });
 }
